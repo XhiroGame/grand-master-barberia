@@ -17,8 +17,9 @@ RUN mkdir -p /app/data /app/uploads
 RUN BARBERIA_DB_PATH=:memory: npm run build
 
 ENV NODE_ENV=production
+ENV HOSTNAME=0.0.0.0
 ENV PORT=3000
 
 EXPOSE 3000
 
-CMD ["npm", "run", "start"]
+CMD ["sh", "-c", "npx next start -H 0.0.0.0 -p ${PORT:-3000}"]
