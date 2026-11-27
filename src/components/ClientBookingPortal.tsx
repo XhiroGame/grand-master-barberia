@@ -636,22 +636,22 @@ export default function ClientBookingPortal() {
     <div className="min-h-screen bg-[#0a0a0b] text-[#f5f2eb]">
       {/* Top Navigation */}
       <header className="sticky top-0 z-30 border-b border-[#d4af37]/20 bg-[#0a0a0b]/92 backdrop-blur-md">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4 sm:px-6">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-[#d4af37]/50 bg-[#131316] text-[#d4af37]">
-              <Scissors className="h-5 w-5" />
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-3 py-3 sm:px-6 sm:py-4">
+          <div className="flex min-w-0 items-center gap-2 sm:gap-3">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#d4af37]/50 bg-[#131316] text-[#d4af37] sm:h-10 sm:w-10">
+              <Scissors className="h-4 w-4 sm:h-5 sm:w-5" />
             </div>
-            <div>
-              <span className="font-display block text-2xl font-semibold leading-none tracking-wide text-[#f5f2eb]">
+            <div className="min-w-0">
+              <span className="font-display block truncate text-xl font-semibold leading-none tracking-wide whitespace-nowrap text-[#f5f2eb] sm:text-2xl">
                 Grand Master
               </span>
-              <span className="text-xs text-[#9e9a90]">
+              <span className="hidden text-xs text-[#9e9a90] sm:block">
                 Barbería · {selectedBarber?.name || "Jhonatan Mier"}
               </span>
             </div>
           </div>
 
-          <nav className="flex items-center gap-2 sm:gap-3">
+          <nav className="flex shrink-0 items-center gap-1.5 sm:gap-3">
             <button
               type="button"
               onClick={() => {
@@ -663,7 +663,7 @@ export default function ClientBookingPortal() {
                   // ignore
                 }
               }}
-              className={`rounded-lg px-3 py-2 text-sm font-medium transition ${
+              className={`rounded-lg px-2.5 py-1.5 text-xs font-medium whitespace-nowrap transition sm:px-3 sm:py-2 sm:text-sm ${
                 activeMode === "book"
                   ? "bg-[#d4af37] text-[#0a0a0b]"
                   : "text-[#f5f2eb]/80 hover:bg-[#1a1a1f]"
@@ -682,7 +682,7 @@ export default function ClientBookingPortal() {
                 }
                 refreshTrackedBookings();
               }}
-              className={`rounded-lg px-3 py-2 text-sm font-medium transition ${
+              className={`rounded-lg px-2.5 py-1.5 text-xs font-medium whitespace-nowrap transition sm:px-3 sm:py-2 sm:text-sm ${
                 activeMode === "lookup"
                   ? "bg-[#d4af37] text-[#0a0a0b]"
                   : "text-[#f5f2eb]/80 hover:bg-[#1a1a1f]"
@@ -699,9 +699,9 @@ export default function ClientBookingPortal() {
             </Link>
             <Link
               href="/admin"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-[#131316] px-3 py-2 text-sm text-[#f5f2eb]/90 transition hover:border-[#d4af37]/50 hover:text-[#e8c868]"
+              className="inline-flex items-center gap-1 rounded-lg border border-white/10 bg-[#131316] px-2.5 py-1.5 text-xs whitespace-nowrap text-[#f5f2eb]/90 transition hover:border-[#d4af37]/50 hover:text-[#e8c868] sm:gap-1.5 sm:px-3 sm:py-2 sm:text-sm"
             >
-              <ShieldCheck className="h-4 w-4 text-[#d4af37]" />
+              <ShieldCheck className="h-3.5 w-3.5 text-[#d4af37] sm:h-4 sm:w-4" />
               <span className="hidden sm:inline">Panel barbero</span>
               <span className="sm:hidden">Admin</span>
             </Link>
@@ -710,7 +710,7 @@ export default function ClientBookingPortal() {
       </header>
 
       {/* Main Content */}
-      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:py-10">
+      <main className="mx-auto max-w-6xl px-4 pt-6 pb-28 sm:px-6 sm:py-8 lg:py-10">
         {activeMode === "lookup" ? (
           <section className="mx-auto max-w-xl">
             <div className="mb-6">
@@ -1777,6 +1777,7 @@ export default function ClientBookingPortal() {
                             JPG, PNG, WEBP o PDF
                           </span>
                           <input
+                            id="receipt-file-input"
                             type="file"
                             accept="image/jpeg,image/png,image/webp,application/pdf"
                             onChange={handleReceiptFileChange}
@@ -1924,9 +1925,7 @@ export default function ClientBookingPortal() {
                   >
                     Elegir horario
                   </button>
-                ) : clientName.trim().length < 2 ||
-                  !isValidColombianPhone ||
-                  missingRequiredReceipt ? (
+                ) : clientName.trim().length < 2 || !isValidColombianPhone ? (
                   <button
                     type="button"
                     onClick={() =>
@@ -1937,6 +1936,16 @@ export default function ClientBookingPortal() {
                     className="shrink-0 rounded-lg bg-[#d4af37] px-4 py-2.5 text-xs font-semibold text-[#0a0a0b]"
                   >
                     Completar datos
+                  </button>
+                ) : missingRequiredReceipt ? (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      document.getElementById("receipt-file-input")?.click()
+                    }
+                    className="shrink-0 rounded-lg bg-[#d4af37] px-4 py-2.5 text-xs font-semibold text-[#0a0a0b]"
+                  >
+                    Subir comprobante
                   </button>
                 ) : (
                   <button
