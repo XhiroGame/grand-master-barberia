@@ -24,6 +24,7 @@ interface AppointmentDetailModalProps {
   appointment: Appointment | null;
   onClose: () => void;
   onUpdated: () => void;
+  onOpenReceipt?: (appt: Appointment) => void;
 }
 
 const QUICK_CANCEL_REASONS = [
@@ -37,6 +38,7 @@ export default function AppointmentDetailModal({
   appointment,
   onClose,
   onUpdated,
+  onOpenReceipt,
 }: AppointmentDetailModalProps) {
   const [currentAppt, setCurrentAppt] = useState<Appointment | null>(appointment);
   const [step, setStep] = useState<"detail" | "confirm_cancel" | "confirm_reject" | "cancelled_done">(
@@ -420,22 +422,21 @@ export default function AppointmentDetailModal({
                     Comprobante de pago adjunto
                   </dt>
                   <dd className="mt-2">
-                    {currentAppt.payment_receipt_url.toLowerCase().endsWith(".pdf") ? (
-                      <a
-                        href={currentAppt.payment_receipt_url}
-                        target="_blank"
-                        rel="noreferrer"
+                    {currentAppt.payment_receipt_url.toLowerCase().endsWith(".pdf") ||
+                    currentAppt.payment_receipt_url.startsWith("data:application/pdf") ? (
+                      <button
+                        type="button"
+                        onClick={() => onOpenReceipt?.(currentAppt)}
                         className="inline-flex items-center gap-2 rounded-lg border border-[#d4af37]/40 bg-[#1a1a1f] px-3 py-2 text-xs font-medium text-[#e8c868] hover:bg-[#222229]"
                       >
                         <ExternalLink className="h-3.5 w-3.5" />
-                        Abrir comprobante PDF ({currentAppt.payment_receipt_name || "comprobante.pdf"})
-                      </a>
+                        Ver comprobante PDF ({currentAppt.payment_receipt_name || "comprobante.pdf"})
+                      </button>
                     ) : (
-                      <a
-                        href={currentAppt.payment_receipt_url}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="group block overflow-hidden rounded-lg border border-[#d4af37]/35 bg-[#0a0a0b]"
+                      <button
+                        type="button"
+                        onClick={() => onOpenReceipt?.(currentAppt)}
+                        className="group block w-full overflow-hidden rounded-lg border border-[#d4af37]/35 bg-[#0a0a0b] text-left"
                       >
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
@@ -447,12 +448,12 @@ export default function AppointmentDetailModal({
                           <span className="truncate">
                             {currentAppt.payment_receipt_name || "Comprobante adjunto"}
                           </span>
-                          <span className="inline-flex shrink-0 items-center gap-1">
+                          <span className="inline-flex shrink-0 items-center gap-1 font-semibold">
                             <ExternalLink className="h-3 w-3" />
-                            Ver completo
+                            Ampliar comprobante
                           </span>
                         </div>
-                      </a>
+                      </button>
                     )}
                   </dd>
                 </div>

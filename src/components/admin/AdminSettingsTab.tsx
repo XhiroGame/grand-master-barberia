@@ -74,14 +74,15 @@ export default function AdminSettingsTab({
     fetchBotStatus();
   }, [fetchBotStatus]);
 
-  // Poll rapidly while connecting or showing QR so it flips to Connected immediately upon scan
+  // Poll silently while viewing the WhatsApp tab so status & QR update automatically
   useEffect(() => {
-    if (!bot || (bot.status !== "connecting" && bot.status !== "qr")) return;
+    const intervalMs =
+      bot?.status === "connecting" || bot?.status === "qr" ? 2000 : 4000;
     const timer = setInterval(() => {
       fetchBotStatus();
-    }, 2500);
+    }, intervalMs);
     return () => clearInterval(timer);
-  }, [bot, fetchBotStatus]);
+  }, [bot?.status, fetchBotStatus]);
 
   async function runBotAction(
     action: "connect" | "disconnect" | "reset" | "test" | "run_reminders"
@@ -311,16 +312,10 @@ export default function AdminSettingsTab({
           )}
 
           {/* Control Strip */}
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-3">
-            <button
-              type="button"
-              onClick={fetchBotStatus}
-              className="inline-flex items-center gap-1.5 text-[11px] text-[#9e9a90] hover:text-[#e8c868]"
-            >
-              <RefreshCw className="h-3.5 w-3.5" />
-              Actualizar estado
-            </button>
-            <div className="flex flex-wrap gap-2">
+          {((bot?.status && bot.status !== "disconnected") ||
+            hasSavedSession ||
+            bot?.status === "connected") && (
+            <div className="mt-4 flex flex-wrap items-center justify-end gap-2 border-t border-white/10 pt-3">
               {bot?.status && bot.status !== "disconnected" && (
                 <button
                   type="button"
@@ -344,7 +339,7 @@ export default function AdminSettingsTab({
                 </button>
               )}
             </div>
-          </div>
+          )}
 
           {botError && (
             <p className="mt-3 flex items-center gap-1.5 text-xs text-red-400">

@@ -40,7 +40,7 @@ export function subscribeScheduleChanged(onChange: () => void): () => void {
 
   const timer = window.setInterval(() => {
     if (document.visibilityState === "visible") onChange();
-  }, 5000);
+  }, 3000);
 
   return () => {
     if (bc) bc.close();

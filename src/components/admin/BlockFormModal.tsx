@@ -24,12 +24,36 @@ import type {
   User,
 } from "@/lib/types";
 import {
+  addDaysYMD,
   DAY_SHORT_ES,
   formatDateTimeSpanish,
   formatDateYMD,
   formatTime12h,
   getWeekdayOfYMD,
+  minutesToTime,
+  parseYMD,
+  timeToMinutes,
 } from "@/lib/datetime";
+
+const BASE_BLOCK_TIMES: string[] = [];
+for (let mins = 6 * 60; mins <= 23 * 60 + 30; mins += 30) {
+  BASE_BLOCK_TIMES.push(minutesToTime(mins));
+}
+BASE_BLOCK_TIMES.push("23:59");
+
+function buildBlockTimeOptions(currentValue: string): string[] {
+  if (!currentValue || BASE_BLOCK_TIMES.includes(currentValue)) {
+    return BASE_BLOCK_TIMES;
+  }
+  return [...BASE_BLOCK_TIMES, currentValue].sort();
+}
+
+const QUICK_BLOCK_REASONS = [
+  "Diligencia personal",
+  "Cita médica",
+  "Descanso",
+  "Imprevisto",
+] as const;
 
 export interface RestOfDayContext {
   nowTime: string;
@@ -622,17 +646,107 @@ export default function BlockFormModal({
               </div>
             )}
 
+            {/* 1-Tap Fast Presets inside Modal */}
+            {!editingBlock && (
+              <div className="rounded-xl border border-[#d4af37]/25 bg-[#0f0f12] p-3">
+                <span className="block text-[11px] font-semibold text-[#e8c868]">
+                  Atajos rápidos en 1 toque:
+                </span>
+                <div className="mt-2 flex flex-wrap gap-1.5">
+                  {[
+                    {
+                      label: "1 hora ahora",
+                      apply: () => {
+                        const now = new Date();
+                        const today = formatDateYMD(now);
+                        const startM = Math.min(
+                          22 * 60 + 30,
+                          Math.max(8 * 60, Math.ceil((now.getHours() * 60 + now.getMinutes()) / 30) * 30)
+                        );
+                        const endM = Math.min(23 * 60 + 30, startM + 60);
+                        setBlockScope("time_range");
+                        setBlockType("one_time");
+                        setStartDate(today);
+                        setEndDate(today);
+                        setStartTime(minutesToTime(startM));
+                        setEndTime(minutesToTime(endM));
+                      },
+                    },
+                    {
+                      label: "2 horas ahora",
+                      apply: () => {
+                        const now = new Date();
+                        const today = formatDateYMD(now);
+                        const startM = Math.min(
+                          21 * 60 + 30,
+                          Math.max(8 * 60, Math.ceil((now.getHours() * 60 + now.getMinutes()) / 30) * 30)
+                        );
+                        const endM = Math.min(23 * 60 + 30, startM + 120);
+                        setBlockScope("time_range");
+                        setBlockType("one_time");
+                        setStartDate(today);
+                        setEndDate(today);
+                        setStartTime(minutesToTime(startM));
+                        setEndTime(minutesToTime(endM));
+                      },
+                    },
+                    {
+                      label: "Tarde hoy (2–6 p. m.)",
+                      apply: () => {
+                        const today = formatDateYMD(new Date());
+                        setBlockScope("time_range");
+                        setBlockType("one_time");
+                        setStartDate(today);
+                        setEndDate(today);
+                        setStartTime("14:00");
+                        setEndTime("18:00");
+                      },
+                    },
+                    {
+                      label: "Hoy completo",
+                      apply: () => {
+                        const today = formatDateYMD(new Date());
+                        setBlockScope("full_day");
+                        setBlockType("one_time");
+                        setStartDate(today);
+                        setEndDate(today);
+                      },
+                    },
+                    {
+                      label: "Mañana completo",
+                      apply: () => {
+                        const tomorrow = addDaysYMD(formatDateYMD(new Date()), 1);
+                        setBlockScope("full_day");
+                        setBlockType("one_time");
+                        setStartDate(tomorrow);
+                        setEndDate(tomorrow);
+                      },
+                    },
+                  ].map((item) => (
+                    <button
+                      key={item.label}
+                      type="button"
+                      onClick={item.apply}
+                      className="rounded-full border border-white/15 bg-[#16161b] px-2.5 py-1 text-[11px] font-medium text-[#f5f2eb] transition hover:border-[#d4af37]/60 hover:text-[#e8c868]"
+                    >
+                      {item.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
             {/* Scope & Type Toggles */}
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div className="grid grid-cols-2 gap-2.5">
               <div>
                 <label className="block text-xs font-medium text-[#9e9a90]">
-                  Alcance del bloqueo
+                  Alcance
                 </label>
-                <div className="mt-1.5 grid grid-cols-2 gap-1.5 rounded-lg bg-[#0a0a0b] p-1">
+                <div className="mt-1 grid grid-cols-2 gap-1 rounded-lg bg-[#0a0a0b] p-1">
                   <button
                     type="button"
                     onClick={() => setBlockScope("time_range")}
-                    className={`flex items-center justify-center gap-1.5 rounded-md py-2 text-xs font-medium transition ${
+                    className={`flex items-center justify-center gap-1 rounded-md py-2 text-xs font-medium transition ${
                       blockScope === "time_range"
                         ? "bg-[#d4af37] text-[#0a0a0b]"
                         : "text-[#9e9a90] hover:text-white"
@@ -644,14 +758,14 @@ export default function BlockFormModal({
                   <button
                     type="button"
                     onClick={() => setBlockScope("full_day")}
-                    className={`flex items-center justify-center gap-1.5 rounded-md py-2 text-xs font-medium transition ${
+                    className={`flex items-center justify-center gap-1 rounded-md py-2 text-xs font-medium transition ${
                       blockScope === "full_day"
                         ? "bg-[#d4af37] text-[#0a0a0b]"
                         : "text-[#9e9a90] hover:text-white"
                     }`}
                   >
                     <Calendar className="h-3.5 w-3.5" />
-                    Día completo
+                    Día
                   </button>
                 </div>
               </div>
@@ -660,7 +774,7 @@ export default function BlockFormModal({
                 <label className="block text-xs font-medium text-[#9e9a90]">
                   Frecuencia
                 </label>
-                <div className="mt-1.5 grid grid-cols-2 gap-1.5 rounded-lg bg-[#0a0a0b] p-1">
+                <div className="mt-1 grid grid-cols-2 gap-1 rounded-lg bg-[#0a0a0b] p-1">
                   <button
                     type="button"
                     onClick={() => setBlockType("one_time")}
@@ -675,94 +789,188 @@ export default function BlockFormModal({
                   <button
                     type="button"
                     onClick={() => setBlockType("recurring")}
-                    className={`flex items-center justify-center gap-1.5 rounded-md py-2 text-xs font-medium transition ${
+                    className={`flex items-center justify-center gap-1 rounded-md py-2 text-xs font-medium transition ${
                       blockType === "recurring"
                         ? "bg-[#d4af37] text-[#0a0a0b]"
                         : "text-[#9e9a90] hover:text-white"
                     }`}
                   >
                     <Repeat className="h-3.5 w-3.5" />
-                    Recurrente
+                    Repetir
                   </button>
                 </div>
               </div>
             </div>
 
-            {/* Dates & Times */}
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <div>
-                <label className="block text-xs font-medium text-[#9e9a90]">
-                  {blockType === "recurring" ? "Vigente desde" : "Fecha de inicio"}
+            {/* Easy Day Strip + Optional Calendar Picker */}
+            <div>
+              <div className="flex items-center justify-between gap-2">
+                <label className="text-xs font-medium text-[#9e9a90]">
+                  {blockType === "recurring" ? "Desde el día" : "Día a bloquear"}
                 </label>
                 <input
                   type="date"
                   required
                   value={startDate}
                   onChange={(e) => {
+                    if (!e.target.value) return;
                     setStartDate(e.target.value);
                     if (endDate < e.target.value) setEndDate(e.target.value);
                   }}
-                  className="mt-1.5 w-full rounded-lg border border-white/15 bg-[#0a0a0b] px-3 py-2 text-sm outline-none focus:border-[#d4af37]"
+                  className="rounded-lg border border-white/15 bg-[#0a0a0b] px-2.5 py-1 text-xs text-[#f5f2eb] outline-none focus:border-[#d4af37]"
                 />
               </div>
 
-              {blockType === "one_time" && blockScope === "full_day" ? (
-                <div>
-                  <label className="block text-xs font-medium text-[#9e9a90]">
-                    Fecha de finalización
-                  </label>
+              <div className="mt-2 grid grid-cols-7 gap-1.5">
+                {Array.from({ length: 7 }, (_, idx) =>
+                  addDaysYMD(formatDateYMD(new Date()), idx)
+                ).map((ymd, idx) => {
+                  const dt = parseYMD(ymd);
+                  const active = startDate === ymd;
+                  return (
+                    <button
+                      key={ymd}
+                      type="button"
+                      onClick={() => {
+                        setStartDate(ymd);
+                        setEndDate(ymd);
+                      }}
+                      className={`flex flex-col items-center rounded-lg border py-1.5 text-xs transition ${
+                        active
+                          ? "border-[#d4af37] bg-[#d4af37] font-bold text-[#0a0a0b]"
+                          : "border-white/10 bg-[#0a0a0b] text-[#f5f2eb] hover:border-[#d4af37]/45"
+                      }`}
+                    >
+                      <span className="text-[10px] opacity-80">
+                        {idx === 0 ? "Hoy" : DAY_SHORT_ES[dt.getDay()]}
+                      </span>
+                      <span className="tabular-nums font-semibold">{dt.getDate()}</span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {blockType === "one_time" && blockScope === "full_day" && (
+                <div className="mt-2.5 flex items-center justify-between gap-2 rounded-lg border border-white/10 bg-[#0f0f12] px-3 py-2 text-xs">
+                  <span className="text-[#9e9a90]">Hasta el día (si son varios días):</span>
                   <input
                     type="date"
                     required
                     min={startDate}
                     value={endDate}
                     onChange={(e) => setEndDate(e.target.value)}
-                    className="mt-1.5 w-full rounded-lg border border-white/15 bg-[#0a0a0b] px-3 py-2 text-sm outline-none focus:border-[#d4af37]"
+                    className="rounded border border-white/15 bg-[#0a0a0b] px-2 py-1 text-xs outline-none focus:border-[#d4af37]"
                   />
                 </div>
-              ) : blockType === "recurring" ? (
-                <div>
-                  <label className="block text-xs font-medium text-[#9e9a90]">
-                    Repetir hasta (opcional)
-                  </label>
+              )}
+
+              {blockType === "recurring" && (
+                <div className="mt-2.5 flex items-center justify-between gap-2 rounded-lg border border-white/10 bg-[#0f0f12] px-3 py-2 text-xs">
+                  <span className="text-[#9e9a90]">Repetir hasta (opcional):</span>
                   <input
                     type="date"
                     min={startDate}
                     value={recurrenceUntil}
                     onChange={(e) => setRecurrenceUntil(e.target.value)}
-                    className="mt-1.5 w-full rounded-lg border border-white/15 bg-[#0a0a0b] px-3 py-2 text-sm outline-none focus:border-[#d4af37]"
+                    className="rounded border border-white/15 bg-[#0a0a0b] px-2 py-1 text-xs outline-none focus:border-[#d4af37]"
                   />
                 </div>
-              ) : (
-                <div className="hidden sm:block" />
               )}
             </div>
 
+            {/* Clean 12h Time Dropdowns + Duration Chips */}
             {blockScope === "time_range" && (
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-medium text-[#9e9a90]">
-                    Hora de inicio
-                  </label>
-                  <input
-                    type="time"
-                    required
-                    value={startTime}
-                    onChange={(e) => setStartTime(e.target.value)}
-                    className="mt-1.5 w-full rounded-lg border border-white/15 bg-[#0a0a0b] px-3 py-2 text-sm outline-none focus:border-[#d4af37]"
-                  />
+              <div className="rounded-xl border border-white/10 bg-[#0f0f12] p-3.5">
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs font-medium text-[#9e9a90]">
+                      Desde las
+                    </label>
+                    <select
+                      value={startTime}
+                      onChange={(e) => {
+                        const nextStart = e.target.value;
+                        setStartTime(nextStart);
+                        if (endTime <= nextStart) {
+                          const bumped = Math.min(
+                            23 * 60 + 59,
+                            timeToMinutes(nextStart) + 60
+                          );
+                          setEndTime(minutesToTime(bumped));
+                        }
+                      }}
+                      className="mt-1.5 w-full rounded-lg border border-white/15 bg-[#0a0a0b] px-3 py-2.5 text-xs font-medium text-[#f5f2eb] outline-none focus:border-[#d4af37]"
+                    >
+                      {buildBlockTimeOptions(startTime)
+                        .filter((t) => t < "23:59")
+                        .map((t) => (
+                          <option key={t} value={t}>
+                            {formatTime12h(t)}
+                          </option>
+                        ))}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-medium text-[#9e9a90]">
+                      Hasta las
+                    </label>
+                    <select
+                      value={endTime}
+                      onChange={(e) => setEndTime(e.target.value)}
+                      className="mt-1.5 w-full rounded-lg border border-white/15 bg-[#0a0a0b] px-3 py-2.5 text-xs font-medium text-[#f5f2eb] outline-none focus:border-[#d4af37]"
+                    >
+                      {buildBlockTimeOptions(endTime)
+                        .filter((t) => t > startTime)
+                        .map((t) => (
+                          <option key={t} value={t}>
+                            {formatTime12h(t)}
+                          </option>
+                        ))}
+                    </select>
+                  </div>
                 </div>
-                <div>
-                  <label className="block text-xs font-medium text-[#9e9a90]">
-                    Hora de finalización
-                  </label>
-                  <input
-                    type="time"
-                    required
-                    value={endTime}
-                    onChange={(e) => setEndTime(e.target.value)}
-                    className="mt-1.5 w-full rounded-lg border border-white/15 bg-[#0a0a0b] px-3 py-2 text-sm outline-none focus:border-[#d4af37]"
-                  />
+
+                {/* Quick duration pills */}
+                <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+                  <span className="text-[11px] text-[#9e9a90]">Duración rápida:</span>
+                  {[
+                    { label: "+30 min", mins: 30 },
+                    { label: "+1 hora", mins: 60 },
+                    { label: "+2 horas", mins: 120 },
+                  ].map((d) => {
+                    const targetEnd = minutesToTime(
+                      Math.min(23 * 60 + 59, timeToMinutes(startTime) + d.mins)
+                    );
+                    const active = endTime === targetEnd;
+                    return (
+                      <button
+                        key={d.label}
+                        type="button"
+                        onClick={() => setEndTime(targetEnd)}
+                        className={`rounded-full border px-2.5 py-0.5 text-[11px] transition ${
+                          active
+                            ? "border-[#d4af37] bg-[#d4af37] font-semibold text-[#0a0a0b]"
+                            : "border-white/15 bg-[#0a0a0b] text-[#f5f2eb]/85 hover:border-[#d4af37]/50"
+                        }`}
+                      >
+                        {d.label}
+                      </button>
+                    );
+                  })}
+                  {startTime < "18:00" && (
+                    <button
+                      type="button"
+                      onClick={() => setEndTime("18:00")}
+                      className={`rounded-full border px-2.5 py-0.5 text-[11px] transition ${
+                        endTime === "18:00"
+                          ? "border-[#d4af37] bg-[#d4af37] font-semibold text-[#0a0a0b]"
+                          : "border-white/15 bg-[#0a0a0b] text-[#f5f2eb]/85 hover:border-[#d4af37]/50"
+                      }`}
+                    >
+                      Hasta 6:00 p. m.
+                    </button>
+                  )}
                 </div>
               </div>
             )}
@@ -829,17 +1037,33 @@ export default function BlockFormModal({
               </div>
             )}
 
-            {/* Optional Reason */}
+            {/* Optional Reason with 1-Tap Quick Pills */}
             <div>
               <label className="block text-xs font-medium text-[#9e9a90]">
                 Motivo del bloqueo (opcional)
               </label>
-              <textarea
-                rows={2}
+              <div className="mt-1.5 flex flex-wrap gap-1.5">
+                {QUICK_BLOCK_REASONS.map((presetReason) => (
+                  <button
+                    key={presetReason}
+                    type="button"
+                    onClick={() => setReason(presetReason)}
+                    className={`rounded-full border px-2.5 py-1 text-[11px] transition ${
+                      reason === presetReason
+                        ? "border-[#d4af37] bg-[#d4af37]/20 text-[#e8c868]"
+                        : "border-white/10 bg-[#0a0a0b] text-[#9e9a90] hover:border-[#d4af37]/40"
+                    }`}
+                  >
+                    {presetReason}
+                  </button>
+                ))}
+              </div>
+              <input
+                type="text"
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
-                placeholder="Ej. Cita médica, almuerzo, capacitación, diligencia personal..."
-                className="mt-1.5 w-full rounded-lg border border-white/15 bg-[#0a0a0b] px-3.5 py-2 text-sm outline-none focus:border-[#d4af37]"
+                placeholder="O escribe otro motivo..."
+                className="mt-2 w-full rounded-lg border border-white/15 bg-[#0a0a0b] px-3.5 py-2 text-xs outline-none focus:border-[#d4af37]"
               />
             </div>
 

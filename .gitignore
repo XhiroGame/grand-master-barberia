@@ -6,7 +6,7 @@ data/*.db-shm
 data/*.db-wal
 data/uploads/
 data/whatsapp-auth/
-uploads/
+/uploads/
 .env
 .env.*
 *.log

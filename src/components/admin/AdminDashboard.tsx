@@ -60,6 +60,7 @@ import AppointmentDetailModal from "./AppointmentDetailModal";
 import AdminSettingsTab from "./AdminSettingsTab";
 import WorkingHoursEditor from "./WorkingHoursEditor";
 import AdminStatsTab from "./AdminStatsTab";
+import ReceiptPreviewModal from "./ReceiptPreviewModal";
 
 type AdminTab = "calendar" | "blocks" | "appointments" | "stats" | "settings";
 
@@ -122,6 +123,7 @@ export default function AdminDashboard() {
   const [blockDefaultDate, setBlockDefaultDate] = useState<string | undefined>(undefined);
   const [blockPreset, setBlockPreset] = useState<BlockFormPreset | null>(null);
   const [selectedAppt, setSelectedAppt] = useState<Appointment | null>(null);
+  const [receiptPreviewAppt, setReceiptPreviewAppt] = useState<Appointment | null>(null);
   const [blockPendingDelete, setBlockPendingDelete] = useState<ScheduleBlock | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
@@ -635,16 +637,6 @@ export default function AdminDashboard() {
                 ))}
               </select>
             )}
-
-            <button
-              type="button"
-              onClick={() => refreshData(true)}
-              disabled={refreshing}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#d4af37]/35 bg-[#131316] px-3 py-2 text-xs font-medium text-[#e8c868] hover:bg-[#1a1a1f] disabled:opacity-50"
-            >
-              <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? "animate-spin" : ""}`} />
-              Actualizar
-            </button>
 
             <Link
               href="/"
@@ -1295,15 +1287,14 @@ export default function AdminDashboard() {
                     </div>
 
                     {appt.payment_receipt_url && (
-                      <a
-                        href={appt.payment_receipt_url}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="mt-2.5 inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-[#d4af37]/35 bg-[#d4af37]/10 py-2 text-xs font-medium text-[#e8c868]"
+                      <button
+                        type="button"
+                        onClick={() => setReceiptPreviewAppt(appt)}
+                        className="mt-2.5 inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-[#d4af37]/35 bg-[#d4af37]/10 py-2 text-xs font-medium text-[#e8c868] hover:bg-[#d4af37]/20"
                       >
                         <ExternalLink className="h-3.5 w-3.5" />
                         Ver comprobante de pago adjunto
-                      </a>
+                      </button>
                     )}
 
                     <div className="mt-3 flex flex-wrap gap-2">
@@ -1396,14 +1387,13 @@ export default function AdminDashboard() {
                             {appt.payment_receipt_url && (
                               <>
                                 {" · "}
-                                <a
-                                  href={appt.payment_receipt_url}
-                                  target="_blank"
-                                  rel="noreferrer"
-                                  className="text-[#e8c868] underline"
+                                <button
+                                  type="button"
+                                  onClick={() => setReceiptPreviewAppt(appt)}
+                                  className="font-medium text-[#e8c868] underline hover:text-[#f5f2eb]"
                                 >
                                   Ver comprobante
-                                </a>
+                                </button>
                               </>
                             )}
                           </p>
@@ -1573,9 +1563,18 @@ export default function AdminDashboard() {
       <AppointmentDetailModal
         appointment={selectedAppt}
         onClose={() => setSelectedAppt(null)}
+        onOpenReceipt={(appt) => setReceiptPreviewAppt(appt)}
         onUpdated={() => {
           notifyScheduleChanged();
           refreshData();
+        }}
+      />
+
+      <ReceiptPreviewModal
+        appointment={receiptPreviewAppt}
+        onClose={() => setReceiptPreviewAppt(null)}
+        onConfirmPayment={async (appt) => {
+          await handleQuickConfirmPayment(appt);
         }}
       />
 
