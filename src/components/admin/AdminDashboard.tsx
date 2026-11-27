@@ -419,9 +419,9 @@ export default function AdminDashboard() {
       blockType: "recurring",
       startDate: today,
       startTime: "12:00",
-      endTime: "13:00",
+      endTime: "14:00",
       recurrencePattern: "daily",
-      reason: "Almuerzo diario",
+      reason: "Horario de almuerzo (12:00 p. m. – 2:00 p. m.)",
     });
   }
 
@@ -908,7 +908,7 @@ export default function AdminDashboard() {
                   className="inline-flex items-center gap-1.5 rounded-lg border border-[#d4af37]/35 bg-[#d4af37]/10 px-3 py-1.5 text-xs font-medium text-[#e8c868] hover:bg-[#d4af37]/20"
                 >
                   <Coffee className="h-3.5 w-3.5" />
-                  Almuerzo diario (12–1 p. m.)
+                  Almuerzo diario (12–2 p. m.)
                 </button>
                 <button
                   type="button"

@@ -150,6 +150,50 @@ function ensureMigrations(db: DatabaseSync): void {
       throw err;
     }
   }
+
+  // Ensure daily lunch break block (12:00 p. m. - 2:00 p. m.) is always active
+  const primaryOwner = db
+    .prepare(`SELECT id FROM users WHERE active = 1 ORDER BY id ASC LIMIT 1`)
+    .get() as { id: number } | undefined;
+  if (primaryOwner) {
+    // Upgrade legacy Saturday 12:00-13:00 lunch block if present
+    db.prepare(
+      `UPDATE schedule_blocks
+       SET block_scope = 'time_range',
+           block_type = 'recurring',
+           start_datetime = '2026-01-01T12:00',
+           end_datetime = '2026-01-01T14:00',
+           recurrence_pattern = 'daily',
+           recurrence_days = NULL,
+           recurrence_until = NULL,
+           reason = 'Horario de almuerzo (12:00 p. m. – 2:00 p. m.)',
+           is_active = 1,
+           updated_at = ?
+       WHERE barber_id = ? AND reason = 'Almuerzo y descanso'`
+    ).run(now, primaryOwner.id);
+
+    const hasDailyLunch = db
+      .prepare(
+        `SELECT id FROM schedule_blocks
+         WHERE barber_id = ?
+           AND is_active = 1
+           AND block_type = 'recurring'
+           AND recurrence_pattern = 'daily'
+           AND substr(start_datetime, 12, 5) = '12:00'
+           AND substr(end_datetime, 12, 5) = '14:00'`
+      )
+      .get(primaryOwner.id) as { id: number } | undefined;
+
+    if (!hasDailyLunch) {
+      db.prepare(
+        `INSERT INTO schedule_blocks (
+          barber_id, block_scope, block_type, start_datetime, end_datetime,
+          recurrence_pattern, recurrence_days, recurrence_until, reason, is_active,
+          created_by_user_id, updated_by_user_id, created_at, updated_at
+        ) VALUES (?, 'time_range', 'recurring', '2026-01-01T12:00', '2026-01-01T14:00', 'daily', NULL, NULL, 'Horario de almuerzo (12:00 p. m. – 2:00 p. m.)', 1, ?, ?, ?, ?)`
+      ).run(primaryOwner.id, primaryOwner.id, primaryOwner.id, now, now);
+    }
+  }
 }
 
 export function getDb(): DatabaseSync {
@@ -308,12 +352,12 @@ export function ensureSeedData(db: DatabaseSync): void {
       ownerId,
       "time_range",
       "recurring",
-      `${saturday}T12:00`,
-      `${saturday}T13:00`,
-      "weekly",
-      JSON.stringify([6]),
+      `2026-01-01T12:00`,
+      `2026-01-01T14:00`,
+      "daily",
       null,
-      "Almuerzo y descanso",
+      null,
+      "Horario de almuerzo (12:00 p. m. – 2:00 p. m.)",
       ownerId,
       ownerId,
       now,

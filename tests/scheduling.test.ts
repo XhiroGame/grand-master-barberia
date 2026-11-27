@@ -80,14 +80,16 @@ describe("Módulo de Disponibilidad, Bloqueos y Cancelación de Citas", () => {
     expect(res.saved).toBe(true);
     expect(res.block?.reason).toBe("Ausencia personal miércoles tarde");
 
-    // 30-min service slots: 14:00, 14:30, 15:00, 15:30 must be blocked; 13:30 and 16:00 available
+    // 30-min service slots: 12:00-14:00 is blocked by daily lunch, 14:00-16:00 blocked by one-time block; 11:30 and 16:00 available
     const avail30 = getAvailableSlots({
       barberId: adminUser.id,
       date: WED,
       serviceId: service30Id,
       nowLocal: NOW_LOCAL,
     });
-    expect(avail30.slots.find((s) => s.start_time === "13:30")?.available).toBe(true);
+    expect(avail30.slots.find((s) => s.start_time === "11:30")?.available).toBe(true);
+    expect(avail30.slots.find((s) => s.start_time === "12:00")?.available).toBe(false);
+    expect(avail30.slots.find((s) => s.start_time === "13:30")?.available).toBe(false);
     expect(avail30.slots.find((s) => s.start_time === "14:00")?.available).toBe(false);
     expect(avail30.slots.find((s) => s.start_time === "14:00")?.reason).toBe("blocked");
     expect(avail30.slots.find((s) => s.start_time === "15:30")?.available).toBe(false);
