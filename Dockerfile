@@ -17,6 +17,7 @@ RUN mkdir -p /app/data /app/uploads
 RUN BARBERIA_DB_PATH=:memory: npm run build
 
 ENV NODE_ENV=production
+ENV TZ=America/Bogota
 ENV HOSTNAME=0.0.0.0
 ENV PORT=3000
 

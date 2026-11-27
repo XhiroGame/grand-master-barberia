@@ -76,17 +76,18 @@ export function formatLocalDateTime(date: Date): string {
 
 export function parseYMD(ymd: string): Date {
   const [y, m, d] = ymd.split("-").map(Number);
-  return new Date(y, m - 1, d, 0, 0, 0, 0);
+  return new Date(y, m - 1, d, 12, 0, 0, 0);
 }
 
 export function getWeekdayOfYMD(ymd: string): number {
-  return parseYMD(ymd).getDay();
+  const [y, m, d] = ymd.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1, d, 12, 0, 0, 0)).getUTCDay();
 }
 
 export function addDaysYMD(ymd: string, days: number): string {
-  const d = parseYMD(ymd);
-  d.setDate(d.getDate() + days);
-  return formatDateYMD(d);
+  const [y, m, d] = ymd.split("-").map(Number);
+  const utc = new Date(Date.UTC(y, m - 1, d + days, 12, 0, 0, 0));
+  return `${utc.getUTCFullYear()}-${pad2(utc.getUTCMonth() + 1)}-${pad2(utc.getUTCDate())}`;
 }
 
 export function timeToMinutes(hhmm: string): number {
@@ -153,11 +154,9 @@ export function formatDateTimeSpanish(dt: string): string {
 }
 
 export function getWeekStartMonday(ymd: string): string {
-  const d = parseYMD(ymd);
-  const day = d.getDay(); // 0=Sun, 1=Mon
+  const day = getWeekdayOfYMD(ymd); // 0=Sun, 1=Mon
   const diff = day === 0 ? -6 : 1 - day;
-  d.setDate(d.getDate() + diff);
-  return formatDateYMD(d);
+  return addDaysYMD(ymd, diff);
 }
 
 /**
