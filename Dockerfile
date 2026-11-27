@@ -2,19 +2,19 @@ FROM node:24-slim
 
 WORKDIR /app
 
-# Dependencias del sistema mínimas para certificados HTTPS
-RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates && rm -rf /var/lib/apt/lists/*
+# Dependencias del sistema para HTTPS y paquetes de Git
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates git && rm -rf /var/lib/apt/lists/*
 
 COPY package.json package-lock.json ./
 RUN npm ci
 
 COPY . .
 
-# Compilación de producción
-RUN npm run build
-
-# Carpetas persistentes (montar volumen en /app/data y /app/uploads)
+# Crear carpetas persistentes antes del build
 RUN mkdir -p /app/data /app/uploads
+
+# Compilación de producción usando SQLite en memoria para que los workers paralelos de Next.js no bloqueen el archivo
+RUN BARBERIA_DB_PATH=:memory: npm run build
 
 ENV NODE_ENV=production
 ENV PORT=3000

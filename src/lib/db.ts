@@ -167,6 +167,7 @@ export function getDb(): DatabaseSync {
   }
 
   const db = new DatabaseSync(targetPath);
+  db.exec("PRAGMA busy_timeout = 5000;");
   db.exec("PRAGMA foreign_keys = ON;");
   db.exec(readSchemaSql());
   ensureMigrations(db);
