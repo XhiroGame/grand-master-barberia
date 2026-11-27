@@ -2,6 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import {
+  Calendar,
   ChevronLeft,
   ChevronRight,
   Edit3,
@@ -26,6 +27,7 @@ import {
   formatDateYMD,
   formatTime12h,
   getWeekdayOfYMD,
+  getWeekStartMonday,
   timeToMinutes,
 } from "@/lib/datetime";
 import { APPOINTMENT_STATUS_META, BLOCKED_STATUS_META } from "@/lib/status";
@@ -126,6 +128,18 @@ export default function AdminCalendarView({
 
   const todayYMD = formatDateYMD(new Date());
 
+  function jumpToDate(targetDate: string) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(targetDate)) return;
+    setFocusedDate(targetDate);
+    onChangeWeekStart(getWeekStartMonday(targetDate));
+  }
+
+  function shiftWeek(deltaDays: number) {
+    const nextWeekStart = addDaysYMD(weekStart, deltaDays);
+    onChangeWeekStart(nextWeekStart);
+    setFocusedDate((prev) => addDaysYMD(prev, deltaDays));
+  }
+
   function toggleFilter(key: string) {
     setVisibleStatuses((prev) => ({ ...prev, [key]: !prev[key] }));
   }
@@ -164,11 +178,10 @@ export default function AdminCalendarView({
             type="button"
             onClick={() => {
               if (viewMode === "week") {
-                onChangeWeekStart(addDaysYMD(weekStart, -7));
+                shiftWeek(-7);
               } else {
                 const prev = addDaysYMD(focusedDate, -1);
-                setFocusedDate(prev);
-                if (prev < weekStart) onChangeWeekStart(addDaysYMD(weekStart, -7));
+                jumpToDate(prev);
               }
             }}
             className="rounded-lg border border-white/15 bg-[#0a0a0b] p-2 text-[#f5f2eb] hover:border-[#d4af37]/50"
@@ -178,13 +191,7 @@ export default function AdminCalendarView({
           </button>
           <button
             type="button"
-            onClick={() => {
-              const t = formatDateYMD(new Date());
-              setFocusedDate(t);
-              const wd = getWeekdayOfYMD(t);
-              const monday = addDaysYMD(t, wd === 0 ? -6 : 1 - wd);
-              onChangeWeekStart(monday);
-            }}
+            onClick={() => jumpToDate(formatDateYMD(new Date()))}
             className="rounded-lg border border-[#d4af37]/35 bg-[#0a0a0b] px-3 py-2 text-xs font-medium text-[#e8c868] hover:bg-[#1a1a1f]"
           >
             Hoy
@@ -193,13 +200,10 @@ export default function AdminCalendarView({
             type="button"
             onClick={() => {
               if (viewMode === "week") {
-                onChangeWeekStart(addDaysYMD(weekStart, 7));
+                shiftWeek(7);
               } else {
                 const next = addDaysYMD(focusedDate, 1);
-                setFocusedDate(next);
-                if (next > addDaysYMD(weekStart, 6)) {
-                  onChangeWeekStart(addDaysYMD(weekStart, 7));
-                }
+                jumpToDate(next);
               }
             }}
             className="rounded-lg border border-white/15 bg-[#0a0a0b] p-2 text-[#f5f2eb] hover:border-[#d4af37]/50"
@@ -207,6 +211,18 @@ export default function AdminCalendarView({
           >
             <ChevronRight className="h-4 w-4" />
           </button>
+
+          <label className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-[#0a0a0b] px-2.5 py-1.5 text-xs text-[#9e9a90] focus-within:border-[#d4af37]">
+            <Calendar className="h-3.5 w-3.5 text-[#d4af37]" />
+            <span className="hidden sm:inline">Ir a:</span>
+            <input
+              type="date"
+              value={focusedDate}
+              onChange={(e) => jumpToDate(e.target.value)}
+              aria-label="Buscar fecha en el calendario"
+              className="bg-transparent text-xs text-[#f5f2eb] outline-none [color-scheme:dark]"
+            />
+          </label>
 
           <h2 className="font-display ml-2 text-xl font-semibold text-[#f5f2eb] sm:text-2xl">
             {viewMode === "week"
@@ -292,47 +308,78 @@ export default function AdminCalendarView({
         </button>
       </div>
 
-      {/* Mobile & Day-View Quick 7-Day Touch Strip */}
-      <div className="grid grid-cols-7 gap-1.5 rounded-xl border border-[#d4af37]/20 bg-[#131316] p-2 sm:hidden">
-        {weekDays.map((d) => {
-          const wd = getWeekdayOfYMD(d);
-          const active = focusedDate === d;
-          const isToday = d === todayYMD;
-          const count = appointments.filter(
-            (a) =>
-              a.start_datetime.slice(0, 10) === d &&
-              (a.status === "confirmed" || a.status === "pending_review")
-          ).length;
-          return (
-            <button
-              key={d}
-              type="button"
-              onClick={() => {
-                setFocusedDate(d);
-                setViewMode("day");
-              }}
-              className={`flex flex-col items-center rounded-lg border py-1.5 text-xs transition ${
-                active
-                  ? "border-[#d4af37] bg-[#d4af37] font-bold text-[#0a0a0b]"
-                  : isToday
-                    ? "border-[#d4af37]/50 bg-[#d4af37]/10 text-[#e8c868]"
-                    : "border-white/10 bg-[#0f0f12] text-[#f5f2eb]"
-              }`}
-            >
-              <span className="text-[10px] opacity-80">{DAY_SHORT_ES[wd]}</span>
-              <span className="tabular-nums text-sm font-semibold">{d.slice(8, 10)}</span>
-              {count > 0 && (
-                <span
-                  className={`mt-0.5 rounded-full px-1.5 text-[9px] font-bold ${
-                    active ? "bg-[#0a0a0b] text-[#e8c868]" : "bg-[#d4af37]/20 text-[#e8c868]"
-                  }`}
-                >
-                  {count}
-                </span>
-              )}
-            </button>
-          );
-        })}
+      {/* Mobile & Day-View Quick 7-Day Touch Strip + Multi-Week/Date Jump */}
+      <div className="space-y-2 rounded-xl border border-[#d4af37]/20 bg-[#131316] p-2.5 sm:hidden">
+        <div className="flex items-center justify-between gap-1.5">
+          <button
+            type="button"
+            onClick={() => shiftWeek(-7)}
+            className="inline-flex items-center gap-1 rounded-lg border border-white/15 bg-[#0a0a0b] px-2.5 py-1.5 text-[11px] font-medium text-[#f5f2eb] active:scale-[0.98]"
+          >
+            <ChevronLeft className="h-3.5 w-3.5 text-[#d4af37]" />
+            Sem. ant.
+          </button>
+          <input
+            type="date"
+            value={focusedDate}
+            onChange={(e) => {
+              jumpToDate(e.target.value);
+              setViewMode("day");
+            }}
+            aria-label="Elegir cualquier fecha"
+            className="min-w-0 flex-1 rounded-lg border border-[#d4af37]/35 bg-[#0a0a0b] px-2 py-1.5 text-center text-[11px] font-medium text-[#e8c868] outline-none [color-scheme:dark]"
+          />
+          <button
+            type="button"
+            onClick={() => shiftWeek(7)}
+            className="inline-flex items-center gap-1 rounded-lg border border-white/15 bg-[#0a0a0b] px-2.5 py-1.5 text-[11px] font-medium text-[#f5f2eb] active:scale-[0.98]"
+          >
+            Sem. sig.
+            <ChevronRight className="h-3.5 w-3.5 text-[#d4af37]" />
+          </button>
+        </div>
+
+        <div className="grid grid-cols-7 gap-1.5">
+          {weekDays.map((d) => {
+            const wd = getWeekdayOfYMD(d);
+            const active = focusedDate === d;
+            const isToday = d === todayYMD;
+            const count = appointments.filter(
+              (a) =>
+                a.start_datetime.slice(0, 10) === d &&
+                (a.status === "confirmed" || a.status === "pending_review")
+            ).length;
+            return (
+              <button
+                key={d}
+                type="button"
+                onClick={() => {
+                  setFocusedDate(d);
+                  setViewMode("day");
+                }}
+                className={`flex flex-col items-center rounded-lg border py-1.5 text-xs transition ${
+                  active
+                    ? "border-[#d4af37] bg-[#d4af37] font-bold text-[#0a0a0b]"
+                    : isToday
+                      ? "border-[#d4af37]/50 bg-[#d4af37]/10 text-[#e8c868]"
+                      : "border-white/10 bg-[#0f0f12] text-[#f5f2eb]"
+                }`}
+              >
+                <span className="text-[10px] opacity-80">{DAY_SHORT_ES[wd]}</span>
+                <span className="tabular-nums text-sm font-semibold">{d.slice(8, 10)}</span>
+                {count > 0 && (
+                  <span
+                    className={`mt-0.5 rounded-full px-1.5 text-[9px] font-bold ${
+                      active ? "bg-[#0a0a0b] text-[#e8c868]" : "bg-[#d4af37]/20 text-[#e8c868]"
+                    }`}
+                  >
+                    {count}
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       {/* Calendar Grid */}
