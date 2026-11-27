@@ -377,24 +377,102 @@ export default function ClientBookingPortal() {
   );
   const isValidColombianPhone = /^3\d{9}$/.test(clientPhone);
 
+  async function compressImageIfNeeded(file: File): Promise<{
+    blob: Blob;
+    dataUrl: string | null;
+    name: string;
+  }> {
+    const isPdf =
+      file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf");
+    if (isPdf) {
+      return { blob: file, dataUrl: null, name: file.name };
+    }
+
+    return new Promise((resolve) => {
+      const reader = new FileReader();
+      reader.onerror = () => resolve({ blob: file, dataUrl: null, name: file.name });
+      reader.onload = () => {
+        const resultStr = typeof reader.result === "string" ? reader.result : null;
+        if (!resultStr) {
+          resolve({ blob: file, dataUrl: null, name: file.name });
+          return;
+        }
+        const img = new Image();
+        img.onerror = () =>
+          resolve({ blob: file, dataUrl: resultStr, name: file.name });
+        img.onload = () => {
+          try {
+            const maxDim = 1280;
+            let w = img.width;
+            let h = img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w > h) {
+                h = Math.round((h * maxDim) / w);
+                w = maxDim;
+              } else {
+                w = Math.round((w * maxDim) / h);
+                h = maxDim;
+              }
+            }
+            const canvas = document.createElement("canvas");
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext("2d");
+            if (!ctx) {
+              resolve({ blob: file, dataUrl: resultStr, name: file.name });
+              return;
+            }
+            ctx.drawImage(img, 0, 0, w, h);
+            const compressedDataUrl = canvas.toDataURL("image/jpeg", 0.82);
+            canvas.toBlob(
+              (blob) => {
+                const safeName = file.name.replace(/\.[^.]+$/, "") + ".jpg";
+                resolve({
+                  blob: blob || file,
+                  dataUrl: compressedDataUrl,
+                  name: safeName,
+                });
+              },
+              "image/jpeg",
+              0.82
+            );
+          } catch {
+            resolve({ blob: file, dataUrl: resultStr, name: file.name });
+          }
+        };
+        img.src = resultStr;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
   async function handleReceiptFileChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (!file) return;
     setUploadingReceipt(true);
     setErrorMsg(null);
     try {
+      const prepared = await compressImageIfNeeded(file);
       const fd = new FormData();
-      fd.append("file", file);
+      fd.append("file", prepared.blob, prepared.name);
       const res = await fetch("/api/uploads/receipt", {
         method: "POST",
         body: fd,
       });
-      const data = (await res.json()) as { url?: string; fileName?: string; error?: string };
-      if (!res.ok || !data.url) {
-        setErrorMsg(data.error || "No se pudo subir el comprobante.");
-      } else {
+      const data = (await res.json().catch(() => ({}))) as {
+        url?: string;
+        fileName?: string;
+        error?: string;
+      };
+      if (res.ok && data.url) {
         setReceiptUrl(data.url);
         setReceiptName(data.fileName || file.name);
+      } else if (prepared.dataUrl) {
+        // Resilient fallback: use compressed data URL directly so image upload never blocks the client
+        setReceiptUrl(prepared.dataUrl);
+        setReceiptName(file.name);
+      } else {
+        setErrorMsg(data.error || "No se pudo subir el comprobante.");
       }
     } catch {
       setErrorMsg("Error de conexión al subir el comprobante.");
@@ -1779,7 +1857,7 @@ export default function ClientBookingPortal() {
                           <input
                             id="receipt-file-input"
                             type="file"
-                            accept="image/jpeg,image/png,image/webp,application/pdf"
+                            accept="image/*,application/pdf"
                             onChange={handleReceiptFileChange}
                             disabled={uploadingReceipt}
                             className="hidden"
