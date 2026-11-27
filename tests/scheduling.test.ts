@@ -35,6 +35,8 @@ import {
 import {
   buildWhatsAppCancellationMessage,
   computeRestOfDayBlockPlan,
+  formatDateYMD,
+  formatLocalDateTime,
   formatWorkingHoursSummary,
 } from "@/lib/datetime";
 import {
@@ -1066,5 +1068,10 @@ describe("Módulo de Disponibilidad, Bloqueos y Cancelación de Citas", () => {
     expect(
       listWaitlistEntries({ barberId: adminUser.id, desiredDate: FRI, onlyActive: true })
     ).toHaveLength(0);
+
+    // 5. Zona horaria Colombia (America/Bogota, UTC-5) aunque el servidor corra en UTC
+    const utcEvening = new Date("2027-01-04T23:11:00.000Z"); // 18:11 en Colombia
+    expect(formatDateYMD(utcEvening)).toBe("2027-01-04");
+    expect(formatLocalDateTime(utcEvening)).toBe("2027-01-04T18:11");
   });
 });

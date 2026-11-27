@@ -31,12 +31,47 @@ export function pad2(n: number): string {
   return String(n).padStart(2, "0");
 }
 
+export const BUSINESS_TIMEZONE = "America/Bogota";
+
+function getBusinessDateParts(date: Date): {
+  year: string;
+  month: string;
+  day: string;
+  hour: string;
+  minute: string;
+} {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: BUSINESS_TIMEZONE,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  }).formatToParts(date);
+
+  const map: Record<string, string> = {};
+  for (const p of parts) {
+    if (p.type !== "literal") map[p.type] = p.value;
+  }
+  const hour = map.hour === "24" ? "00" : map.hour;
+  return {
+    year: map.year,
+    month: map.month,
+    day: map.day,
+    hour,
+    minute: map.minute,
+  };
+}
+
 export function formatDateYMD(date: Date): string {
-  return `${date.getFullYear()}-${pad2(date.getMonth() + 1)}-${pad2(date.getDate())}`;
+  const { year, month, day } = getBusinessDateParts(date);
+  return `${year}-${month}-${day}`;
 }
 
 export function formatLocalDateTime(date: Date): string {
-  return `${formatDateYMD(date)}T${pad2(date.getHours())}:${pad2(date.getMinutes())}`;
+  const { year, month, day, hour, minute } = getBusinessDateParts(date);
+  return `${year}-${month}-${day}T${hour}:${minute}`;
 }
 
 export function parseYMD(ymd: string): Date {
