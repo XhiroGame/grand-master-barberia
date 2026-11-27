@@ -524,7 +524,7 @@ export default function AdminDashboard() {
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="admin@grandmaster.com"
+                placeholder="jhonatan@grandmaster.com"
                 autoComplete="email"
                 className="mt-1.5 w-full rounded-lg border border-white/15 bg-[#0a0a0b] px-3.5 py-2.5 text-sm outline-none focus:border-[#d4af37]"
               />

@@ -884,13 +884,13 @@ describe("Módulo de Disponibilidad, Bloqueos y Cancelación de Citas", () => {
 
     const updatedUser = updateAdminCredentials({
       userId: adminUser.id,
-      currentPassword: "admin123",
-      newEmail: "jhonatan@grandmaster.com",
+      currentPassword: "GrandMaster2026*",
+      newEmail: "jhonatan.mier@grandmaster.com",
       newPassword: "NuevaClave2026!",
     });
-    expect(updatedUser.email).toBe("jhonatan@grandmaster.com");
-    expect(authenticateUser("jhonatan@grandmaster.com", "admin123")).toBeNull();
-    expect(authenticateUser("jhonatan@grandmaster.com", "NuevaClave2026!")?.id).toBe(adminUser.id);
+    expect(updatedUser.email).toBe("jhonatan.mier@grandmaster.com");
+    expect(authenticateUser("jhonatan.mier@grandmaster.com", "GrandMaster2026*")).toBeNull();
+    expect(authenticateUser("jhonatan.mier@grandmaster.com", "NuevaClave2026!")?.id).toBe(adminUser.id);
   });
 
   it("Bloquear resto de la jornada revisa clientes por delante (ej. 6:02 p. m.) y bloquea a partir de esa hora", () => {

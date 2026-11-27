@@ -82,17 +82,24 @@ function ensureMigrations(db: DatabaseSync): void {
   // Migrate any legacy seed database cleanly to Grand Master / Jhonatan Mier / 2 services
   const now = new Date().toISOString();
   const legacyOwner = db
-    .prepare(`SELECT id FROM users WHERE email = 'admin@barberia.com' OR name = 'Carlos Mendoza'`)
-    .get() as { id: number } | undefined;
+    .prepare(
+      `SELECT id, password_hash FROM users WHERE email IN ('admin@barberia.com', 'admin@grandmaster.com') OR name = 'Carlos Mendoza'`
+    )
+    .get() as { id: number; password_hash: string } | undefined;
   if (legacyOwner) {
+    const isOldDefaultPass = bcrypt.compareSync("admin123", legacyOwner.password_hash);
+    const nextHash = isOldDefaultPass
+      ? bcrypt.hashSync("GrandMaster2026*", 10)
+      : legacyOwner.password_hash;
     db.prepare(
       `UPDATE users
        SET name = 'Jhonatan Mier',
-           email = 'admin@grandmaster.com',
+           email = 'jhonatan@grandmaster.com',
+           password_hash = ?,
            specialty = 'Propietario · Master Barber',
            updated_at = ?
        WHERE id = ?`
-    ).run(now, legacyOwner.id);
+    ).run(nextHash, now, legacyOwner.id);
     db.prepare(`UPDATE users SET active = 0, updated_at = ? WHERE email = 'mateo@barberia.com'`).run(
       now
     );
@@ -198,7 +205,7 @@ export function ensureSeedData(db: DatabaseSync): void {
   if (countRow.cnt > 0) return;
 
   const now = new Date().toISOString();
-  const initialPassword = process.env.ADMIN_INITIAL_PASSWORD?.trim() || "admin123";
+  const initialPassword = process.env.ADMIN_INITIAL_PASSWORD?.trim() || "GrandMaster2026*";
   const adminHash = bcrypt.hashSync(initialPassword, 10);
 
   db.exec("BEGIN IMMEDIATE;");
@@ -211,7 +218,7 @@ export function ensureSeedData(db: DatabaseSync): void {
 
     const ownerRes = insertUser.run(
       "Jhonatan Mier",
-      "admin@grandmaster.com",
+      "jhonatan@grandmaster.com",
       adminHash,
       "admin",
       "573001234567",
