@@ -212,6 +212,27 @@ function ensureMigrations(db: DatabaseSync): void {
         ) VALUES (?, 'time_range', 'recurring', '2026-01-01T12:00', '2026-01-01T14:00', 'daily', NULL, NULL, 'Horario de almuerzo (12:00 p. m. – 2:00 p. m.)', 1, ?, ?, ?, ?)`
       ).run(primaryOwner.id, primaryOwner.id, primaryOwner.id, now, now);
     }
+
+    // Deactivate duplicate active recurring daily lunch blocks (keep only the first one)
+    db.prepare(
+      `UPDATE schedule_blocks
+       SET is_active = 0, updated_at = ?
+       WHERE barber_id = ?
+         AND is_active = 1
+         AND block_type = 'recurring'
+         AND recurrence_pattern = 'daily'
+         AND substr(start_datetime, 12, 5) = '12:00'
+         AND substr(end_datetime, 12, 5) = '14:00'
+         AND id NOT IN (
+           SELECT MIN(id) FROM schedule_blocks
+           WHERE barber_id = ?
+             AND is_active = 1
+             AND block_type = 'recurring'
+             AND recurrence_pattern = 'daily'
+             AND substr(start_datetime, 12, 5) = '12:00'
+             AND substr(end_datetime, 12, 5) = '14:00'
+         )`
+    ).run(now, primaryOwner.id, primaryOwner.id);
   }
 }
 

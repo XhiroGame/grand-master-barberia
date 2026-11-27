@@ -687,7 +687,14 @@ export function getAvailableSlots(params: {
     .get(params.barberId, wd) as unknown as WorkingHour | undefined;
 
   const activeBlocks = listScheduleBlocks({ barberId: params.barberId });
-  const dayBlocks = expandBlocksForRange(activeBlocks, params.date, params.date);
+  const rawDayBlocks = expandBlocksForRange(activeBlocks, params.date, params.date);
+  const seenBlockKeys = new Set<string>();
+  const dayBlocks = rawDayBlocks.filter((b) => {
+    const key = `${b.start_datetime}|${b.end_datetime}|${b.reason ?? ""}`;
+    if (seenBlockKeys.has(key)) return false;
+    seenBlockKeys.add(key);
+    return true;
+  });
 
   if (!wh || !wh.is_working) {
     return {
