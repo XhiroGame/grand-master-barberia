@@ -7,6 +7,42 @@ import type { User } from "./types";
 export const SESSION_COOKIE_NAME = "barberia_session";
 const SESSION_TTL_HOURS = 24 * 7;
 
+function getSessionSecret(): string {
+  return process.env.SESSION_SECRET || "grand-master-barberia-session-secret-v1";
+}
+
+function signSessionPayload(payload: string): string {
+  return crypto
+    .createHmac("sha256", getSessionSecret())
+    .update(payload)
+    .digest("base64url");
+}
+
+function buildSignedSessionToken(userId: number, expiresMs: number): string {
+  const nonce = crypto.randomBytes(16).toString("hex");
+  const payload = `gm1.${userId}.${expiresMs}.${nonce}`;
+  const sig = signSessionPayload(payload);
+  return `${payload}.${sig}`;
+}
+
+function verifySignedSessionToken(token: string): { userId: number; expiresMs: number } | null {
+  const parts = token.split(".");
+  if (parts.length !== 5 || parts[0] !== "gm1") return null;
+  const userId = Number(parts[1]);
+  const expiresMs = Number(parts[2]);
+  if (!Number.isInteger(userId) || userId <= 0 || !Number.isFinite(expiresMs)) return null;
+  if (expiresMs < Date.now()) return null;
+
+  const payload = `${parts[0]}.${parts[1]}.${parts[2]}.${parts[3]}`;
+  const expectedSig = signSessionPayload(payload);
+  const actualBuf = Buffer.from(parts[4]);
+  const expectedBuf = Buffer.from(expectedSig);
+  if (actualBuf.length !== expectedBuf.length) return null;
+  if (!crypto.timingSafeEqual(actualBuf, expectedBuf)) return null;
+
+  return { userId, expiresMs };
+}
+
 export function authenticateUser(email: string, password: string): User | null {
   const db = getDb();
   const row = db
@@ -27,9 +63,9 @@ export function authenticateUser(email: string, password: string): User | null {
 
 export function createSession(userId: number): { id: string; expiresAt: string } {
   const db = getDb();
-  const id = crypto.randomBytes(32).toString("hex");
   const now = new Date();
   const expires = new Date(now.getTime() + SESSION_TTL_HOURS * 3600 * 1000);
+  const id = buildSignedSessionToken(userId, expires.getTime());
   db.prepare(`INSERT INTO sessions (id, user_id, expires_at, created_at) VALUES (?, ?, ?, ?)`).run(
     id,
     userId,
@@ -56,14 +92,29 @@ export function getUserBySessionId(sessionId: string | undefined): User | null {
     )
     .get(sessionId) as (User & { expires_at: string }) | undefined;
 
-  if (!row) return null;
-  if (new Date(row.expires_at).getTime() < Date.now()) {
-    deleteSession(sessionId);
-    return null;
+  if (row) {
+    if (new Date(row.expires_at).getTime() < Date.now()) {
+      deleteSession(sessionId);
+      return null;
+    }
+    const { expires_at: _exp, ...user } = row;
+    void _exp;
+    return user;
   }
-  const { expires_at: _exp, ...user } = row;
-  void _exp;
-  return user;
+
+  // Fallback for Render/container restarts where the ephemeral SQLite sessions table resets:
+  // verify HMAC-signed session cookie and resolve active user.
+  const verified = verifySignedSessionToken(sessionId);
+  if (!verified) return null;
+
+  const user = db
+    .prepare(
+      `SELECT id, name, email, role, phone, specialty, active, created_at, updated_at
+       FROM users WHERE id = ? AND active = 1`
+    )
+    .get(verified.userId) as unknown as User | undefined;
+
+  return user ?? null;
 }
 
 export async function getSessionUser(): Promise<User | null> {

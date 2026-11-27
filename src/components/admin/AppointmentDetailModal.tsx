@@ -164,7 +164,11 @@ export default function AppointmentDetailModal({
         error?: string;
       };
       if (!res.ok || !data.appointment) {
-        setError(data.error || "No se pudo cancelar la cita");
+        if (res.status === 401) {
+          setError("Tu sesión expiró al actualizar el servidor. Recarga la página e inicia sesión de nuevo.");
+        } else {
+          setError(data.error || "No se pudo cancelar la cita");
+        }
       } else {
         setCurrentAppt(data.appointment);
         if (data.whatsappMessage) setWhatsappMessage(data.whatsappMessage);
