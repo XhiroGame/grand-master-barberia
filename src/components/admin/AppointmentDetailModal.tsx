@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   AlertTriangle,
   Check,
@@ -52,21 +52,27 @@ export default function AppointmentDetailModal({
   const [slotFreed, setSlotFreed] = useState<boolean | null>(null);
   const [copied, setCopied] = useState(false);
   const [autoWaQueued, setAutoWaQueued] = useState(false);
+  const prevApptIdRef = useRef<number | null>(null);
 
   useEffect(() => {
     setCurrentAppt(appointment);
-    setStep("detail");
-    setReason("");
-    setError(null);
-    setSlotFreed(null);
-    setCopied(false);
-    setAutoWaQueued(false);
+    const nextId = appointment?.id ?? null;
+    if (nextId !== prevApptIdRef.current) {
+      prevApptIdRef.current = nextId;
+      setStep("detail");
+      setReason("");
+      setError(null);
+      setSlotFreed(null);
+      setCopied(false);
+      setAutoWaQueued(false);
 
-    if (appointment) {
-      const origin = typeof window !== "undefined" ? `${window.location.origin}/` : "http://localhost:3000/";
-      const msg = buildWhatsAppCancellationMessage(appointment.client_name, origin);
-      setWhatsappMessage(msg);
-      setWhatsappUrl(buildWhatsAppUrl(appointment.client_phone, msg));
+      if (appointment) {
+        const origin =
+          typeof window !== "undefined" ? `${window.location.origin}/` : "http://localhost:3000/";
+        const msg = buildWhatsAppCancellationMessage(appointment.client_name, origin);
+        setWhatsappMessage(msg);
+        setWhatsappUrl(buildWhatsAppUrl(appointment.client_phone, msg));
+      }
     }
   }, [appointment]);
 
