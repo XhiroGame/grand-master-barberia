@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   AlertCircle,
+  Bell,
   Calendar,
   Check,
   CheckCircle2,
@@ -106,13 +107,15 @@ function buildPaymentOptions(accounts: PublicPaymentAccounts) {
     });
   }
 
-  options.push({
-    id: "Efectivo en barbería",
-    label: "Pagar en barbería",
-    account: "Pago presencial al llegar a tu cita",
-    holder: "Grand Master Barbería",
-    requiresReceipt: false,
-  });
+  if (options.length === 0) {
+    options.push({
+      id: "Nequi",
+      label: "Nequi",
+      account: DEFAULT_PAYMENT_ACCOUNTS.nequi_account,
+      holder: accounts.account_holder_name || "Jhonatan Mier",
+      requiresReceipt: true,
+    });
+  }
 
   return options;
 }
@@ -165,6 +168,15 @@ export default function ClientBookingPortal() {
   const [reschedulePhone, setReschedulePhone] = useState("");
   const [rescheduleSubmitting, setRescheduleSubmitting] = useState(false);
   const [rescheduleError, setRescheduleError] = useState<string | null>(null);
+
+  // Automatic Daily Waitlist state
+  const [showWaitlistForm, setShowWaitlistForm] = useState(false);
+  const [waitlistName, setWaitlistName] = useState("");
+  const [waitlistPhone, setWaitlistPhone] = useState("");
+  const [waitlistNote, setWaitlistNote] = useState("");
+  const [waitlistSubmitting, setWaitlistSubmitting] = useState(false);
+  const [waitlistSuccessMsg, setWaitlistSuccessMsg] = useState<string | null>(null);
+  const [waitlistErrorMsg, setWaitlistErrorMsg] = useState<string | null>(null);
 
   const quickDates = useMemo(() => {
     const today = formatDateYMD(new Date());
@@ -705,6 +717,45 @@ export default function ClientBookingPortal() {
     }
   }
 
+  async function handleJoinWaitlist(e: React.FormEvent) {
+    e.preventDefault();
+    if (!selectedBarberId || !selectedServiceId) return;
+    setWaitlistSubmitting(true);
+    setWaitlistErrorMsg(null);
+    setWaitlistSuccessMsg(null);
+    try {
+      const res = await fetch("/api/waitlist", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          barberId: selectedBarberId,
+          serviceId: selectedServiceId,
+          desiredDate: selectedDate,
+          clientName: waitlistName,
+          clientPhone: waitlistPhone,
+          preferredTimeNote: waitlistNote,
+        }),
+      });
+      const data = (await res.json()) as { error?: string };
+      if (!res.ok) {
+        setWaitlistErrorMsg(data.error || "No pudimos registrarte en la lista de espera.");
+      } else {
+        setWaitlistSuccessMsg(
+          `¡Listo! Quedaste anotado para el ${formatDateSpanish(selectedDate)}. Apenas se libere un cupo ese día te avisaremos por WhatsApp.`
+        );
+        setWaitlistName("");
+        setWaitlistPhone("");
+        setWaitlistNote("");
+        setShowWaitlistForm(false);
+        notifyScheduleChanged();
+      }
+    } catch {
+      setWaitlistErrorMsg("Error de conexión al anotarte en la lista de espera.");
+    } finally {
+      setWaitlistSubmitting(false);
+    }
+  }
+
   const availableCount = availability?.slots.filter((s) => s.available).length ?? 0;
   const bookedCount = availability?.slots.filter((s) => s.reason === "booked").length ?? 0;
   const blockedCount = availability?.slots.filter((s) => s.reason === "blocked").length ?? 0;
@@ -911,8 +962,7 @@ export default function ClientBookingPortal() {
 
                 {lookupResult.reschedule_count > 0 && (
                   <p className="mt-3 text-xs text-[#e8c868]">
-                    Esta cita ha sido reagendada {lookupResult.reschedule_count}{" "}
-                    {lookupResult.reschedule_count === 1 ? "vez" : "veces"}.
+                    Esta cita ya utilizó su única reprogramación permitida.
                   </p>
                 )}
 
@@ -942,14 +992,16 @@ export default function ClientBookingPortal() {
                 {(lookupResult.status === "confirmed" ||
                   lookupResult.status === "pending_review") && (
                   <div className="mt-5 flex flex-wrap justify-end gap-2 border-t border-white/10 pt-4">
-                    <button
-                      type="button"
-                      onClick={() => openRescheduleModal(lookupResult)}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-[#d4af37]/45 bg-[#d4af37]/12 px-4 py-2 text-sm font-medium text-[#e8c868] transition hover:bg-[#d4af37]/20"
-                    >
-                      <RefreshCw className="h-4 w-4" />
-                      Reagendar horario
-                    </button>
+                    {(lookupResult.reschedule_count ?? 0) < 1 && (
+                      <button
+                        type="button"
+                        onClick={() => openRescheduleModal(lookupResult)}
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-[#d4af37]/45 bg-[#d4af37]/12 px-4 py-2 text-sm font-medium text-[#e8c868] transition hover:bg-[#d4af37]/20"
+                      >
+                        <RefreshCw className="h-4 w-4" />
+                        Reagendar horario
+                      </button>
+                    )}
                     <button
                       type="button"
                       onClick={() => setShowCancelModal(true)}
@@ -1062,7 +1114,7 @@ export default function ClientBookingPortal() {
                         Reagendar horario
                       </h3>
                       <p className="text-xs text-[#9e9a90]">
-                        {lookupResult.booking_code} · {lookupResult.service_name} (tu pago y comprobante se mantienen)
+                        {lookupResult.booking_code} · Hasta 2 horas antes (máx. 1 cambio por cita, tu pago se mantiene)
                       </p>
                     </div>
                     <button
@@ -1683,6 +1735,89 @@ export default function ClientBookingPortal() {
                       </div>
                     </>
                   )}
+
+                  {/* Daily Waitlist Signup when desired slot is taken */}
+                  <div className="mt-4 rounded-xl border border-[#d4af37]/25 bg-[#0f0f12] p-3.5 text-xs">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex items-center gap-2">
+                        <Bell className="h-4 w-4 shrink-0 text-[#d4af37]" />
+                        <span className="font-medium text-[#f5f2eb]">
+                          ¿No encontraste tu hora ideal este día?
+                        </span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setShowWaitlistForm((prev) => !prev);
+                          setWaitlistErrorMsg(null);
+                        }}
+                        className="rounded-lg border border-[#d4af37]/40 bg-[#d4af37]/12 px-3 py-1.5 text-xs font-semibold text-[#e8c868] hover:bg-[#d4af37]/20"
+                      >
+                        {showWaitlistForm ? "Cerrar" : "Avísame si se libera un cupo"}
+                      </button>
+                    </div>
+
+                    {waitlistSuccessMsg && (
+                      <p className="mt-2.5 flex items-center gap-1.5 text-emerald-400">
+                        <CheckCircle2 className="h-4 w-4 shrink-0" />
+                        {waitlistSuccessMsg}
+                      </p>
+                    )}
+
+                    {showWaitlistForm && (
+                      <form onSubmit={handleJoinWaitlist} className="mt-3 space-y-2.5 border-t border-white/10 pt-3">
+                        <p className="text-[11px] text-[#9e9a90]">
+                          Si alguien reprograma o cancela el <strong>{formatDateSpanish(selectedDate)}</strong>, te enviaremos un mensaje automático por WhatsApp al instante.
+                        </p>
+                        <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+                          <input
+                            type="text"
+                            required
+                            value={waitlistName}
+                            onChange={(e) => setWaitlistName(e.target.value)}
+                            placeholder="Tu nombre *"
+                            className="rounded-lg border border-white/15 bg-[#0a0a0b] px-3 py-2 text-xs outline-none focus:border-[#d4af37]"
+                          />
+                          <input
+                            type="tel"
+                            inputMode="numeric"
+                            required
+                            maxLength={10}
+                            minLength={10}
+                            value={waitlistPhone}
+                            onChange={(e) =>
+                              setWaitlistPhone(e.target.value.replace(/\D/g, "").slice(0, 10))
+                            }
+                            placeholder="WhatsApp (10 dígitos) *"
+                            className="rounded-lg border border-white/15 bg-[#0a0a0b] px-3 py-2 text-xs outline-none focus:border-[#d4af37]"
+                          />
+                          <input
+                            type="text"
+                            value={waitlistNote}
+                            onChange={(e) => setWaitlistNote(e.target.value)}
+                            placeholder="Hora ideal (ej. después de 6 p.m.)"
+                            className="rounded-lg border border-white/15 bg-[#0a0a0b] px-3 py-2 text-xs outline-none focus:border-[#d4af37]"
+                          />
+                        </div>
+                        {waitlistErrorMsg && (
+                          <p className="text-red-400">{waitlistErrorMsg}</p>
+                        )}
+                        <div className="flex justify-end">
+                          <button
+                            type="submit"
+                            disabled={
+                              waitlistSubmitting ||
+                              waitlistName.trim().length < 2 ||
+                              !/^3\d{9}$/.test(waitlistPhone)
+                            }
+                            className="rounded-lg bg-[#d4af37] px-4 py-2 text-xs font-semibold text-[#0a0a0b] hover:bg-[#e8c868] disabled:opacity-45"
+                          >
+                            {waitlistSubmitting ? "Guardando..." : "Anotarme en lista de espera"}
+                          </button>
+                        </div>
+                      </form>
+                    )}
+                  </div>
                 </div>
               </section>
 
@@ -1740,10 +1875,12 @@ export default function ClientBookingPortal() {
                 </div>
 
                 <div className="mt-5 space-y-3 border-t border-white/10 pt-5">
-                  <label className="block text-xs font-medium text-[#f5f2eb]/85">
-                    Opción para pagar el corte
-                  </label>
-                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                  <div className="flex flex-wrap items-center justify-between gap-1">
+                    <label className="block text-xs font-medium text-[#f5f2eb]/85">
+                      Método de pago anticipado (obligatorio para asegurar tu cupo)
+                    </label>
+                  </div>
+                  <div className="grid grid-cols-3 gap-2">
                     {paymentOptions.map((opt) => {
                       const active = selectedPaymentOption.id === opt.id;
                       return (
@@ -1864,6 +2001,10 @@ export default function ClientBookingPortal() {
                           />
                         </label>
                       )}
+                      <p className="mt-2 rounded-lg border border-white/10 bg-[#0a0a0b]/80 px-3 py-2 text-[11px] text-[#9e9a90]">
+                        <strong className="text-[#e8c868]">¿Solo manejas efectivo?</strong>{" "}
+                        Puedes consignar en cualquier corresponsal Nequi / Bancolombia y subir foto del recibo, o acercarte a la barbería para pagar por anticipado y separar tu turno.
+                      </p>
                     </div>
                   ) : (
                     <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3 text-xs text-emerald-200">
@@ -1955,7 +2096,7 @@ export default function ClientBookingPortal() {
 
                 {missingRequiredReceipt && (
                   <p className="mt-4 hidden rounded-lg border border-amber-500/35 bg-amber-500/10 p-2.5 text-center text-xs text-amber-200 lg:block">
-                    Sube el comprobante de <strong>{selectedPaymentOption.label}</strong> para habilitar la reserva (o elige Pagar en barbería).
+                    Sube el comprobante de <strong>{selectedPaymentOption.label}</strong> para habilitar la reserva.
                   </p>
                 )}
 

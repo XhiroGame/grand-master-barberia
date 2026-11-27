@@ -10,7 +10,9 @@ import {
   findUpcomingAppointmentsForReminder,
   getBarberSettings,
   listBarbers,
+  listWaitlistEntries,
   markReminderSent,
+  markWaitlistEntryNotified,
 } from "./scheduling";
 
 interface QueuedMessage {
@@ -422,6 +424,138 @@ export function buildClientReminderMessage(appt: Appointment, bookingUrl: string
     ``,
     `Si necesitas cambiar la hora, puedes hacerlo aquí: ${bookingUrl}`,
   ].join("\n");
+}
+
+export function buildWhatsAppStatusShareText(
+  freedStartDatetime: string,
+  bookingUrl: string
+): string {
+  return `✂️ Se acaba de liberar 1 cupo en Grand Master Barbería para ${formatDateTimeSpanish(freedStartDatetime)} · Separa tu silla aquí 👉 ${bookingUrl}`;
+}
+
+export function buildOwnerRescheduledMessage(
+  appt: Appointment,
+  previousStartDatetime: string,
+  bookingUrl: string,
+  waitlistCount: number
+): string {
+  const waitlistLine =
+    waitlistCount > 0
+      ? `Lista de espera: avisando automáticamente a ${waitlistCount} ${waitlistCount === 1 ? "cliente anotado" : "clientes anotados"}.`
+      : `Lista de espera: sin anotados para ese día.`;
+
+  return [
+    `Cambio de turno · Grand Master Barbería`,
+    ``,
+    `Cliente: ${appt.client_name} (${appt.client_phone})`,
+    `Dejó LIBRE: ${formatDateTimeSpanish(previousStartDatetime)}`,
+    `Nuevo horario: ${formatDateTimeSpanish(appt.start_datetime)}`,
+    waitlistLine,
+    ``,
+    `Texto listo para tu Estado de WhatsApp:`,
+    buildWhatsAppStatusShareText(previousStartDatetime, bookingUrl),
+  ].join("\n");
+}
+
+export function buildOwnerClientCancelledMessage(
+  appt: Appointment,
+  bookingUrl: string,
+  waitlistCount: number
+): string {
+  const waitlistLine =
+    waitlistCount > 0
+      ? `Lista de espera: avisando automáticamente a ${waitlistCount} ${waitlistCount === 1 ? "cliente anotado" : "clientes anotados"}.`
+      : `Lista de espera: sin anotados para ese día.`;
+
+  return [
+    `Cita cancelada por cliente · Cupo LIBRE`,
+    ``,
+    `Cliente: ${appt.client_name} (${appt.client_phone})`,
+    `Cupo liberado: ${formatDateTimeSpanish(appt.start_datetime)}`,
+    waitlistLine,
+    ``,
+    `Texto listo para tu Estado de WhatsApp:`,
+    buildWhatsAppStatusShareText(appt.start_datetime, bookingUrl),
+  ].join("\n");
+}
+
+export function buildWaitlistSlotFreedMessage(
+  clientName: string,
+  freedStartDatetime: string,
+  bookingUrl: string
+): string {
+  return [
+    `¡Cupo liberado en Grand Master Barbería!`,
+    ``,
+    `Hola, ${clientName}. Estabas en la lista de espera y se acaba de liberar el turno de:`,
+    `${formatDateTimeSpanish(freedStartDatetime)}`,
+    ``,
+    `El primero en reservarlo con su comprobante se queda con la silla: ${bookingUrl}`,
+  ].join("\n");
+}
+
+export function notifyWaitlistOnlyOnSlotFreed(params: {
+  barberId: number;
+  freedStartDatetime: string;
+  bookingUrl: string;
+}): number {
+  const datePart = params.freedStartDatetime.slice(0, 10);
+  const waiting = listWaitlistEntries({
+    barberId: params.barberId,
+    desiredDate: datePart,
+    onlyActive: true,
+  }).filter((w) => w.status === "waiting");
+
+  let queuedCount = 0;
+  for (const entry of waiting) {
+    const msg = buildWaitlistSlotFreedMessage(
+      entry.client_name,
+      params.freedStartDatetime,
+      params.bookingUrl
+    );
+    const res = queueWhatsAppMessage(entry.client_phone, msg, () => {
+      try {
+        markWaitlistEntryNotified(entry.id);
+      } catch {
+        // ignore
+      }
+    });
+    if (res.queued) queuedCount += 1;
+  }
+  return waiting.length;
+}
+
+export function notifyOwnerAndWaitlistOnSlotFreed(params: {
+  eventType: "rescheduled" | "cancelled_by_client";
+  appointment: Appointment;
+  freedStartDatetime: string;
+  bookingUrl: string;
+}): { waitlistTargets: number } {
+  const settings = getBarberSettings(params.appointment.barber_id);
+  const waitlistTargets = notifyWaitlistOnlyOnSlotFreed({
+    barberId: params.appointment.barber_id,
+    freedStartDatetime: params.freedStartDatetime,
+    bookingUrl: params.bookingUrl,
+  });
+
+  if (settings.wa_notify_owner_new_booking && settings.owner_whatsapp) {
+    const ownerMsg =
+      params.eventType === "rescheduled"
+        ? buildOwnerRescheduledMessage(
+            params.appointment,
+            params.freedStartDatetime,
+            params.bookingUrl,
+            waitlistTargets
+          )
+        : buildOwnerClientCancelledMessage(
+            params.appointment,
+            params.bookingUrl,
+            waitlistTargets
+          );
+    queueWhatsAppMessage(settings.owner_whatsapp, ownerMsg);
+  }
+
+  return { waitlistTargets };
 }
 
 /**

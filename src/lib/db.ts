@@ -42,6 +42,25 @@ function ensureMigrations(db: DatabaseSync): void {
     db.exec(`ALTER TABLE appointments ADD COLUMN reminder_sent_at TEXT;`);
   }
 
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS waitlist_entries (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      barber_id INTEGER NOT NULL,
+      service_id INTEGER NOT NULL,
+      desired_date TEXT NOT NULL CHECK (length(desired_date) = 10),
+      preferred_time_note TEXT,
+      client_name TEXT NOT NULL CHECK (length(trim(client_name)) > 0),
+      client_phone TEXT NOT NULL CHECK (length(trim(client_phone)) = 10),
+      status TEXT NOT NULL DEFAULT 'waiting' CHECK (status IN ('waiting', 'notified', 'booked', 'expired')),
+      notified_at TEXT,
+      created_at TEXT NOT NULL,
+      FOREIGN KEY (barber_id) REFERENCES users(id) ON DELETE CASCADE,
+      FOREIGN KEY (service_id) REFERENCES services(id) ON DELETE CASCADE
+    );
+    CREATE INDEX IF NOT EXISTS idx_waitlist_date_status
+      ON waitlist_entries(barber_id, desired_date, status);
+  `);
+
   // Ensure extended settings columns exist on barber_settings
   const settingCols = db
     .prepare(`PRAGMA table_info(barber_settings)`)

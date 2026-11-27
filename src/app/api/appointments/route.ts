@@ -76,6 +76,7 @@ export async function POST(req: NextRequest) {
       paymentReceiptUrl?: string | null;
       paymentReceiptName?: string | null;
       notes?: string | null;
+      confirmImmediately?: boolean;
     };
 
     if (
@@ -91,15 +92,28 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    const sessionUser = await getSessionUser();
+    const isAdminCashBooking = Boolean(sessionUser && body.confirmImmediately);
     const chosenMethod = (body.paymentMethod || "Nequi").trim();
-    const isCashInShop = chosenMethod === "Efectivo en barbería";
-    if (!isCashInShop && !body.paymentReceiptUrl?.trim()) {
-      return NextResponse.json(
-        {
-          error: `Debes subir el comprobante de pago para reservar con ${chosenMethod} (o selecciona Pagar en barbería).`,
-        },
-        { status: 400 }
-      );
+
+    if (!isAdminCashBooking) {
+      if (chosenMethod === "Efectivo en barbería") {
+        return NextResponse.json(
+          {
+            error:
+              "Para asegurar tu cupo desde la página debes realizar el pago anticipado y subir tu comprobante (o acércate a la barbería para pagar en persona).",
+          },
+          { status: 400 }
+        );
+      }
+      if (!body.paymentReceiptUrl?.trim()) {
+        return NextResponse.json(
+          {
+            error: `Debes subir el comprobante de pago de ${chosenMethod} para asegurar tu cupo.`,
+          },
+          { status: 400 }
+        );
+      }
     }
 
     const appointment = createAppointment({
@@ -109,11 +123,12 @@ export async function POST(req: NextRequest) {
       clientPhone: body.clientPhone,
       clientEmail: body.clientEmail,
       startDatetime: body.startDatetime,
-      paymentMethod: body.paymentMethod,
+      paymentMethod: chosenMethod,
       paymentReference: body.paymentReference,
       paymentReceiptUrl: body.paymentReceiptUrl,
       paymentReceiptName: body.paymentReceiptName,
       notes: body.notes,
+      confirmImmediately: isAdminCashBooking,
     });
 
     // Non-blocking automatic WhatsApp notifications (if business WhatsApp is linked)

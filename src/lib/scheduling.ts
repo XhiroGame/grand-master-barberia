@@ -29,6 +29,7 @@ import type {
   Service,
   TimeSlot,
   User,
+  WaitlistEntry,
   WorkingHour,
 } from "./types";
 
@@ -860,6 +861,7 @@ export interface CreateAppointmentInput {
   paymentReceiptUrl?: string | null;
   paymentReceiptName?: string | null;
   notes?: string | null;
+  confirmImmediately?: boolean;
   nowLocal?: string; // optional override for tests
 }
 
@@ -1016,7 +1018,7 @@ export function createAppointment(input: CreateAppointmentInput): Appointment {
     const settings = getBarberSettings(input.barberId);
     const paymentMethod = input.paymentMethod?.trim() || "Nequi";
     const receiptUrl = input.paymentReceiptUrl?.trim() || null;
-    const isAutoConfirm = settings.auto_confirm_bookings === 1;
+    const isAutoConfirm = Boolean(input.confirmImmediately) || settings.auto_confirm_bookings === 1;
     const initialStatus = isAutoConfirm ? "confirmed" : "pending_review";
     const initialPaymentStatus = isAutoConfirm ? "verified" : "pending";
 
@@ -1082,6 +1084,15 @@ export function createAppointment(input: CreateAppointmentInput): Appointment {
     );
 
     db.exec("COMMIT;");
+    try {
+      db.prepare(
+        `UPDATE waitlist_entries
+         SET status = 'booked'
+         WHERE barber_id = ? AND desired_date = ? AND client_phone = ? AND status IN ('waiting', 'notified')`
+      ).run(input.barberId, datePart, clientPhone);
+    } catch {
+      // ignore non-blocking waitlist status update
+    }
     return getAppointmentById(appointmentId)!;
   } catch (err) {
     db.exec("ROLLBACK;");
@@ -1816,6 +1827,14 @@ export function rescheduleAppointmentByClient(params: {
       );
     }
 
+    if ((existing.reschedule_count ?? 0) >= 1) {
+      throw new DomainError(
+        "Solo se permite reprogramar tu cita máximo 1 vez.",
+        "MAX_RESCHEDULES_REACHED",
+        409
+      );
+    }
+
     // Check minimum notice hours before the current appointment time
     const settings = getBarberSettings(existing.barber_id);
     if (settings.reschedule_min_hours > 0) {
@@ -1934,6 +1953,126 @@ export function rescheduleAppointmentByClient(params: {
     }
     throw err;
   }
+}
+
+// ============================================================================
+// LISTA DE ESPERA AUTOMÁTICA POR DÍA
+// ============================================================================
+
+export function addWaitlistEntry(input: {
+  barberId: number;
+  serviceId: number;
+  desiredDate: string; // YYYY-MM-DD
+  clientName: string;
+  clientPhone: string;
+  preferredTimeNote?: string | null;
+}): WaitlistEntry {
+  const db = getDb();
+  const clientName = input.clientName.trim();
+  const clientPhone = input.clientPhone.replace(/[^\d]/g, "");
+
+  if (clientName.length < 2) {
+    throw new DomainError("Ingresa tu nombre completo", "INVALID_NAME", 400);
+  }
+  if (!/^3\d{9}$/.test(clientPhone)) {
+    throw new DomainError(
+      "Ingresa un celular colombiano válido de 10 dígitos (empezando por 3)",
+      "INVALID_PHONE",
+      400
+    );
+  }
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(input.desiredDate)) {
+    throw new DomainError("Fecha inválida para lista de espera", "INVALID_DATE", 400);
+  }
+
+  const existing = db
+    .prepare(
+      `SELECT w.*, s.name AS service_name
+       FROM waitlist_entries w
+       JOIN services s ON s.id = w.service_id
+       WHERE w.barber_id = ?
+         AND w.desired_date = ?
+         AND w.client_phone = ?
+         AND w.status IN ('waiting', 'notified')
+       LIMIT 1`
+    )
+    .get(input.barberId, input.desiredDate, clientPhone) as unknown as WaitlistEntry | undefined;
+
+  if (existing) {
+    return existing;
+  }
+
+  const now = new Date().toISOString();
+  const res = db
+    .prepare(
+      `INSERT INTO waitlist_entries (
+        barber_id, service_id, desired_date, preferred_time_note,
+        client_name, client_phone, status, notified_at, created_at
+      ) VALUES (?, ?, ?, ?, ?, ?, 'waiting', NULL, ?)`
+    )
+    .run(
+      input.barberId,
+      input.serviceId,
+      input.desiredDate,
+      input.preferredTimeNote?.trim() || null,
+      clientName,
+      clientPhone,
+      now
+    );
+
+  return db
+    .prepare(
+      `SELECT w.*, s.name AS service_name
+       FROM waitlist_entries w
+       JOIN services s ON s.id = w.service_id
+       WHERE w.id = ?`
+    )
+    .get(Number(res.lastInsertRowid)) as unknown as WaitlistEntry;
+}
+
+export function listWaitlistEntries(options?: {
+  barberId?: number;
+  desiredDate?: string;
+  onlyActive?: boolean;
+}): WaitlistEntry[] {
+  const db = getDb();
+  const clauses: string[] = [];
+  const params: (string | number)[] = [];
+
+  if (options?.barberId) {
+    clauses.push("w.barber_id = ?");
+    params.push(options.barberId);
+  }
+  if (options?.desiredDate) {
+    clauses.push("w.desired_date = ?");
+    params.push(options.desiredDate);
+  }
+  if (options?.onlyActive) {
+    clauses.push("w.status IN ('waiting', 'notified')");
+  }
+
+  const where = clauses.length > 0 ? `WHERE ${clauses.join(" AND ")}` : "";
+  return db
+    .prepare(
+      `SELECT w.*, s.name AS service_name
+       FROM waitlist_entries w
+       JOIN services s ON s.id = w.service_id
+       ${where}
+       ORDER BY w.desired_date ASC, w.created_at ASC`
+    )
+    .all(...params) as unknown as WaitlistEntry[];
+}
+
+export function markWaitlistEntryNotified(id: number): void {
+  const db = getDb();
+  db.prepare(
+    `UPDATE waitlist_entries SET status = 'notified', notified_at = ? WHERE id = ?`
+  ).run(new Date().toISOString(), id);
+}
+
+export function deleteWaitlistEntry(id: number): void {
+  const db = getDb();
+  db.prepare(`UPDATE waitlist_entries SET status = 'expired' WHERE id = ?`).run(id);
 }
 
 export function reviewAppointmentPayment(params: {

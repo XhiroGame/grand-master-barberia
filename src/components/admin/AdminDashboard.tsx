@@ -3,7 +3,9 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
+  Banknote,
   BarChart3,
+  Bell,
   Calendar,
   CalendarOff,
   CheckCircle2,
@@ -18,7 +20,6 @@ import {
   Phone,
   Plus,
   QrCode,
-  RefreshCw,
   Repeat,
   Save,
   Scissors,
@@ -35,6 +36,7 @@ import type {
   ExpandedBlockOccurrence,
   ScheduleBlock,
   User,
+  WaitlistEntry,
   WorkingHour,
 } from "@/lib/types";
 import {
@@ -42,9 +44,9 @@ import {
   buildWhatsAppCancellationMessage,
   buildWhatsAppUrl,
   computeRestOfDayBlockPlan,
-  DAY_NAMES_ES,
   DAY_SHORT_ES,
   expandBlocksForRange,
+  formatDateSpanish,
   formatDateTimeSpanish,
   formatDateYMD,
   formatLocalDateTime,
@@ -61,6 +63,7 @@ import AdminSettingsTab from "./AdminSettingsTab";
 import WorkingHoursEditor from "./WorkingHoursEditor";
 import AdminStatsTab from "./AdminStatsTab";
 import ReceiptPreviewModal from "./ReceiptPreviewModal";
+import CashBookingModal from "./CashBookingModal";
 
 type AdminTab = "calendar" | "blocks" | "appointments" | "stats" | "settings";
 
@@ -117,7 +120,9 @@ export default function AdminDashboard() {
   const [cancellations, setCancellations] = useState<AppointmentCancellation[]>([]);
   const [auditLogs, setAuditLogs] = useState<AuditLog[]>([]);
 
-  // Modals
+  // Modals & Waitlist
+  const [cashModalOpen, setCashModalOpen] = useState(false);
+  const [waitlistEntries, setWaitlistEntries] = useState<WaitlistEntry[]>([]);
   const [blockModalOpen, setBlockModalOpen] = useState(false);
   const [editingBlock, setEditingBlock] = useState<ScheduleBlock | null>(null);
   const [blockDefaultDate, setBlockDefaultDate] = useState<string | undefined>(undefined);
@@ -150,7 +155,7 @@ export default function AdminDashboard() {
       const endDate = addDaysYMD(weekStart, 6);
 
       try {
-        const [calRes, apptsRes, histRes, settingsRes] = await Promise.all([
+        const [calRes, apptsRes, histRes, settingsRes, waitlistRes] = await Promise.all([
           fetch(
             `/api/calendar?startDate=${weekStart}&endDate=${endDate}&barberId=${selectedBarberId}`,
             { cache: "no-store" }
@@ -160,6 +165,9 @@ export default function AdminDashboard() {
           }),
           fetch(`/api/history`, { cache: "no-store" }),
           fetch(`/api/settings?barberId=${selectedBarberId}`, {
+            cache: "no-store",
+          }),
+          fetch(`/api/waitlist?barberId=${selectedBarberId}`, {
             cache: "no-store",
           }),
         ]);
@@ -204,6 +212,11 @@ export default function AdminDashboard() {
           if (settingsData.settings && !settingsDirtyRef.current) {
             setSettings(settingsData.settings);
           }
+        }
+
+        if (waitlistRes.ok) {
+          const wlData = (await waitlistRes.json()) as { entries?: WaitlistEntry[] };
+          setWaitlistEntries(wlData.entries || []);
         }
       } finally {
         if (showSpinner) setRefreshing(false);
@@ -485,6 +498,28 @@ export default function AdminDashboard() {
     }
   }
 
+  function handleNotifyWaitlistWhatsApp(entry: WaitlistEntry) {
+    const origin = `${window.location.origin}/`;
+    const msg = [
+      `Hola ${entry.client_name} ✂️`,
+      `Se acaba de liberar un turno en *Grand Master Barbería* para el *${formatDateSpanish(entry.desired_date)}*.`,
+      entry.preferred_time_note ? `(Tu preferencia anotada: ${entry.preferred_time_note})` : "",
+      `Sepáralo antes de que se ocupe aquí: ${origin}`,
+    ]
+      .filter(Boolean)
+      .join("\n");
+    const url = buildWhatsAppUrl(entry.client_phone, msg);
+    window.open(url, "_blank", "noopener,noreferrer");
+  }
+
+  async function handleRemoveWaitlistEntry(entryId: number) {
+    const res = await fetch(`/api/waitlist?id=${entryId}`, { method: "DELETE" });
+    if (res.ok) {
+      showToast("Cliente retirado de la lista de espera.");
+      await refreshData();
+    }
+  }
+
   if (!authChecked) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-[#0a0a0b] text-[#9e9a90]">
@@ -748,6 +783,14 @@ export default function AdminDashboard() {
                 </span>
               </div>
               <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setCashModalOpen(true)}
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-emerald-500"
+                >
+                  <Banknote className="h-3.5 w-3.5" />
+                  + Cita en efectivo
+                </button>
                 <button
                   type="button"
                   onClick={openRestOfTodayBlock}
@@ -1170,6 +1213,14 @@ export default function AdminDashboard() {
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setCashModalOpen(true)}
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-emerald-500"
+                >
+                  <Banknote className="h-4 w-4" />
+                  + Cita en efectivo
+                </button>
                 <div className="relative flex-1 sm:flex-initial">
                   <Search className="pointer-events-none absolute top-2.5 left-3 h-4 w-4 text-[#9e9a90]" />
                   <input
@@ -1217,6 +1268,66 @@ export default function AdminDashboard() {
                 </button>
               ))}
             </div>
+
+            {waitlistEntries.length > 0 && (
+              <div className="mt-4 rounded-xl border border-[#d4af37]/35 bg-[#0f0f12] p-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <Bell className="h-4 w-4 text-[#d4af37]" />
+                    <h3 className="text-xs font-semibold text-[#e8c868]">
+                      Lista de espera activa ({waitlistEntries.length})
+                    </h3>
+                  </div>
+                  <span className="text-[11px] text-[#9e9a90]">
+                    Reciben aviso automático por WhatsApp si se libera un cupo ese día
+                  </span>
+                </div>
+                <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                  {waitlistEntries.map((entry) => (
+                    <div
+                      key={entry.id}
+                      className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-white/10 bg-[#131316] px-3 py-2.5 text-xs"
+                    >
+                      <div className="min-w-0">
+                        <p className="font-semibold text-[#f5f2eb]">
+                          {entry.client_name}{" "}
+                          <span className="tabular-nums font-normal text-[#9e9a90]">
+                            · {entry.client_phone}
+                          </span>
+                        </p>
+                        <p className="text-[11px] text-[#e8c868]">
+                          Busca cupo: {formatDateSpanish(entry.desired_date)}
+                          {entry.preferred_time_note ? ` (${entry.preferred_time_note})` : ""}
+                        </p>
+                        {entry.status === "notified" && (
+                          <span className="mt-0.5 inline-block text-[10px] text-emerald-400">
+                            Ya notificado ✓
+                          </span>
+                        )}
+                      </div>
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => handleNotifyWaitlistWhatsApp(entry)}
+                          className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-2.5 py-1.5 text-[11px] font-semibold text-white hover:bg-emerald-500"
+                        >
+                          <MessageCircle className="h-3.5 w-3.5" />
+                          Avisar
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleRemoveWaitlistEntry(entry.id)}
+                          className="rounded-lg border border-white/15 px-2 py-1.5 text-[11px] text-[#9e9a90] hover:text-red-300"
+                          title="Quitar de lista de espera"
+                        >
+                          Quitar
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
 
             {blocks.length > 0 && (
               <div className="mt-4 flex flex-wrap items-center gap-2 rounded-xl border border-rose-500/30 bg-rose-500/8 px-3.5 py-2.5 text-xs">
@@ -1575,6 +1686,18 @@ export default function AdminDashboard() {
         onClose={() => setReceiptPreviewAppt(null)}
         onConfirmPayment={async (appt) => {
           await handleQuickConfirmPayment(appt);
+        }}
+      />
+
+      <CashBookingModal
+        open={cashModalOpen}
+        onClose={() => setCashModalOpen(false)}
+        barberId={selectedBarberId}
+        barbers={barbers}
+        onCreated={(appt) => {
+          showToast(`Cita en efectivo ${appt.booking_code} confirmada.`);
+          notifyScheduleChanged();
+          refreshData();
         }}
       />
 

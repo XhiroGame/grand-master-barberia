@@ -1,6 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { cancelAppointmentByClient } from "@/lib/scheduling";
 import { handleApiError } from "@/lib/api";
+import {
+  notifyOwnerAndWaitlistOnSlotFreed,
+  setWhatsAppPublicBaseUrl,
+} from "@/lib/whatsapp-bot";
+
+export const dynamic = "force-dynamic";
 
 export async function POST(req: NextRequest) {
   try {
@@ -23,7 +29,23 @@ export async function POST(req: NextRequest) {
       reason: body.reason,
     });
 
-    return NextResponse.json(result);
+    if (result.slotFreed) {
+      const origin =
+        req.headers.get("origin") ||
+        `${req.nextUrl.protocol}//${req.nextUrl.host}`;
+      const bookingUrl = `${origin}/`;
+      setWhatsAppPublicBaseUrl(bookingUrl);
+      notifyOwnerAndWaitlistOnSlotFreed({
+        eventType: "cancelled_by_client",
+        appointment: result.appointment,
+        freedStartDatetime: result.appointment.start_datetime,
+        bookingUrl,
+      });
+    }
+
+    return NextResponse.json(result, {
+      headers: { "Cache-Control": "no-store, no-cache, must-revalidate" },
+    });
   } catch (err) {
     return handleApiError(err);
   }

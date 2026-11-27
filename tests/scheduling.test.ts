@@ -2,11 +2,13 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { getDb, resetDbForTests } from "@/lib/db";
 import { authenticateUser, updateAdminCredentials } from "@/lib/auth";
 import {
+  addWaitlistEntry,
   cancelAppointmentByBarber,
   cancelAppointmentByClient,
   createAppointment,
   createScheduleBlock,
   deleteScheduleBlock,
+  deleteWaitlistEntry,
   DomainError,
   expireUnpaidAppointments,
   findUpcomingAppointmentsForReminder,
@@ -21,6 +23,7 @@ import {
   listBarbers,
   listCancellationHistory,
   listServices,
+  listWaitlistEntries,
   markReminderSent,
   markWhatsAppNotified,
   rescheduleAppointmentByClient,
@@ -37,7 +40,11 @@ import {
 import {
   buildClientConfirmedMessage,
   buildClientReminderMessage,
+  buildOwnerClientCancelledMessage,
   buildOwnerNewBookingMessage,
+  buildOwnerRescheduledMessage,
+  buildWaitlistSlotFreedMessage,
+  buildWhatsAppStatusShareText,
   formatWhatsAppJid,
 } from "@/lib/whatsapp-bot";
 
@@ -948,5 +955,116 @@ describe("Módulo de Disponibilidad, Bloqueos y Cancelación de Citas", () => {
     });
     expect(satSlots.slots.find((s) => s.start_time === "19:30")?.available).toBe(true);
     expect(satSlots.slots.find((s) => s.start_time === "20:00")?.available).toBe(true);
+  });
+
+  it("permite máximo 1 reprogramación por cita (con 2h de antelación), citas en efectivo por admin confirmadas al instante y lista de espera diaria", () => {
+    // 1. Cita en efectivo registrada por el barbero queda confirmada y verificada de inmediato
+    const cashByAdmin = createAppointment({
+      barberId: adminUser.id,
+      serviceId: service30Id,
+      clientName: "Cliente Efectivo Presencial",
+      clientPhone: "3108887766",
+      startDatetime: `${MON}T08:30`,
+      paymentMethod: "Efectivo en barbería",
+      confirmImmediately: true,
+      nowLocal: NOW_LOCAL,
+    });
+    expect(cashByAdmin.status).toBe("confirmed");
+    expect(cashByAdmin.payment_status).toBe("verified");
+    expect(cashByAdmin.expires_at).toBeNull();
+
+    // 2. Máximo 1 reprogramación por cita
+    const movedOnce = rescheduleAppointmentByClient({
+      bookingCode: cashByAdmin.booking_code,
+      clientPhone: "3108887766",
+      newStartDatetime: `${TUE}T09:00`,
+      nowLocal: `${MON}T06:00`, // > 2h antes de las 08:30
+    });
+    expect(movedOnce.reschedule_count).toBe(1);
+    expect(movedOnce.start_datetime).toBe(`${TUE}T09:00`);
+
+    expect(() =>
+      rescheduleAppointmentByClient({
+        bookingCode: cashByAdmin.booking_code,
+        clientPhone: "3108887766",
+        newStartDatetime: `${WED}T09:00`,
+        nowLocal: `${MON}T06:00`,
+      })
+    ).toThrow(/máximo 1 vez/i);
+
+    // 3. Plantillas de aviso al barbero + texto listo para Estado de WhatsApp
+    const statusShare = buildWhatsAppStatusShareText(`${MON}T20:00`, "https://grand-master-barberia.onrender.com/");
+    expect(statusShare).toContain("Se acaba de liberar 1 cupo");
+    const ownerReschedMsg = buildOwnerRescheduledMessage(
+      movedOnce,
+      `${MON}T20:00`,
+      "https://grand-master-barberia.onrender.com/",
+      2
+    );
+    expect(ownerReschedMsg).toContain("Cambio de turno");
+    expect(ownerReschedMsg).toContain("Texto listo para tu Estado de WhatsApp");
+    const ownerCancelMsg = buildOwnerClientCancelledMessage(
+      movedOnce,
+      "https://grand-master-barberia.onrender.com/",
+      0
+    );
+    expect(ownerCancelMsg).toContain("Cita cancelada por cliente");
+
+    // 4. Lista de espera diaria: anotarse, evitar duplicados, mensaje y auto-marcar booked al reservar
+    const wl1 = addWaitlistEntry({
+      barberId: adminUser.id,
+      serviceId: service30Id,
+      clientName: "Sebastián Espera",
+      clientPhone: "3142223344",
+      desiredDate: THU,
+      preferredTimeNote: "Después de las 5 p. m.",
+    });
+    expect(wl1.status).toBe("waiting");
+    expect(
+      buildWaitlistSlotFreedMessage(
+        wl1.client_name,
+        `${THU}T18:00`,
+        "https://grand-master-barberia.onrender.com/"
+      )
+    ).toContain("Sebastián Espera");
+
+    const activeList = listWaitlistEntries({
+      barberId: adminUser.id,
+      desiredDate: THU,
+      onlyActive: true,
+    });
+    expect(activeList).toHaveLength(1);
+    expect(activeList[0].preferred_time_note).toBe("Después de las 5 p. m.");
+
+    // Cuando ese mismo cliente agenda el jueves, sale automáticamente de la lista de espera activa
+    createAppointment({
+      barberId: adminUser.id,
+      serviceId: service30Id,
+      clientName: "Sebastián Espera",
+      clientPhone: "3142223344",
+      startDatetime: `${THU}T17:30`,
+      paymentMethod: "Nequi",
+      paymentReceiptUrl: "/api/receipts/seb.jpg",
+      nowLocal: NOW_LOCAL,
+    });
+    expect(
+      listWaitlistEntries({ barberId: adminUser.id, desiredDate: THU, onlyActive: true })
+    ).toHaveLength(0);
+
+    // También permite eliminar manualmente una entrada de lista de espera
+    const wl2 = addWaitlistEntry({
+      barberId: adminUser.id,
+      serviceId: service30Id,
+      clientName: "Otro Cliente",
+      clientPhone: "3156667788",
+      desiredDate: FRI,
+    });
+    expect(
+      listWaitlistEntries({ barberId: adminUser.id, desiredDate: FRI, onlyActive: true })
+    ).toHaveLength(1);
+    deleteWaitlistEntry(wl2.id);
+    expect(
+      listWaitlistEntries({ barberId: adminUser.id, desiredDate: FRI, onlyActive: true })
+    ).toHaveLength(0);
   });
 });

@@ -206,6 +206,27 @@ CREATE TABLE IF NOT EXISTS barber_settings (
 );
 
 -- ============================================================================
+-- 8.2 LISTA DE ESPERA AUTOMÁTICA POR DÍA
+-- ============================================================================
+CREATE TABLE IF NOT EXISTS waitlist_entries (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  barber_id INTEGER NOT NULL,
+  service_id INTEGER NOT NULL,
+  desired_date TEXT NOT NULL CHECK (length(desired_date) = 10),
+  preferred_time_note TEXT,
+  client_name TEXT NOT NULL CHECK (length(trim(client_name)) > 0),
+  client_phone TEXT NOT NULL CHECK (length(trim(client_phone)) = 10),
+  status TEXT NOT NULL DEFAULT 'waiting' CHECK (status IN ('waiting', 'notified', 'booked', 'expired')),
+  notified_at TEXT,
+  created_at TEXT NOT NULL,
+  FOREIGN KEY (barber_id) REFERENCES users(id) ON DELETE CASCADE,
+  FOREIGN KEY (service_id) REFERENCES services(id) ON DELETE CASCADE
+);
+
+CREATE INDEX IF NOT EXISTS idx_waitlist_date_status
+  ON waitlist_entries(barber_id, desired_date, status);
+
+-- ============================================================================
 -- 9. TRIGGERS DE VALIDACIÓN A NIVEL DE BASE DE DATOS
 -- ============================================================================
 

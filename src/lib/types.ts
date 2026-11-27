@@ -203,3 +203,17 @@ export interface BatchCancelledNotification {
   whatsappMessage: string;
   whatsappUrl: string;
 }
+
+export interface WaitlistEntry {
+  id: number;
+  barber_id: number;
+  service_id: number;
+  service_name?: string;
+  desired_date: string; // YYYY-MM-DD
+  preferred_time_note: string | null;
+  client_name: string;
+  client_phone: string;
+  status: "waiting" | "notified" | "booked" | "expired";
+  notified_at: string | null;
+  created_at: string;
+}

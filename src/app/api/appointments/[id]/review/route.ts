@@ -5,6 +5,7 @@ import { handleApiError } from "@/lib/api";
 import {
   buildClientConfirmedMessage,
   buildClientRejectedMessage,
+  notifyWaitlistOnlyOnSlotFreed,
   queueWhatsAppMessage,
   setWhatsAppPublicBaseUrl,
 } from "@/lib/whatsapp-bot";
@@ -58,11 +59,18 @@ export async function POST(
         appointment.client_phone,
         buildClientConfirmedMessage(appointment, `${origin}/`)
       ).queued;
-    } else if (body.decision === "reject" && settings.wa_auto_send_cancel) {
-      autoWhatsappQueued = queueWhatsAppMessage(
-        appointment.client_phone,
-        buildClientRejectedMessage(appointment, body.reason, `${origin}/`)
-      ).queued;
+    } else if (body.decision === "reject") {
+      if (settings.wa_auto_send_cancel) {
+        autoWhatsappQueued = queueWhatsAppMessage(
+          appointment.client_phone,
+          buildClientRejectedMessage(appointment, body.reason, `${origin}/`)
+        ).queued;
+      }
+      notifyWaitlistOnlyOnSlotFreed({
+        barberId: appointment.barber_id,
+        freedStartDatetime: appointment.start_datetime,
+        bookingUrl: `${origin}/`,
+      });
     }
 
     return NextResponse.json({ appointment, autoWhatsappQueued });

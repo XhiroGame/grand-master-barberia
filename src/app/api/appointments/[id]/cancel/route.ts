@@ -7,6 +7,7 @@ import {
 } from "@/lib/scheduling";
 import { handleApiError } from "@/lib/api";
 import {
+  notifyWaitlistOnlyOnSlotFreed,
   queueWhatsAppMessage,
   setWhatsAppPublicBaseUrl,
 } from "@/lib/whatsapp-bot";
@@ -57,6 +58,14 @@ export async function POST(
           }
         }
       ).queued;
+    }
+
+    if (result.slotFreed) {
+      notifyWaitlistOnlyOnSlotFreed({
+        barberId: result.appointment.barber_id,
+        freedStartDatetime: result.appointment.start_datetime,
+        bookingUrl,
+      });
     }
 
     return NextResponse.json({ ...result, autoWhatsappQueued });
