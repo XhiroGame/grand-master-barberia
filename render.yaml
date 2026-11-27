@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: grand-master-barberia
+    runtime: docker
+    plan: free
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 3000

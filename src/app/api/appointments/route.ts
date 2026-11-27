@@ -1,0 +1,144 @@
+import { NextRequest, NextResponse } from "next/server";
+import { getSessionUser } from "@/lib/auth";
+import {
+  createAppointment,
+  getAppointmentByCode,
+  getBarberSettings,
+  listAppointments,
+} from "@/lib/scheduling";
+import { handleApiError } from "@/lib/api";
+import {
+  buildClientConfirmedMessage,
+  buildOwnerNewBookingMessage,
+  queueWhatsAppMessage,
+  setWhatsAppPublicBaseUrl,
+} from "@/lib/whatsapp-bot";
+
+export const dynamic = "force-dynamic";
+
+export async function GET(req: NextRequest) {
+  try {
+    const { searchParams } = new URL(req.url);
+    const bookingCode = searchParams.get("bookingCode");
+
+    if (bookingCode) {
+      const appt = getAppointmentByCode(bookingCode);
+      if (!appt) {
+        return NextResponse.json(
+          { error: "No encontramos una reserva con ese código" },
+          { status: 404 }
+        );
+      }
+      return NextResponse.json({ appointment: appt });
+    }
+
+    const user = await getSessionUser();
+    if (!user) {
+      return NextResponse.json({ error: "No autorizado" }, { status: 401 });
+    }
+
+    const barberId = searchParams.get("barberId")
+      ? Number(searchParams.get("barberId"))
+      : undefined;
+    const status = searchParams.get("status") ?? undefined;
+    const startDate = searchParams.get("startDate") ?? undefined;
+    const endDate = searchParams.get("endDate") ?? undefined;
+    const search = searchParams.get("search") ?? undefined;
+
+    const appointments = listAppointments({
+      barberId,
+      status,
+      startDate,
+      endDate,
+      search,
+    });
+
+    return NextResponse.json(
+      { appointments },
+      { headers: { "Cache-Control": "no-store, no-cache, must-revalidate" } }
+    );
+  } catch (err) {
+    return handleApiError(err);
+  }
+}
+
+export async function POST(req: NextRequest) {
+  try {
+    const body = (await req.json()) as {
+      barberId?: number;
+      serviceId?: number;
+      clientName?: string;
+      clientPhone?: string;
+      clientEmail?: string | null;
+      startDatetime?: string;
+      paymentMethod?: string;
+      paymentReference?: string | null;
+      paymentReceiptUrl?: string | null;
+      paymentReceiptName?: string | null;
+      notes?: string | null;
+    };
+
+    if (
+      !body.barberId ||
+      !body.serviceId ||
+      !body.clientName ||
+      !body.clientPhone ||
+      !body.startDatetime
+    ) {
+      return NextResponse.json(
+        { error: "Completa todos los campos obligatorios para agendar tu cita" },
+        { status: 400 }
+      );
+    }
+
+    const chosenMethod = (body.paymentMethod || "Nequi").trim();
+    const isCashInShop = chosenMethod === "Efectivo en barbería";
+    if (!isCashInShop && !body.paymentReceiptUrl?.trim()) {
+      return NextResponse.json(
+        {
+          error: `Debes subir el comprobante de pago para reservar con ${chosenMethod} (o selecciona Pagar en barbería).`,
+        },
+        { status: 400 }
+      );
+    }
+
+    const appointment = createAppointment({
+      barberId: Number(body.barberId),
+      serviceId: Number(body.serviceId),
+      clientName: body.clientName,
+      clientPhone: body.clientPhone,
+      clientEmail: body.clientEmail,
+      startDatetime: body.startDatetime,
+      paymentMethod: body.paymentMethod,
+      paymentReference: body.paymentReference,
+      paymentReceiptUrl: body.paymentReceiptUrl,
+      paymentReceiptName: body.paymentReceiptName,
+      notes: body.notes,
+    });
+
+    // Non-blocking automatic WhatsApp notifications (if business WhatsApp is linked)
+    const origin =
+      req.headers.get("origin") ||
+      `${req.nextUrl.protocol}//${req.nextUrl.host}`;
+    setWhatsAppPublicBaseUrl(`${origin}/`);
+    const settings = getBarberSettings(appointment.barber_id);
+
+    if (settings.wa_notify_owner_new_booking && settings.owner_whatsapp) {
+      queueWhatsAppMessage(
+        settings.owner_whatsapp,
+        buildOwnerNewBookingMessage(appointment, `${origin}/admin`)
+      );
+    }
+
+    if (appointment.status === "confirmed" && settings.wa_auto_send_confirm) {
+      queueWhatsAppMessage(
+        appointment.client_phone,
+        buildClientConfirmedMessage(appointment, `${origin}/`)
+      );
+    }
+
+    return NextResponse.json({ appointment }, { status: 201 });
+  } catch (err) {
+    return handleApiError(err);
+  }
+}

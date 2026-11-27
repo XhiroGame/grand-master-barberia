@@ -1,0 +1,83 @@
+@import "tailwindcss";
+
+:root {
+  --bg-obsidian: #0a0a0b;
+  --bg-charcoal: #131316;
+  --bg-elevated: #1a1a1f;
+  --bg-hover: #222229;
+  --gold-primary: #d4af37;
+  --gold-bright: #e8c868;
+  --gold-dim: #8c7224;
+  --ink-ivory: #f5f2eb;
+  --ink-ash: #9e9a90;
+  --border-subtle: rgba(212, 175, 55, 0.18);
+  --border-strong: rgba(212, 175, 55, 0.42);
+}
+
+@theme inline {
+  --font-serif: var(--font-cormorant), Georgia, serif;
+  --font-sans: var(--font-jakarta), system-ui, -apple-system, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  background-color: var(--bg-obsidian);
+  color: var(--ink-ivory);
+  font-family: var(--font-jakarta), system-ui, -apple-system, sans-serif;
+  min-height: 100%;
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-display {
+  font-family: var(--font-cormorant), Georgia, serif;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.blocked-stripe {
+  background-color: rgba(159, 18, 57, 0.24);
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(251, 113, 133, 0.14),
+    rgba(251, 113, 133, 0.14) 8px,
+    rgba(19, 19, 22, 0.4) 8px,
+    rgba(19, 19, 22, 0.4) 16px
+  );
+  border-color: rgba(251, 113, 133, 0.65);
+}
+
+.gold-hairline {
+  border-color: rgba(212, 175, 55, 0.22);
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #0f0f12;
+}
+::-webkit-scrollbar-thumb {
+  background: #2c2a24;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #8c7224;
+}
+
+@media print {
+  body {
+    background: #0a0a0b !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .no-print {
+    display: none !important;
+  }
+}

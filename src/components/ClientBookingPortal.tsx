@@ -1,0 +1,1958 @@
+"use client";
+
+import React, { useCallback, useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import {
+  AlertCircle,
+  Calendar,
+  Check,
+  CheckCircle2,
+  Clock,
+  Copy,
+  FileText,
+  Lock,
+  QrCode,
+  RefreshCw,
+  Scissors,
+  Search,
+  ShieldCheck,
+  Upload,
+  User as UserIcon,
+  X,
+} from "lucide-react";
+import type {
+  Appointment,
+  ExpandedBlockOccurrence,
+  PublicPaymentAccounts,
+  Service,
+  TimeSlot,
+  User,
+  WorkingHour,
+} from "@/lib/types";
+import {
+  addDaysYMD,
+  DAY_SHORT_ES,
+  formatDateSpanish,
+  formatDateTimeSpanish,
+  formatDateYMD,
+  formatTime12h,
+  formatWorkingHoursSummary,
+  parseYMD,
+} from "@/lib/datetime";
+import { APPOINTMENT_STATUS_META, formatCurrencyCOP } from "@/lib/status";
+import { notifyScheduleChanged, subscribeScheduleChanged } from "@/lib/sync";
+
+interface AvailabilityResponse {
+  date: string;
+  isWorkingDay: boolean;
+  isFullDayBlocked: boolean;
+  fullDayBlockReason: string | null;
+  workingHours: { start_time: string; end_time: string } | null;
+  blocks: ExpandedBlockOccurrence[];
+  slots: TimeSlot[];
+}
+
+interface DaySummary {
+  date: string;
+  isWorkingDay: boolean;
+  isFullDayBlocked: boolean;
+  fullDayBlockReason: string | null;
+  partialBlocksCount: number;
+  bookedCount: number;
+  availableCount: number;
+}
+
+const DEFAULT_PAYMENT_ACCOUNTS: PublicPaymentAccounts = {
+  nequi_account: "300 123 4567",
+  bancolombia_account: "Ahorros · 000-123456-78",
+  daviplata_account: "300 123 4567",
+  account_holder_name: "Jhonatan Mier",
+};
+
+function buildPaymentOptions(accounts: PublicPaymentAccounts) {
+  const options: Array<{
+    id: string;
+    label: string;
+    account: string;
+    holder: string;
+    requiresReceipt: boolean;
+  }> = [];
+
+  if (accounts.nequi_account.trim()) {
+    options.push({
+      id: "Nequi",
+      label: "Nequi",
+      account: accounts.nequi_account.trim(),
+      holder: accounts.account_holder_name || "Jhonatan Mier",
+      requiresReceipt: true,
+    });
+  }
+  if (accounts.bancolombia_account.trim()) {
+    options.push({
+      id: "Bancolombia",
+      label: "Bancolombia",
+      account: accounts.bancolombia_account.trim(),
+      holder: accounts.account_holder_name || "Jhonatan Mier",
+      requiresReceipt: true,
+    });
+  }
+  if (accounts.daviplata_account.trim()) {
+    options.push({
+      id: "Daviplata",
+      label: "Daviplata",
+      account: accounts.daviplata_account.trim(),
+      holder: accounts.account_holder_name || "Jhonatan Mier",
+      requiresReceipt: true,
+    });
+  }
+
+  options.push({
+    id: "Efectivo en barbería",
+    label: "Pagar en barbería",
+    account: "Pago presencial al llegar a tu cita",
+    holder: "Grand Master Barbería",
+    requiresReceipt: false,
+  });
+
+  return options;
+}
+
+export default function ClientBookingPortal() {
+  const [activeMode, setActiveMode] = useState<"book" | "lookup">("book");
+  const [barbers, setBarbers] = useState<User[]>([]);
+  const [services, setServices] = useState<Service[]>([]);
+  const [workingHours, setWorkingHours] = useState<WorkingHour[]>([]);
+  const [paymentAccounts, setPaymentAccounts] =
+    useState<PublicPaymentAccounts>(DEFAULT_PAYMENT_ACCOUNTS);
+
+  const [selectedServiceId, setSelectedServiceId] = useState<number | null>(null);
+  const [selectedBarberId, setSelectedBarberId] = useState<number | null>(null);
+  const [selectedDate, setSelectedDate] = useState<string>(() => formatDateYMD(new Date()));
+  const [availability, setAvailability] = useState<AvailabilityResponse | null>(null);
+  const [daySummaries, setDaySummaries] = useState<Record<string, DaySummary>>({});
+  const [loadingSlots, setLoadingSlots] = useState(false);
+  const [selectedSlot, setSelectedSlot] = useState<TimeSlot | null>(null);
+
+  const [clientName, setClientName] = useState("");
+  const [clientPhone, setClientPhone] = useState("");
+  const [paymentMethod, setPaymentMethod] = useState<string>("Nequi");
+  const [receiptUrl, setReceiptUrl] = useState<string | null>(null);
+  const [receiptName, setReceiptName] = useState<string | null>(null);
+  const [uploadingReceipt, setUploadingReceipt] = useState(false);
+  const [copiedAccount, setCopiedAccount] = useState(false);
+
+  const [submitting, setSubmitting] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [confirmedAppt, setConfirmedAppt] = useState<Appointment | null>(null);
+
+  const [lookupCode, setLookupCode] = useState("");
+  const [lookupResult, setLookupResult] = useState<Appointment | null>(null);
+  const [myRecentAppointments, setMyRecentAppointments] = useState<Appointment[]>([]);
+  const [lookupError, setLookupError] = useState<string | null>(null);
+  const [lookupLoading, setLookupLoading] = useState(false);
+  const [showCancelModal, setShowCancelModal] = useState(false);
+  const [cancelPhone, setCancelPhone] = useState("");
+  const [cancelReason, setCancelReason] = useState("");
+  const [cancelLoading, setCancelLoading] = useState(false);
+  const [cancelFeedback, setCancelFeedback] = useState<string | null>(null);
+
+  // Self-reschedule state (Nivel 1)
+  const [showRescheduleModal, setShowRescheduleModal] = useState(false);
+  const [rescheduleDate, setRescheduleDate] = useState<string>(() => formatDateYMD(new Date()));
+  const [rescheduleSlots, setRescheduleSlots] = useState<TimeSlot[]>([]);
+  const [rescheduleLoadingSlots, setRescheduleLoadingSlots] = useState(false);
+  const [rescheduleSelectedSlot, setRescheduleSelectedSlot] = useState<TimeSlot | null>(null);
+  const [reschedulePhone, setReschedulePhone] = useState("");
+  const [rescheduleSubmitting, setRescheduleSubmitting] = useState(false);
+  const [rescheduleError, setRescheduleError] = useState<string | null>(null);
+
+  const quickDates = useMemo(() => {
+    const today = formatDateYMD(new Date());
+    return Array.from({ length: 14 }, (_, idx) => addDaysYMD(today, idx));
+  }, []);
+
+  const loadInitialMeta = useCallback(async () => {
+    try {
+      const res = await fetch("/api/availability", { cache: "no-store" });
+      const data = (await res.json()) as {
+        barbers: User[];
+        services: Service[];
+        workingHours: WorkingHour[];
+        paymentAccounts?: PublicPaymentAccounts;
+      };
+      setBarbers(data.barbers || []);
+      setServices(data.services || []);
+      setWorkingHours(data.workingHours || []);
+      if (data.paymentAccounts) {
+        setPaymentAccounts(data.paymentAccounts);
+      }
+      setSelectedBarberId((prev) => prev ?? data.barbers?.[0]?.id ?? null);
+      setSelectedServiceId((prev) => prev ?? data.services?.[0]?.id ?? null);
+    } catch {
+      setErrorMsg("No pudimos cargar los servicios. Recarga la página.");
+    }
+  }, []);
+
+  useEffect(() => {
+    loadInitialMeta();
+  }, [loadInitialMeta]);
+
+  const loadRangeSummary = useCallback(async () => {
+    if (!selectedBarberId || !selectedServiceId || quickDates.length === 0) return;
+    try {
+      const qs = new URLSearchParams({
+        barberId: String(selectedBarberId),
+        serviceId: String(selectedServiceId),
+        startDate: quickDates[0],
+        endDate: quickDates[quickDates.length - 1],
+      });
+      const res = await fetch(`/api/availability?${qs.toString()}`, {
+        cache: "no-store",
+      });
+      if (!res.ok) return;
+      const data = (await res.json()) as { days?: DaySummary[] };
+      const map: Record<string, DaySummary> = {};
+      for (const d of data.days || []) {
+        map[d.date] = d;
+      }
+      setDaySummaries(map);
+    } catch {
+      // ignore non-blocking range summary error
+    }
+  }, [selectedBarberId, selectedServiceId, quickDates]);
+
+  const loadAvailability = useCallback(
+    async (silent = false) => {
+      if (!selectedBarberId || !selectedServiceId || !selectedDate) return;
+      if (!silent) {
+        setLoadingSlots(true);
+        setSelectedSlot(null);
+      }
+      setErrorMsg(null);
+      try {
+        const qs = new URLSearchParams({
+          barberId: String(selectedBarberId),
+          serviceId: String(selectedServiceId),
+          date: selectedDate,
+        });
+        const res = await fetch(`/api/availability?${qs.toString()}`, {
+          cache: "no-store",
+        });
+        const data = (await res.json()) as AvailabilityResponse & { error?: string };
+        if (!res.ok) {
+          setErrorMsg(data.error || "Error consultando disponibilidad");
+          setAvailability(null);
+        } else {
+          setAvailability(data);
+          // Clear selectedSlot if it just became unavailable in a live refresh
+          setSelectedSlot((prev) => {
+            if (!prev) return null;
+            const stillFree = data.slots.some(
+              (s) => s.start_datetime === prev.start_datetime && s.available
+            );
+            return stillFree ? prev : null;
+          });
+        }
+      } catch {
+        setErrorMsg("Error de conexión al consultar los horarios disponibles.");
+      } finally {
+        if (!silent) setLoadingSlots(false);
+      }
+    },
+    [selectedBarberId, selectedServiceId, selectedDate]
+  );
+
+  useEffect(() => {
+    loadAvailability(false);
+    loadRangeSummary();
+  }, [loadAvailability, loadRangeSummary]);
+
+  const saveBookingToLocal = useCallback((appt: Appointment) => {
+    if (typeof window === "undefined") return;
+    try {
+      window.localStorage.setItem("gm_active_booking_code", appt.booking_code);
+      window.localStorage.setItem("gm_cached_appointment", JSON.stringify(appt));
+      const rawList = window.localStorage.getItem("gm_my_booking_codes");
+      const codes: string[] = rawList ? JSON.parse(rawList) : [];
+      const nextCodes = [
+        appt.booking_code,
+        ...codes.filter((c) => c !== appt.booking_code),
+      ].slice(0, 10);
+      window.localStorage.setItem("gm_my_booking_codes", JSON.stringify(nextCodes));
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
+
+  // Restore & live-refresh client's active booking so its status stays visible and never disappears on reload
+  const refreshTrackedBookings = useCallback(async () => {
+    if (typeof window === "undefined") return;
+    const codeToRefresh =
+      lookupResult?.booking_code ||
+      confirmedAppt?.booking_code ||
+      window.localStorage.getItem("gm_active_booking_code");
+
+    const rawList = window.localStorage.getItem("gm_my_booking_codes");
+    const savedCodes: string[] = rawList ? JSON.parse(rawList) : [];
+    const allCodes = Array.from(
+      new Set([codeToRefresh, ...savedCodes].filter(Boolean) as string[])
+    );
+
+    if (allCodes.length === 0) return;
+
+    try {
+      const fetched = await Promise.all(
+        allCodes.map(async (code) => {
+          const res = await fetch(
+            `/api/appointments?bookingCode=${encodeURIComponent(code)}`,
+            { cache: "no-store" }
+          );
+          if (!res.ok) return null;
+          const data = (await res.json()) as { appointment?: Appointment };
+          return data.appointment || null;
+        })
+      );
+      const valid = fetched.filter(Boolean) as Appointment[];
+      if (valid.length > 0) {
+        setMyRecentAppointments(valid);
+        const primary =
+          valid.find((a) => a.booking_code === codeToRefresh) || valid[0];
+        setLookupResult(primary);
+        setLookupCode((prev) => prev || primary.booking_code);
+        setConfirmedAppt((prev) =>
+          prev && prev.booking_code === primary.booking_code ? primary : prev
+        );
+        window.localStorage.setItem(
+          "gm_cached_appointment",
+          JSON.stringify(primary)
+        );
+      }
+    } catch {
+      // ignore non-blocking refresh error
+    }
+  }, [confirmedAppt?.booking_code, lookupResult?.booking_code]);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    try {
+      const savedMode = window.localStorage.getItem("gm_client_active_mode");
+      if (savedMode === "lookup" || savedMode === "book") {
+        setActiveMode(savedMode);
+      }
+      const cachedJson = window.localStorage.getItem("gm_cached_appointment");
+      if (cachedJson) {
+        const cachedAppt = JSON.parse(cachedJson) as Appointment;
+        if (cachedAppt?.booking_code) {
+          setLookupCode(cachedAppt.booking_code);
+          setLookupResult(cachedAppt);
+        }
+      }
+    } catch {
+      // ignore
+    }
+    refreshTrackedBookings();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Live sync whenever admin adds/edits blocks or cancels/confirms appointments
+  useEffect(() => {
+    return subscribeScheduleChanged(() => {
+      loadInitialMeta();
+      loadAvailability(true);
+      loadRangeSummary();
+      refreshTrackedBookings();
+    });
+  }, [loadInitialMeta, loadAvailability, loadRangeSummary, refreshTrackedBookings]);
+
+  const paymentOptions = useMemo(
+    () => buildPaymentOptions(paymentAccounts),
+    [paymentAccounts]
+  );
+  const selectedService = services.find((s) => s.id === selectedServiceId) || null;
+  const selectedBarber = barbers.find((b) => b.id === selectedBarberId) || barbers[0] || null;
+  const selectedPaymentOption =
+    paymentOptions.find((p) => p.id === paymentMethod) || paymentOptions[0];
+  const missingRequiredReceipt = Boolean(
+    selectedPaymentOption?.requiresReceipt && !receiptUrl
+  );
+  const isValidColombianPhone = /^3\d{9}$/.test(clientPhone);
+
+  async function handleReceiptFileChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadingReceipt(true);
+    setErrorMsg(null);
+    try {
+      const fd = new FormData();
+      fd.append("file", file);
+      const res = await fetch("/api/uploads/receipt", {
+        method: "POST",
+        body: fd,
+      });
+      const data = (await res.json()) as { url?: string; fileName?: string; error?: string };
+      if (!res.ok || !data.url) {
+        setErrorMsg(data.error || "No se pudo subir el comprobante.");
+      } else {
+        setReceiptUrl(data.url);
+        setReceiptName(data.fileName || file.name);
+      }
+    } catch {
+      setErrorMsg("Error de conexión al subir el comprobante.");
+    } finally {
+      setUploadingReceipt(false);
+      e.target.value = "";
+    }
+  }
+
+  async function handleCopyAccount() {
+    await navigator.clipboard.writeText(selectedPaymentOption.account);
+    setCopiedAccount(true);
+    setTimeout(() => setCopiedAccount(false), 1800);
+  }
+
+  async function handleSubmitBooking(e: React.FormEvent) {
+    e.preventDefault();
+    if (!selectedBarberId || !selectedServiceId || !selectedSlot) {
+      setErrorMsg("Selecciona servicio, fecha y horario antes de reservar.");
+      return;
+    }
+    if (!/^3\d{9}$/.test(clientPhone)) {
+      setErrorMsg(
+        "Ingresa un número celular colombiano válido de 10 dígitos que empiece por 3 (ej. 3114567890)."
+      );
+      return;
+    }
+    if (selectedPaymentOption.requiresReceipt && !receiptUrl) {
+      setErrorMsg(
+        `Debes subir el comprobante de pago de ${selectedPaymentOption.label} para poder agendar (o elige "Pagar en barbería").`
+      );
+      return;
+    }
+    setSubmitting(true);
+    setErrorMsg(null);
+
+    try {
+      const res = await fetch("/api/appointments", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          barberId: selectedBarberId,
+          serviceId: selectedServiceId,
+          clientName,
+          clientPhone,
+          startDatetime: selectedSlot.start_datetime,
+          paymentMethod: selectedPaymentOption.id,
+          paymentReceiptUrl: receiptUrl,
+          paymentReceiptName: receiptName,
+        }),
+      });
+      const data = (await res.json()) as { appointment?: Appointment; error?: string };
+      if (!res.ok || !data.appointment) {
+        setErrorMsg(data.error || "No se pudo completar la reserva.");
+        await loadAvailability(false);
+        await loadRangeSummary();
+      } else {
+        setConfirmedAppt(data.appointment);
+        setLookupCode(data.appointment.booking_code);
+        setLookupResult(data.appointment);
+        saveBookingToLocal(data.appointment);
+        setClientName("");
+        setClientPhone("");
+        setReceiptUrl(null);
+        setReceiptName(null);
+        notifyScheduleChanged();
+        await loadAvailability(true);
+        await loadRangeSummary();
+        await refreshTrackedBookings();
+      }
+    } catch {
+      setErrorMsg("Error de red al guardar tu cita. Intenta de nuevo.");
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  async function handleLookupBooking(e: React.FormEvent) {
+    e.preventDefault();
+    if (!lookupCode.trim()) return;
+    setLookupLoading(true);
+    setLookupError(null);
+    setLookupResult(null);
+    setCancelFeedback(null);
+    try {
+      const res = await fetch(
+        `/api/appointments?bookingCode=${encodeURIComponent(lookupCode.trim())}`,
+        { cache: "no-store" }
+      );
+      const data = (await res.json()) as { appointment?: Appointment; error?: string };
+      if (!res.ok || !data.appointment) {
+        setLookupError(data.error || "No encontramos una reserva con ese código.");
+      } else {
+        setLookupResult(data.appointment);
+        saveBookingToLocal(data.appointment);
+        await refreshTrackedBookings();
+      }
+    } catch {
+      setLookupError("Error de conexión al buscar tu reserva.");
+    } finally {
+      setLookupLoading(false);
+    }
+  }
+
+  const loadRescheduleAvailability = useCallback(
+    async (barberId: number, serviceId: number, dateYmd: string) => {
+      setRescheduleLoadingSlots(true);
+      setRescheduleSelectedSlot(null);
+      setRescheduleError(null);
+      try {
+        const qs = new URLSearchParams({
+          barberId: String(barberId),
+          serviceId: String(serviceId),
+          date: dateYmd,
+        });
+        const res = await fetch(`/api/availability?${qs.toString()}`, {
+          cache: "no-store",
+        });
+        const data = (await res.json()) as AvailabilityResponse & { error?: string };
+        if (!res.ok) {
+          setRescheduleError(data.error || "No pudimos cargar los horarios disponibles.");
+          setRescheduleSlots([]);
+        } else {
+          setRescheduleSlots(data.slots || []);
+        }
+      } catch {
+        setRescheduleError("Error de conexión consultando horarios.");
+        setRescheduleSlots([]);
+      } finally {
+        setRescheduleLoadingSlots(false);
+      }
+    },
+    []
+  );
+
+  function openRescheduleModal(appt: Appointment) {
+    const today = formatDateYMD(new Date());
+    const apptDate = appt.start_datetime.slice(0, 10);
+    const initialDate = apptDate >= today ? apptDate : today;
+    setRescheduleDate(initialDate);
+    setReschedulePhone("");
+    setRescheduleError(null);
+    setRescheduleSelectedSlot(null);
+    setShowRescheduleModal(true);
+    loadRescheduleAvailability(appt.barber_id, appt.service_id, initialDate);
+  }
+
+  async function handleClientReschedule() {
+    if (!lookupResult || !rescheduleSelectedSlot) return;
+    setRescheduleSubmitting(true);
+    setRescheduleError(null);
+    try {
+      const res = await fetch("/api/appointments/client-reschedule", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          bookingCode: lookupResult.booking_code,
+          clientPhone: reschedulePhone,
+          newStartDatetime: rescheduleSelectedSlot.start_datetime,
+        }),
+      });
+      const data = (await res.json()) as { appointment?: Appointment; error?: string };
+      if (!res.ok || !data.appointment) {
+        setRescheduleError(data.error || "No fue posible reagendar la cita.");
+        await loadRescheduleAvailability(
+          lookupResult.barber_id,
+          lookupResult.service_id,
+          rescheduleDate
+        );
+      } else {
+        setLookupResult(data.appointment);
+        saveBookingToLocal(data.appointment);
+        setShowRescheduleModal(false);
+        setReschedulePhone("");
+        setRescheduleSelectedSlot(null);
+        setCancelFeedback(
+          `Tu cita fue reagendada para ${formatDateTimeSpanish(data.appointment.start_datetime)}. Tu pago y comprobante se conservan intactos.`
+        );
+        notifyScheduleChanged();
+        await loadAvailability(true);
+        await loadRangeSummary();
+      }
+    } catch {
+      setRescheduleError("Error de conexión al reagendar la cita.");
+    } finally {
+      setRescheduleSubmitting(false);
+    }
+  }
+
+  async function handleClientCancel() {
+    if (!lookupResult) return;
+    setCancelLoading(true);
+    setLookupError(null);
+    try {
+      const res = await fetch("/api/appointments/client-cancel", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          bookingCode: lookupResult.booking_code,
+          clientPhone: cancelPhone,
+          reason: cancelReason,
+        }),
+      });
+      const data = (await res.json()) as {
+        appointment?: Appointment;
+        slotFreed?: boolean;
+        error?: string;
+      };
+      if (!res.ok || !data.appointment) {
+        setLookupError(data.error || "No fue posible cancelar la cita.");
+      } else {
+        setLookupResult(data.appointment);
+        saveBookingToLocal(data.appointment);
+        setShowCancelModal(false);
+        setCancelPhone("");
+        setCancelReason("");
+        setCancelFeedback(
+          data.slotFreed
+            ? "Tu cita fue cancelada y el horario quedó nuevamente disponible."
+            : "Tu cita fue cancelada y conservada en el historial."
+        );
+        notifyScheduleChanged();
+        await loadAvailability(true);
+        await loadRangeSummary();
+      }
+    } catch {
+      setLookupError("Error de conexión al cancelar la cita.");
+    } finally {
+      setCancelLoading(false);
+    }
+  }
+
+  const availableCount = availability?.slots.filter((s) => s.available).length ?? 0;
+  const bookedCount = availability?.slots.filter((s) => s.reason === "booked").length ?? 0;
+  const blockedCount = availability?.slots.filter((s) => s.reason === "blocked").length ?? 0;
+  const isPdfReceipt = receiptUrl?.toLowerCase().endsWith(".pdf");
+
+  return (
+    <div className="min-h-screen bg-[#0a0a0b] text-[#f5f2eb]">
+      {/* Top Navigation */}
+      <header className="sticky top-0 z-30 border-b border-[#d4af37]/20 bg-[#0a0a0b]/92 backdrop-blur-md">
+        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4 sm:px-6">
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-[#d4af37]/50 bg-[#131316] text-[#d4af37]">
+              <Scissors className="h-5 w-5" />
+            </div>
+            <div>
+              <span className="font-display block text-2xl font-semibold leading-none tracking-wide text-[#f5f2eb]">
+                Grand Master
+              </span>
+              <span className="text-xs text-[#9e9a90]">
+                Barbería · {selectedBarber?.name || "Jhonatan Mier"}
+              </span>
+            </div>
+          </div>
+
+          <nav className="flex items-center gap-2 sm:gap-3">
+            <button
+              type="button"
+              onClick={() => {
+                setActiveMode("book");
+                setConfirmedAppt(null);
+                try {
+                  window.localStorage.setItem("gm_client_active_mode", "book");
+                } catch {
+                  // ignore
+                }
+              }}
+              className={`rounded-lg px-3 py-2 text-sm font-medium transition ${
+                activeMode === "book"
+                  ? "bg-[#d4af37] text-[#0a0a0b]"
+                  : "text-[#f5f2eb]/80 hover:bg-[#1a1a1f]"
+              }`}
+            >
+              Agendar cita
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setActiveMode("lookup");
+                try {
+                  window.localStorage.setItem("gm_client_active_mode", "lookup");
+                } catch {
+                  // ignore
+                }
+                refreshTrackedBookings();
+              }}
+              className={`rounded-lg px-3 py-2 text-sm font-medium transition ${
+                activeMode === "lookup"
+                  ? "bg-[#d4af37] text-[#0a0a0b]"
+                  : "text-[#f5f2eb]/80 hover:bg-[#1a1a1f]"
+              }`}
+            >
+              Mi reserva
+            </button>
+            <Link
+              href="/qr"
+              className="hidden items-center gap-1.5 rounded-lg border border-[#d4af37]/30 px-3 py-2 text-sm text-[#e8c868] transition hover:bg-[#1a1a1f] sm:inline-flex"
+            >
+              <QrCode className="h-4 w-4" />
+              QR
+            </Link>
+            <Link
+              href="/admin"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-[#131316] px-3 py-2 text-sm text-[#f5f2eb]/90 transition hover:border-[#d4af37]/50 hover:text-[#e8c868]"
+            >
+              <ShieldCheck className="h-4 w-4 text-[#d4af37]" />
+              <span className="hidden sm:inline">Panel barbero</span>
+              <span className="sm:hidden">Admin</span>
+            </Link>
+          </nav>
+        </div>
+      </header>
+
+      {/* Main Content */}
+      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:py-10">
+        {activeMode === "lookup" ? (
+          <section className="mx-auto max-w-xl">
+            <div className="mb-6">
+              <h1 className="font-display text-4xl font-semibold text-[#f5f2eb]">
+                Consulta, reagenda o cancela tu cita
+              </h1>
+              <p className="mt-2 text-sm text-[#9e9a90]">
+                Ingresa el código de tu reserva (por ejemplo, <span className="text-[#e8c868]">GM-1001</span>) para ver su estado, cambiar el horario o liberar el turno.
+              </p>
+            </div>
+
+            <form
+              onSubmit={handleLookupBooking}
+              className="rounded-xl border border-[#d4af37]/25 bg-[#131316] p-5"
+            >
+              <label className="block text-sm font-medium text-[#f5f2eb]">
+                Código de reserva
+              </label>
+              <div className="mt-2 flex gap-2">
+                <input
+                  type="text"
+                  value={lookupCode}
+                  onChange={(e) => setLookupCode(e.target.value.toUpperCase())}
+                  placeholder="Ej. GM-1001"
+                  className="w-full rounded-lg border border-white/15 bg-[#0a0a0b] px-4 py-2.5 text-sm text-[#f5f2eb] uppercase outline-none focus:border-[#d4af37]"
+                />
+                <button
+                  type="submit"
+                  disabled={lookupLoading}
+                  className="inline-flex shrink-0 items-center gap-2 rounded-lg bg-[#d4af37] px-5 py-2.5 text-sm font-semibold text-[#0a0a0b] transition hover:bg-[#e8c868] disabled:opacity-50"
+                >
+                  <Search className="h-4 w-4" />
+                  Buscar
+                </button>
+              </div>
+              {lookupError && (
+                <p className="mt-3 flex items-center gap-2 text-sm text-red-400">
+                  <AlertCircle className="h-4 w-4 shrink-0" />
+                  {lookupError}
+                </p>
+              )}
+              {cancelFeedback && (
+                <p className="mt-3 flex items-center gap-2 text-sm text-emerald-400">
+                  <CheckCircle2 className="h-4 w-4 shrink-0" />
+                  {cancelFeedback}
+                </p>
+              )}
+            </form>
+
+            {myRecentAppointments.length > 1 && (
+              <div className="mt-4 flex flex-wrap items-center gap-2">
+                <span className="text-xs text-[#9e9a90]">Tus reservas en este dispositivo:</span>
+                {myRecentAppointments.map((a) => {
+                  const selected = lookupResult?.booking_code === a.booking_code;
+                  return (
+                    <button
+                      key={a.booking_code}
+                      type="button"
+                      onClick={() => {
+                        setLookupCode(a.booking_code);
+                        setLookupResult(a);
+                        saveBookingToLocal(a);
+                      }}
+                      className={`rounded-full border px-3 py-1 text-xs font-medium transition ${
+                        selected
+                          ? "border-[#d4af37] bg-[#d4af37] text-[#0a0a0b]"
+                          : "border-white/15 bg-[#131316] text-[#f5f2eb] hover:border-[#d4af37]/50"
+                      }`}
+                    >
+                      {a.booking_code} · {APPOINTMENT_STATUS_META[a.status].shortLabel}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+
+            {lookupResult && (
+              <div className="mt-6 rounded-xl border border-[#d4af37]/25 bg-[#131316] p-6">
+                <div className="flex flex-wrap items-start justify-between gap-3 border-b border-white/10 pb-4">
+                  <div>
+                    <p className="text-xs text-[#9e9a90]">Código {lookupResult.booking_code}</p>
+                    <h2 className="mt-1 text-xl font-semibold text-[#f5f2eb]">
+                      {lookupResult.service_name}
+                    </h2>
+                    <p className="text-sm text-[#9e9a90]">
+                      Barbero: {lookupResult.barber_name}
+                    </p>
+                  </div>
+                  <span
+                    className={`rounded-full px-3 py-1 text-xs font-medium ${
+                      APPOINTMENT_STATUS_META[lookupResult.status].badgeClass
+                    }`}
+                  >
+                    {APPOINTMENT_STATUS_META[lookupResult.status].label}
+                  </span>
+                </div>
+
+                <dl className="mt-4 grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
+                  <div>
+                    <dt className="text-[#9e9a90]">Cliente</dt>
+                    <dd className="font-medium text-[#f5f2eb]">{lookupResult.client_name}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-[#9e9a90]">Fecha y hora</dt>
+                    <dd className="tabular-nums font-medium text-[#e8c868]">
+                      {formatDateTimeSpanish(lookupResult.start_datetime)}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-[#9e9a90]">Valor</dt>
+                    <dd className="tabular-nums font-medium">
+                      {formatCurrencyCOP(lookupResult.payment_amount)}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-[#9e9a90]">Pago</dt>
+                    <dd className="font-medium">{lookupResult.payment_method}</dd>
+                  </div>
+                </dl>
+
+                {lookupResult.reschedule_count > 0 && (
+                  <p className="mt-3 text-xs text-[#e8c868]">
+                    Esta cita ha sido reagendada {lookupResult.reschedule_count}{" "}
+                    {lookupResult.reschedule_count === 1 ? "vez" : "veces"}.
+                  </p>
+                )}
+
+                {lookupResult.status === "pending_review" && lookupResult.expires_at && (
+                  <div className="mt-4 rounded-lg border border-amber-500/35 bg-amber-500/10 p-3 text-xs text-amber-200">
+                    <p className="font-semibold">Reserva pendiente sin comprobante adjunto</p>
+                    <p className="mt-0.5 text-amber-100/85">
+                      Para evitar bloqueos sin confirmar, este horario se liberará automáticamente a las{" "}
+                      <span className="font-semibold">
+                        {new Date(lookupResult.expires_at).toLocaleTimeString("es-CO", {
+                          hour: "2-digit",
+                          minute: "2-digit",
+                        })}
+                      </span>{" "}
+                      si no se valida el pago.
+                    </p>
+                  </div>
+                )}
+
+                {lookupResult.cancellation_reason && (
+                  <div className="mt-4 rounded-lg border border-purple-500/30 bg-purple-500/10 p-3 text-sm text-purple-200">
+                    <p className="font-medium">Motivo registrado:</p>
+                    <p className="mt-0.5 text-purple-100/90">{lookupResult.cancellation_reason}</p>
+                  </div>
+                )}
+
+                {(lookupResult.status === "confirmed" ||
+                  lookupResult.status === "pending_review") && (
+                  <div className="mt-5 flex flex-wrap justify-end gap-2 border-t border-white/10 pt-4">
+                    <button
+                      type="button"
+                      onClick={() => openRescheduleModal(lookupResult)}
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-[#d4af37]/45 bg-[#d4af37]/12 px-4 py-2 text-sm font-medium text-[#e8c868] transition hover:bg-[#d4af37]/20"
+                    >
+                      <RefreshCw className="h-4 w-4" />
+                      Reagendar horario
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setShowCancelModal(true)}
+                      className="rounded-lg border border-red-500/40 bg-red-500/10 px-4 py-2 text-sm font-medium text-red-300 transition hover:bg-red-500/20"
+                    >
+                      Cancelar mi cita
+                    </button>
+                  </div>
+                )}
+
+                {lookupResult.status === "cancelled_by_barber" && (
+                  <div className="mt-5 flex justify-end border-t border-white/10 pt-4">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setActiveMode("book");
+                        setConfirmedAppt(null);
+                      }}
+                      className="rounded-lg bg-[#d4af37] px-4 py-2 text-sm font-semibold text-[#0a0a0b] transition hover:bg-[#e8c868]"
+                    >
+                      Seleccionar otro horario disponible
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {showCancelModal && lookupResult && (
+              <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
+                <div className="w-full max-w-md rounded-xl border border-[#d4af37]/30 bg-[#131316] p-6 shadow-2xl">
+                  <div className="flex items-start justify-between">
+                    <h3 className="font-display text-2xl font-semibold text-[#f5f2eb]">
+                      Confirmar cancelación
+                    </h3>
+                    <button
+                      type="button"
+                      onClick={() => setShowCancelModal(false)}
+                      className="text-[#9e9a90] hover:text-white"
+                    >
+                      <X className="h-5 w-5" />
+                    </button>
+                  </div>
+                  <p className="mt-2 text-sm text-[#9e9a90]">
+                    Ingresa tu número de WhatsApp para cancelar la cita{" "}
+                    <span className="font-medium text-[#e8c868]">{lookupResult.booking_code}</span>.
+                  </p>
+                  <div className="mt-4 space-y-3">
+                    <div>
+                      <label className="block text-xs font-medium text-[#9e9a90]">
+                        WhatsApp registrado (10 dígitos)
+                      </label>
+                      <input
+                        type="tel"
+                        inputMode="numeric"
+                        maxLength={10}
+                        minLength={10}
+                        value={cancelPhone}
+                        onChange={(e) =>
+                          setCancelPhone(e.target.value.replace(/\D/g, "").slice(0, 10))
+                        }
+                        placeholder="Ej. 3114567890"
+                        className="mt-1 w-full rounded-lg border border-white/15 bg-[#0a0a0b] px-3 py-2 text-sm outline-none focus:border-[#d4af37]"
+                      />
+                      {cancelPhone.length > 0 && !/^3\d{9}$/.test(cancelPhone) && (
+                        <p className="mt-1 text-[11px] text-amber-300">
+                          Debe tener 10 dígitos y empezar por 3 ({cancelPhone.length}/10).
+                        </p>
+                      )}
+                    </div>
+                    <div>
+                      <label className="block text-xs font-medium text-[#9e9a90]">
+                        Motivo (opcional)
+                      </label>
+                      <textarea
+                        rows={2}
+                        value={cancelReason}
+                        onChange={(e) => setCancelReason(e.target.value)}
+                        placeholder="Ej. Cambio de planes"
+                        className="mt-1 w-full rounded-lg border border-white/15 bg-[#0a0a0b] px-3 py-2 text-sm outline-none focus:border-[#d4af37]"
+                      />
+                    </div>
+                  </div>
+                  <div className="mt-5 flex justify-end gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setShowCancelModal(false)}
+                      className="rounded-lg border border-white/15 px-4 py-2 text-sm text-[#f5f2eb]/80 hover:bg-white/5"
+                    >
+                      Volver
+                    </button>
+                    <button
+                      type="button"
+                      disabled={cancelLoading || !/^3\d{9}$/.test(cancelPhone)}
+                      onClick={handleClientCancel}
+                      className="rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-red-500 disabled:opacity-50"
+                    >
+                      {cancelLoading ? "Cancelando..." : "Confirmar cancelación"}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {showRescheduleModal && lookupResult && (
+              <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/80 p-4 backdrop-blur-sm">
+                <div className="my-6 w-full max-w-lg rounded-2xl border border-[#d4af37]/35 bg-[#131316] p-6 shadow-2xl">
+                  <div className="flex items-start justify-between border-b border-white/10 pb-3">
+                    <div>
+                      <h3 className="font-display text-2xl font-semibold text-[#f5f2eb]">
+                        Reagendar horario
+                      </h3>
+                      <p className="text-xs text-[#9e9a90]">
+                        {lookupResult.booking_code} · {lookupResult.service_name} (tu pago y comprobante se mantienen)
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setShowRescheduleModal(false)}
+                      className="text-[#9e9a90] hover:text-white"
+                    >
+                      <X className="h-5 w-5" />
+                    </button>
+                  </div>
+
+                  <div className="mt-4 space-y-4">
+                    {rescheduleError && (
+                      <div className="flex items-start gap-2 rounded-lg border border-red-500/40 bg-red-500/10 p-3 text-xs text-red-300">
+                        <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+                        <span>{rescheduleError}</span>
+                      </div>
+                    )}
+
+                    <div>
+                      <div className="flex items-center justify-between gap-2">
+                        <label className="text-xs font-medium text-[#9e9a90]">
+                          1. Elige la nueva fecha
+                        </label>
+                        <input
+                          type="date"
+                          min={formatDateYMD(new Date())}
+                          value={rescheduleDate}
+                          onChange={(e) => {
+                            const nextDate = e.target.value;
+                            if (!nextDate) return;
+                            setRescheduleDate(nextDate);
+                            loadRescheduleAvailability(
+                              lookupResult.barber_id,
+                              lookupResult.service_id,
+                              nextDate
+                            );
+                          }}
+                          className="rounded-lg border border-white/15 bg-[#0a0a0b] px-2.5 py-1 text-xs text-[#f5f2eb] outline-none focus:border-[#d4af37]"
+                        />
+                      </div>
+                      <div className="mt-2 grid grid-cols-7 gap-1.5">
+                        {quickDates.slice(0, 7).map((d) => {
+                          const active = rescheduleDate === d;
+                          const dt = parseYMD(d);
+                          return (
+                            <button
+                              key={d}
+                              type="button"
+                              onClick={() => {
+                                setRescheduleDate(d);
+                                loadRescheduleAvailability(
+                                  lookupResult.barber_id,
+                                  lookupResult.service_id,
+                                  d
+                                );
+                              }}
+                              className={`flex flex-col items-center rounded-lg border py-1.5 text-xs transition ${
+                                active
+                                  ? "border-[#d4af37] bg-[#d4af37] font-semibold text-[#0a0a0b]"
+                                  : "border-white/10 bg-[#0a0a0b] text-[#f5f2eb] hover:border-[#d4af37]/40"
+                              }`}
+                            >
+                              <span className="text-[10px] opacity-80">
+                                {DAY_SHORT_ES[dt.getDay()]}
+                              </span>
+                              <span className="tabular-nums">{dt.getDate()}</span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-medium text-[#9e9a90]">
+                        2. Selecciona una nueva hora disponible ({formatDateSpanish(rescheduleDate)})
+                      </label>
+                      {rescheduleLoadingSlots ? (
+                        <p className="mt-2 text-xs text-[#9e9a90]">Consultando horarios...</p>
+                      ) : rescheduleSlots.filter((s) => s.available).length === 0 ? (
+                        <p className="mt-2 rounded-lg border border-white/10 bg-[#0a0a0b] p-3 text-xs text-[#9e9a90]">
+                          No hay horarios libres para esta fecha. Prueba seleccionando otro día.
+                        </p>
+                      ) : (
+                        <div className="mt-2 grid max-h-44 grid-cols-3 gap-2 overflow-y-auto pr-1 sm:grid-cols-4">
+                          {rescheduleSlots
+                            .filter((s) => s.available)
+                            .map((slot) => {
+                              const picked =
+                                rescheduleSelectedSlot?.start_datetime === slot.start_datetime;
+                              return (
+                                <button
+                                  key={slot.start_datetime}
+                                  type="button"
+                                  onClick={() => setRescheduleSelectedSlot(slot)}
+                                  className={`tabular-nums rounded-lg border px-2 py-2 text-xs font-medium transition ${
+                                    picked
+                                      ? "border-[#d4af37] bg-[#d4af37] font-semibold text-[#0a0a0b]"
+                                      : "border-white/10 bg-[#0a0a0b] text-[#f5f2eb] hover:border-[#d4af37]/50"
+                                  }`}
+                                >
+                                  {formatTime12h(slot.start_time)}
+                                </button>
+                              );
+                            })}
+                        </div>
+                      )}
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-medium text-[#9e9a90]">
+                        3. Confirma tu número de WhatsApp registrado (10 dígitos)
+                      </label>
+                      <input
+                        type="tel"
+                        inputMode="numeric"
+                        maxLength={10}
+                        minLength={10}
+                        value={reschedulePhone}
+                        onChange={(e) =>
+                          setReschedulePhone(
+                            e.target.value.replace(/\D/g, "").slice(0, 10)
+                          )
+                        }
+                        placeholder="Ej. 3114567890"
+                        className="mt-1 w-full rounded-lg border border-white/15 bg-[#0a0a0b] px-3 py-2 text-sm outline-none focus:border-[#d4af37]"
+                      />
+                      {reschedulePhone.length > 0 && !/^3\d{9}$/.test(reschedulePhone) && (
+                        <p className="mt-1 text-[11px] text-amber-300">
+                          Debe ser un celular colombiano de 10 dígitos que empiece por 3 ({reschedulePhone.length}/10).
+                        </p>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="mt-5 flex justify-end gap-2 border-t border-white/10 pt-4">
+                    <button
+                      type="button"
+                      onClick={() => setShowRescheduleModal(false)}
+                      className="rounded-lg border border-white/15 px-4 py-2 text-sm text-[#f5f2eb]/80 hover:bg-white/5"
+                    >
+                      Volver
+                    </button>
+                    <button
+                      type="button"
+                      disabled={
+                        rescheduleSubmitting ||
+                        !rescheduleSelectedSlot ||
+                        !/^3\d{9}$/.test(reschedulePhone)
+                      }
+                      onClick={handleClientReschedule}
+                      className="rounded-lg bg-[#d4af37] px-4 py-2 text-sm font-semibold text-[#0a0a0b] transition hover:bg-[#e8c868] disabled:opacity-50"
+                    >
+                      {rescheduleSubmitting ? "Reagendando..." : "Confirmar nuevo horario"}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
+          </section>
+        ) : confirmedAppt ? (
+          <section className="mx-auto max-w-xl rounded-2xl border border-[#d4af37]/40 bg-[#131316] p-8 text-center shadow-2xl">
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full border border-emerald-500/40 bg-emerald-500/15 text-emerald-400">
+              <CheckCircle2 className="h-7 w-7" />
+            </div>
+            <div className="mt-3">
+              <span
+                className={`inline-block rounded-full px-3.5 py-1 text-xs font-semibold ${
+                  APPOINTMENT_STATUS_META[confirmedAppt.status].badgeClass
+                }`}
+              >
+                Estado: {APPOINTMENT_STATUS_META[confirmedAppt.status].label}
+              </span>
+            </div>
+            <h1 className="font-display mt-3 text-4xl font-semibold text-[#f5f2eb]">
+              {confirmedAppt.status === "confirmed"
+                ? "Cita confirmada en Grand Master"
+                : "Cita solicitada en Grand Master"}
+            </h1>
+            <p className="mt-2 text-sm text-[#9e9a90]">
+              {confirmedAppt.status === "confirmed" ? (
+                <>
+                  Tu horario quedó <strong className="text-emerald-300">Confirmado</strong> en la agenda de Jhonatan Mier.
+                </>
+              ) : (
+                <>
+                  Tu horario quedó separado en estado{" "}
+                  <strong className="text-amber-300">Pendiente de revisión</strong> mientras Jhonatan Mier verifica tu pago.
+                </>
+              )}
+            </p>
+            {confirmedAppt.status === "pending_review" && confirmedAppt.expires_at && (
+              <div className="mt-4 rounded-xl border border-amber-500/35 bg-amber-500/10 p-3 text-left text-xs text-amber-200">
+                <p className="font-semibold">Importante · Reserva sin comprobante adjunto</p>
+                <p className="mt-0.5 text-amber-100/85">
+                  Si no se verifica el pago antes de las{" "}
+                  <span className="font-semibold">
+                    {new Date(confirmedAppt.expires_at).toLocaleTimeString("es-CO", {
+                      hour: "2-digit",
+                      minute: "2-digit",
+                    })}
+                  </span>
+                  , el turno se liberará automáticamente para otros clientes.
+                </p>
+              </div>
+            )}
+
+            <div className="mt-6 rounded-xl border border-[#d4af37]/30 bg-[#0a0a0b] p-5 text-left">
+              <div className="flex items-center justify-between border-b border-white/10 pb-3">
+                <span className="text-xs text-[#9e9a90]">Código de reserva</span>
+                <span className="tabular-nums rounded bg-[#d4af37]/15 px-2.5 py-1 text-sm font-bold tracking-wider text-[#e8c868]">
+                  {confirmedAppt.booking_code}
+                </span>
+              </div>
+              <dl className="mt-3 space-y-2 text-sm">
+                <div className="flex justify-between">
+                  <dt className="text-[#9e9a90]">Servicio</dt>
+                  <dd className="font-medium">{confirmedAppt.service_name}</dd>
+                </div>
+                <div className="flex justify-between">
+                  <dt className="text-[#9e9a90]">Barbero</dt>
+                  <dd className="font-medium">{confirmedAppt.barber_name}</dd>
+                </div>
+                <div className="flex justify-between">
+                  <dt className="text-[#9e9a90]">Fecha y hora</dt>
+                  <dd className="tabular-nums font-medium text-[#e8c868]">
+                    {formatDateTimeSpanish(confirmedAppt.start_datetime)}
+                  </dd>
+                </div>
+                <div className="flex justify-between">
+                  <dt className="text-[#9e9a90]">Total</dt>
+                  <dd className="tabular-nums font-medium">
+                    {formatCurrencyCOP(confirmedAppt.payment_amount)}
+                  </dd>
+                </div>
+                <div className="flex justify-between">
+                  <dt className="text-[#9e9a90]">Comprobante</dt>
+                  <dd className="font-medium text-emerald-400">
+                    {confirmedAppt.payment_receipt_url ? "Adjuntado" : confirmedAppt.payment_method}
+                  </dd>
+                </div>
+              </dl>
+            </div>
+
+            <div className="mt-6 flex flex-wrap justify-center gap-3">
+              <button
+                type="button"
+                onClick={() => {
+                  try {
+                    window.localStorage.removeItem("gm_active_booking_code");
+                  } catch {
+                    // ignore
+                  }
+                  setConfirmedAppt(null);
+                  loadAvailability();
+                }}
+                className="rounded-lg bg-[#d4af37] px-5 py-2.5 text-sm font-semibold text-[#0a0a0b] transition hover:bg-[#e8c868]"
+              >
+                Agendar otra cita
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setLookupCode(confirmedAppt.booking_code);
+                  setLookupResult(confirmedAppt);
+                  saveBookingToLocal(confirmedAppt);
+                  try {
+                    window.localStorage.setItem("gm_client_active_mode", "lookup");
+                  } catch {
+                    // ignore
+                  }
+                  setConfirmedAppt(null);
+                  setActiveMode("lookup");
+                }}
+                className="rounded-lg border border-[#d4af37]/35 px-5 py-2.5 text-sm font-medium text-[#e8c868] transition hover:bg-[#1a1a1f]"
+              >
+                Ver estado de mi reserva
+              </button>
+            </div>
+          </section>
+        ) : (
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+            {/* Left Booking Flow */}
+            <div className="space-y-6 lg:col-span-8">
+              <div>
+                <h1 className="font-display text-4xl font-semibold leading-tight text-[#f5f2eb] sm:text-5xl">
+                  Grand Master Barbería
+                </h1>
+                <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-[#9e9a90]">
+                  <span className="inline-flex items-center gap-1.5 text-[#e8c868]">
+                    <UserIcon className="h-4 w-4" />
+                    Atendido por {selectedBarber?.name || "Jhonatan Mier"} (Propietario)
+                  </span>
+                  <span>
+                    {workingHours.length > 0
+                      ? formatWorkingHoursSummary(workingHours)
+                      : "Lun – Sáb · 8:00 a. m. a 6:00 p. m."}
+                  </span>
+                </div>
+
+                {/* Interactive Mobile-Friendly 3-Step Progress Bar */}
+                <div className="mt-4 grid grid-cols-3 gap-2">
+                  {[
+                    {
+                      step: "1. Servicio",
+                      done: Boolean(selectedService),
+                      sub: selectedService ? selectedService.name : "Elige tu corte",
+                      targetId: "step-service",
+                    },
+                    {
+                      step: "2. Horario",
+                      done: Boolean(selectedSlot),
+                      sub: selectedSlot
+                        ? formatTime12h(selectedSlot.start_time)
+                        : "Elige una hora",
+                      targetId: "step-slot",
+                    },
+                    {
+                      step: "3. Tus datos",
+                      done:
+                        clientName.trim().length >= 2 &&
+                        isValidColombianPhone &&
+                        !missingRequiredReceipt,
+                      sub: selectedPaymentOption?.label || "Pago",
+                      targetId: "booking-form",
+                    },
+                  ].map((item) => (
+                    <button
+                      key={item.step}
+                      type="button"
+                      onClick={() => {
+                        document
+                          .getElementById(item.targetId)
+                          ?.scrollIntoView({ behavior: "smooth", block: "start" });
+                      }}
+                      className={`rounded-xl border p-2.5 text-left transition ${
+                        item.done
+                          ? "border-emerald-500/40 bg-emerald-500/10"
+                          : "border-white/10 bg-[#131316]"
+                      }`}
+                    >
+                      <div className="flex items-center justify-between text-[11px] font-semibold">
+                        <span className={item.done ? "text-emerald-300" : "text-[#e8c868]"}>
+                          {item.step}
+                        </span>
+                        {item.done && <Check className="h-3.5 w-3.5 text-emerald-400" />}
+                      </div>
+                      <p className="mt-0.5 truncate text-[11px] text-[#9e9a90]">{item.sub}</p>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {errorMsg && (
+                <div className="flex items-start gap-3 rounded-xl border border-red-500/40 bg-red-500/10 p-4 text-sm text-red-200">
+                  <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-red-400" />
+                  <span>{errorMsg}</span>
+                </div>
+              )}
+
+              {/* Step 1: Service */}
+              <section
+                id="step-service"
+                className="rounded-xl border border-[#d4af37]/20 bg-[#131316] p-5 sm:p-6"
+              >
+                <div className="mb-4 flex items-center justify-between">
+                  <h2 className="font-display text-2xl font-semibold text-[#f5f2eb]">
+                    1. Elige tu corte o servicio
+                  </h2>
+                  <span className="text-xs text-[#9e9a90]">Precios en COP</span>
+                </div>
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  {services.map((service) => {
+                    const active = selectedServiceId === service.id;
+                    return (
+                      <button
+                        key={service.id}
+                        type="button"
+                        onClick={() => setSelectedServiceId(service.id)}
+                        className={`rounded-xl border p-4 text-left transition ${
+                          active
+                            ? "border-[#d4af37] bg-[#d4af37]/10 shadow-[0_0_0_1px_rgba(212,175,55,0.4)]"
+                            : "border-white/10 bg-[#0f0f12] hover:border-[#d4af37]/40"
+                        }`}
+                      >
+                        <div className="flex items-start justify-between gap-2">
+                          <span className="font-semibold text-[#f5f2eb]">{service.name}</span>
+                          <span className="tabular-nums shrink-0 font-semibold text-[#e8c868]">
+                            {formatCurrencyCOP(service.price)}
+                          </span>
+                        </div>
+                        <p className="mt-1.5 text-xs leading-relaxed text-[#9e9a90]">
+                          {service.description}
+                        </p>
+                        <div className="mt-3 inline-flex items-center gap-1.5 text-xs text-[#f5f2eb]/75">
+                          <Clock className="h-3.5 w-3.5 text-[#d4af37]" />
+                          {service.duration_minutes} minutos
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </section>
+
+              {/* Step 2: Date & Available Time Slots */}
+              <section
+                id="step-slot"
+                className="rounded-xl border border-[#d4af37]/20 bg-[#131316] p-5 sm:p-6"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h2 className="font-display text-2xl font-semibold text-[#f5f2eb]">
+                    2. Fecha y horario disponible
+                  </h2>
+                  <label className="inline-flex items-center gap-2 text-xs text-[#e8c868]">
+                    <Calendar className="h-3.5 w-3.5" />
+                    <span>Otra fecha:</span>
+                    <input
+                      type="date"
+                      value={selectedDate}
+                      min={formatDateYMD(new Date())}
+                      onChange={(e) => {
+                        if (e.target.value) setSelectedDate(e.target.value);
+                      }}
+                      className="rounded border border-[#d4af37]/35 bg-[#0a0a0b] px-2 py-1 text-xs text-[#f5f2eb] outline-none focus:border-[#d4af37]"
+                    />
+                  </label>
+                </div>
+
+                <p className="mt-1 text-xs text-[#9e9a90]">
+                  {formatDateSpanish(selectedDate)}
+                  {availability && availability.isWorkingDay && !availability.isFullDayBlocked
+                    ? ` · ${availableCount} disponibles${bookedCount > 0 ? ` · ${bookedCount} ocupados` : ""}${blockedCount > 0 ? ` · ${blockedCount} bloqueados` : ""}`
+                    : ""}
+                </p>
+
+                <div className="mt-3 flex gap-2 overflow-x-auto pb-2">
+                  {quickDates.map((ymd) => {
+                    const d = parseYMD(ymd);
+                    const wd = d.getDay();
+                    const wh = workingHours.find((w) => w.day_of_week === wd);
+                    const summary = daySummaries[ymd];
+                    const isClosed = summary
+                      ? !summary.isWorkingDay
+                      : wh
+                        ? wh.is_working === 0
+                        : wd === 0;
+                    const isFullBlocked = Boolean(summary?.isFullDayBlocked);
+                    const hasPartialBlock = (summary?.partialBlocksCount ?? 0) > 0;
+                    const active = selectedDate === ymd;
+                    return (
+                      <button
+                        key={ymd}
+                        type="button"
+                        onClick={() => setSelectedDate(ymd)}
+                        className={`flex min-w-[74px] shrink-0 flex-col items-center rounded-xl border px-2.5 py-2.5 transition ${
+                          active
+                            ? "border-[#d4af37] bg-[#d4af37] text-[#0a0a0b]"
+                            : isFullBlocked
+                              ? "blocked-stripe text-rose-200 hover:brightness-110"
+                              : isClosed
+                                ? "border-white/5 bg-[#0f0f12] text-[#9e9a90]/50 hover:border-white/15"
+                                : "border-white/10 bg-[#0f0f12] text-[#f5f2eb] hover:border-[#d4af37]/45"
+                        }`}
+                      >
+                        <span className="text-[11px] font-medium">{DAY_SHORT_ES[wd]}</span>
+                        <span className="tabular-nums mt-0.5 text-lg font-bold">
+                          {d.getDate()}
+                        </span>
+                        {isClosed ? (
+                          <span className="text-[10px] opacity-80">Cerrado</span>
+                        ) : isFullBlocked ? (
+                          <span className="mt-0.5 inline-flex items-center gap-0.5 text-[10px] font-semibold">
+                            <Lock className="h-2.5 w-2.5" />
+                            Bloq.
+                          </span>
+                        ) : summary ? (
+                          <span
+                            className={`mt-0.5 inline-flex items-center gap-0.5 text-[10px] ${
+                              active ? "text-[#0a0a0b]/80" : hasPartialBlock ? "text-rose-300" : "text-[#9e9a90]"
+                            }`}
+                          >
+                            {hasPartialBlock && <Lock className="h-2.5 w-2.5" />}
+                            {summary.availableCount} lib.
+                          </span>
+                        ) : null}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {availability &&
+                  availability.isWorkingDay &&
+                  !availability.isFullDayBlocked &&
+                  availability.blocks &&
+                  availability.blocks.length > 0 && (
+                    <div className="mt-3 rounded-lg border border-rose-500/35 bg-rose-500/10 px-3.5 py-2.5 text-xs text-rose-200">
+                      <p className="flex items-center gap-1.5 font-semibold">
+                        <Lock className="h-3.5 w-3.5 shrink-0 text-rose-400" />
+                        Horarios bloqueados este día:
+                      </p>
+                      <ul className="mt-1 space-y-0.5 text-rose-100/85">
+                        {availability.blocks.map((blk) => (
+                          <li key={`${blk.block_id}-${blk.start_datetime}`} className="tabular-nums">
+                            {formatTime12h(blk.start_datetime.slice(11, 16))} –{" "}
+                            {formatTime12h(blk.end_datetime.slice(11, 16))}
+                            {blk.reason ? ` · ${blk.reason}` : ""}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+
+                <div className="mt-4">
+                  {loadingSlots ? (
+                    <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-4 md:grid-cols-5">
+                      {Array.from({ length: 10 }).map((_, i) => (
+                        <div key={i} className="h-12 animate-pulse rounded-lg bg-white/5" />
+                      ))}
+                    </div>
+                  ) : !availability || !availability.isWorkingDay ? (
+                    <div className="rounded-xl border border-white/10 bg-[#0f0f12] p-6 text-center">
+                      <p className="font-medium text-[#f5f2eb]">Día no laboral</p>
+                      <p className="mt-1 text-sm text-[#9e9a90]">
+                        No hay atención programada para esta fecha. Selecciona otro día.
+                      </p>
+                    </div>
+                  ) : availability.isFullDayBlocked ? (
+                    <div className="rounded-xl border border-rose-500/40 bg-rose-500/10 p-6 text-center">
+                      <Lock className="mx-auto h-6 w-6 text-rose-400" />
+                      <p className="mt-2 font-semibold text-rose-200">
+                        Día bloqueado por el barbero
+                      </p>
+                      <p className="mt-1 text-sm text-rose-200/80">
+                        {availability.fullDayBlockReason
+                          ? `Motivo: ${availability.fullDayBlockReason}. `
+                          : ""}
+                        Por favor selecciona otra fecha disponible.
+                      </p>
+                    </div>
+                  ) : (
+                    <>
+                      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 md:grid-cols-5">
+                        {availability.slots.map((slot) => {
+                          const isSelected =
+                            selectedSlot?.start_datetime === slot.start_datetime;
+                          if (!slot.available) {
+                            return (
+                              <button
+                                key={slot.start_datetime}
+                                type="button"
+                                disabled
+                                title={
+                                  slot.reason === "blocked"
+                                    ? `Horario bloqueado${slot.block_reason ? `: ${slot.block_reason}` : ""}`
+                                    : slot.reason === "booked"
+                                      ? "Horario ya reservado"
+                                      : "Horario pasado"
+                                }
+                                className={`flex flex-col items-center justify-center rounded-lg border px-2 py-2.5 text-xs ${
+                                  slot.reason === "blocked"
+                                    ? "blocked-stripe cursor-not-allowed text-rose-200/80"
+                                    : "cursor-not-allowed border-white/5 bg-[#0e0e11] text-[#9e9a90]/45"
+                                }`}
+                              >
+                                <span className="tabular-nums font-medium line-through">
+                                  {formatTime12h(slot.start_time)}
+                                </span>
+                                <span className="mt-0.5 flex items-center gap-1 text-[10px]">
+                                  {slot.reason === "blocked" ? (
+                                    <>
+                                      <Lock className="h-2.5 w-2.5" />
+                                      Bloqueado
+                                    </>
+                                  ) : slot.reason === "booked" ? (
+                                    "Ocupado"
+                                  ) : (
+                                    "Pasado"
+                                  )}
+                                </span>
+                              </button>
+                            );
+                          }
+
+                          return (
+                            <button
+                              key={slot.start_datetime}
+                              type="button"
+                              onClick={() => setSelectedSlot(slot)}
+                              className={`tabular-nums rounded-lg border px-2 py-3 text-xs font-semibold transition ${
+                                isSelected
+                                  ? "border-[#d4af37] bg-[#d4af37] text-[#0a0a0b] shadow-lg"
+                                  : "border-[#d4af37]/30 bg-[#0f0f12] text-[#f5f2eb] hover:border-[#d4af37] hover:bg-[#d4af37]/15"
+                              }`}
+                            >
+                              {formatTime12h(slot.start_time)}
+                            </button>
+                          );
+                        })}
+                      </div>
+
+                      <div className="mt-4 flex flex-wrap items-center gap-4 text-xs text-[#9e9a90]">
+                        <span className="inline-flex items-center gap-1.5">
+                          <span className="h-2.5 w-2.5 rounded-sm border border-[#d4af37] bg-[#0f0f12]" />
+                          Disponible
+                        </span>
+                        <span className="inline-flex items-center gap-1.5">
+                          <span className="h-2.5 w-2.5 rounded-sm bg-[#d4af37]" />
+                          Seleccionado
+                        </span>
+                        <span className="inline-flex items-center gap-1.5">
+                          <span className="blocked-stripe h-2.5 w-2.5 rounded-sm border" />
+                          Bloqueado
+                        </span>
+                        <span className="inline-flex items-center gap-1.5">
+                          <span className="h-2.5 w-2.5 rounded-sm bg-white/10" />
+                          Ocupado
+                        </span>
+                      </div>
+                    </>
+                  )}
+                </div>
+              </section>
+
+              {/* Step 3: Simple Client Data + Payment & Receipt Upload */}
+              <form
+                id="booking-form"
+                onSubmit={handleSubmitBooking}
+                className="rounded-xl border border-[#d4af37]/20 bg-[#131316] p-5 sm:p-6"
+              >
+                <h2 className="font-display text-2xl font-semibold text-[#f5f2eb]">
+                  3. Tus datos y pago del corte
+                </h2>
+                <p className="mt-1 text-xs text-[#9e9a90]">
+                  Solo necesitamos tu nombre, tu WhatsApp y tu comprobante de pago para separar tu silla.
+                </p>
+
+                <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <div>
+                    <label className="block text-xs font-medium text-[#f5f2eb]/85">
+                      Tu nombre *
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={clientName}
+                      onChange={(e) => setClientName(e.target.value)}
+                      placeholder="Ej. Juan Pablo Restrepo"
+                      className="mt-1.5 w-full rounded-lg border border-white/15 bg-[#0a0a0b] px-3.5 py-2.5 text-sm outline-none focus:border-[#d4af37]"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-[#f5f2eb]/85">
+                      WhatsApp (celular Colombia · 10 dígitos) *
+                    </label>
+                    <input
+                      type="tel"
+                      inputMode="numeric"
+                      required
+                      maxLength={10}
+                      minLength={10}
+                      pattern="3[0-9]{9}"
+                      value={clientPhone}
+                      onChange={(e) =>
+                        setClientPhone(e.target.value.replace(/\D/g, "").slice(0, 10))
+                      }
+                      placeholder="Ej. 3114567890"
+                      className="mt-1.5 w-full rounded-lg border border-white/15 bg-[#0a0a0b] px-3.5 py-2.5 text-sm outline-none focus:border-[#d4af37]"
+                    />
+                    {clientPhone.length > 0 && !isValidColombianPhone && (
+                      <p className="mt-1 text-[11px] text-amber-300">
+                        Debe tener exactamente 10 dígitos y empezar por 3 ({clientPhone.length}/10).
+                      </p>
+                    )}
+                  </div>
+                </div>
+
+                <div className="mt-5 space-y-3 border-t border-white/10 pt-5">
+                  <label className="block text-xs font-medium text-[#f5f2eb]/85">
+                    Opción para pagar el corte
+                  </label>
+                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                    {paymentOptions.map((opt) => {
+                      const active = selectedPaymentOption.id === opt.id;
+                      return (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          onClick={() => setPaymentMethod(opt.id)}
+                          className={`rounded-lg border px-3 py-2.5 text-xs font-medium transition ${
+                            active
+                              ? "border-[#d4af37] bg-[#d4af37]/15 text-[#e8c868]"
+                              : "border-white/10 bg-[#0f0f12] text-[#9e9a90] hover:border-[#d4af37]/40 hover:text-white"
+                          }`}
+                        >
+                          {opt.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#d4af37]/25 bg-[#0a0a0b] p-4">
+                    <div>
+                      <p className="text-xs text-[#9e9a90]">
+                        {selectedPaymentOption.requiresReceipt
+                          ? `Transfiere ${selectedService ? formatCurrencyCOP(selectedService.price) : ""} a ${selectedPaymentOption.label}:`
+                          : selectedPaymentOption.label}
+                      </p>
+                      <p className="tabular-nums mt-0.5 text-base font-semibold text-[#e8c868]">
+                        {selectedPaymentOption.account}
+                      </p>
+                      <p className="text-xs text-[#9e9a90]">
+                        Titular: {selectedPaymentOption.holder}
+                      </p>
+                    </div>
+                    {selectedPaymentOption.requiresReceipt && (
+                      <button
+                        type="button"
+                        onClick={handleCopyAccount}
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-[#d4af37]/35 px-3 py-2 text-xs font-medium text-[#e8c868] hover:bg-[#1a1a1f]"
+                      >
+                        {copiedAccount ? (
+                          <Check className="h-3.5 w-3.5 text-emerald-400" />
+                        ) : (
+                          <Copy className="h-3.5 w-3.5" />
+                        )}
+                        {copiedAccount ? "Copiado" : "Copiar cuenta"}
+                      </button>
+                    )}
+                  </div>
+
+                  {selectedPaymentOption.requiresReceipt ? (
+                    <div>
+                      <label className="block text-xs font-medium text-[#f5f2eb]/85">
+                        Adjuntar comprobante de pago *{" "}
+                        <span className="text-[#e8c868]">
+                          (Obligatorio para {selectedPaymentOption.label} · JPG, PNG o PDF, máx. 5 MB)
+                        </span>
+                      </label>
+
+                      {receiptUrl ? (
+                        <div className="mt-2 flex items-center justify-between gap-3 rounded-xl border border-emerald-500/40 bg-emerald-500/10 p-3">
+                          <div className="flex items-center gap-3 overflow-hidden">
+                            {isPdfReceipt ? (
+                              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-[#0a0a0b] text-emerald-300">
+                                <FileText className="h-6 w-6" />
+                              </div>
+                            ) : (
+                              // eslint-disable-next-line @next/next/no-img-element
+                              <img
+                                src={receiptUrl}
+                                alt="Comprobante adjunto"
+                                className="h-12 w-12 shrink-0 rounded-lg border border-white/15 object-cover"
+                              />
+                            )}
+                            <div className="min-w-0">
+                              <p className="truncate text-xs font-semibold text-emerald-200">
+                                {receiptName || "Comprobante adjuntado"}
+                              </p>
+                              <a
+                                href={receiptUrl}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="text-[11px] text-[#e8c868] underline"
+                              >
+                                Ver archivo
+                              </a>
+                            </div>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setReceiptUrl(null);
+                              setReceiptName(null);
+                            }}
+                            className="rounded-lg border border-white/15 p-1.5 text-[#9e9a90] hover:text-white"
+                            aria-label="Quitar comprobante"
+                          >
+                            <X className="h-4 w-4" />
+                          </button>
+                        </div>
+                      ) : (
+                        <label className="mt-2 flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-[#d4af37]/50 bg-[#0f0f12] px-4 py-5 text-center transition hover:border-[#d4af37] hover:bg-[#1a1a1f]">
+                          <Upload className="h-5 w-5 text-[#d4af37]" />
+                          <span className="mt-2 text-xs font-medium text-[#f5f2eb]">
+                            {uploadingReceipt
+                              ? "Subiendo comprobante..."
+                              : "Toca aquí para subir tu captura o comprobante (obligatorio)"}
+                          </span>
+                          <span className="mt-0.5 text-[11px] text-[#9e9a90]">
+                            JPG, PNG, WEBP o PDF
+                          </span>
+                          <input
+                            type="file"
+                            accept="image/jpeg,image/png,image/webp,application/pdf"
+                            onChange={handleReceiptFileChange}
+                            disabled={uploadingReceipt}
+                            className="hidden"
+                          />
+                        </label>
+                      )}
+                    </div>
+                  ) : (
+                    <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3 text-xs text-emerald-200">
+                      Pagas directamente en la barbería al llegar a tu cita. No necesitas adjuntar comprobante.
+                    </div>
+                  )}
+                </div>
+
+                <div className="mt-6 lg:hidden">
+                  {missingRequiredReceipt && (
+                    <p className="mb-2 text-center text-xs text-amber-300">
+                      Sube el comprobante de {selectedPaymentOption.label} para habilitar el botón de reserva.
+                    </p>
+                  )}
+                  <button
+                    type="submit"
+                    disabled={
+                      submitting ||
+                      uploadingReceipt ||
+                      !selectedSlot ||
+                      !isValidColombianPhone ||
+                      missingRequiredReceipt
+                    }
+                    className="w-full rounded-lg bg-[#d4af37] px-5 py-3 text-sm font-semibold text-[#0a0a0b] transition hover:bg-[#e8c868] disabled:cursor-not-allowed disabled:opacity-45"
+                  >
+                    {submitting ? "Registrando reserva..." : "Confirmar solicitud de cita"}
+                  </button>
+                </div>
+              </form>
+            </div>
+
+            {/* Right Sticky Summary */}
+            <aside className="lg:col-span-4">
+              <div className="sticky top-24 rounded-xl border border-[#d4af37]/30 bg-[#131316] p-6">
+                <h3 className="font-display text-2xl font-semibold text-[#f5f2eb]">
+                  Resumen de reserva
+                </h3>
+                <dl className="mt-4 space-y-3 border-b border-white/10 pb-4 text-sm">
+                  <div className="flex justify-between gap-2">
+                    <dt className="text-[#9e9a90]">Barbería</dt>
+                    <dd className="text-right font-medium text-[#e8c868]">Grand Master</dd>
+                  </div>
+                  <div className="flex justify-between gap-2">
+                    <dt className="text-[#9e9a90]">Barbero</dt>
+                    <dd className="text-right font-medium">
+                      {selectedBarber ? selectedBarber.name : "Jhonatan Mier"}
+                    </dd>
+                  </div>
+                  <div className="flex justify-between gap-2">
+                    <dt className="text-[#9e9a90]">Servicio</dt>
+                    <dd className="text-right font-medium">
+                      {selectedService ? selectedService.name : "Sin elegir"}
+                    </dd>
+                  </div>
+                  <div className="flex justify-between gap-2">
+                    <dt className="text-[#9e9a90]">Fecha</dt>
+                    <dd className="text-right font-medium">
+                      {formatDateSpanish(selectedDate)}
+                    </dd>
+                  </div>
+                  <div className="flex justify-between gap-2">
+                    <dt className="text-[#9e9a90]">Hora</dt>
+                    <dd className="tabular-nums text-right font-semibold text-[#e8c868]">
+                      {selectedSlot
+                        ? `${formatTime12h(selectedSlot.start_time)} – ${formatTime12h(selectedSlot.end_time)}`
+                        : "Selecciona un horario"}
+                    </dd>
+                  </div>
+                  <div className="flex justify-between gap-2">
+                    <dt className="text-[#9e9a90]">Comprobante</dt>
+                    <dd className="text-right text-xs font-medium">
+                      {!selectedPaymentOption.requiresReceipt ? (
+                        <span className="text-emerald-400">Pago en barbería</span>
+                      ) : receiptUrl ? (
+                        <span className="text-emerald-400">Adjunto listo ✓</span>
+                      ) : (
+                        <span className="text-amber-300">Falta subir comprobante *</span>
+                      )}
+                    </dd>
+                  </div>
+                </dl>
+
+                <div className="mt-4 flex items-baseline justify-between">
+                  <span className="text-sm text-[#9e9a90]">Total</span>
+                  <span className="tabular-nums font-display text-3xl font-semibold text-[#e8c868]">
+                    {selectedService ? formatCurrencyCOP(selectedService.price) : "$0 COP"}
+                  </span>
+                </div>
+
+                {missingRequiredReceipt && (
+                  <p className="mt-4 hidden rounded-lg border border-amber-500/35 bg-amber-500/10 p-2.5 text-center text-xs text-amber-200 lg:block">
+                    Sube el comprobante de <strong>{selectedPaymentOption.label}</strong> para habilitar la reserva (o elige Pagar en barbería).
+                  </p>
+                )}
+
+                <button
+                  type="submit"
+                  form="booking-form"
+                  disabled={
+                    submitting ||
+                    uploadingReceipt ||
+                    !selectedSlot ||
+                    !isValidColombianPhone ||
+                    missingRequiredReceipt
+                  }
+                  className="mt-4 hidden w-full rounded-lg bg-[#d4af37] px-5 py-3 text-sm font-semibold text-[#0a0a0b] transition hover:bg-[#e8c868] disabled:cursor-not-allowed disabled:opacity-45 lg:block"
+                >
+                  {submitting ? "Registrando reserva..." : "Confirmar solicitud de cita"}
+                </button>
+              </div>
+            </aside>
+
+            {/* Floating Mobile Action Bar */}
+            <div className="fixed inset-x-0 bottom-0 z-30 border-t border-[#d4af37]/30 bg-[#0a0a0b]/95 px-4 py-3 backdrop-blur-md lg:hidden">
+              <div className="mx-auto flex max-w-xl items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="truncate text-xs font-semibold text-[#f5f2eb]">
+                    {selectedService ? selectedService.name : "Elige un servicio"}
+                    {selectedSlot
+                      ? ` · ${formatTime12h(selectedSlot.start_time)}`
+                      : " · Sin hora"}
+                  </p>
+                  <p className="tabular-nums text-sm font-bold text-[#e8c868]">
+                    {selectedService ? formatCurrencyCOP(selectedService.price) : "$0 COP"}
+                  </p>
+                </div>
+
+                {!selectedSlot ? (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      document
+                        .getElementById("step-slot")
+                        ?.scrollIntoView({ behavior: "smooth", block: "start" })
+                    }
+                    className="shrink-0 rounded-lg bg-[#d4af37] px-4 py-2.5 text-xs font-semibold text-[#0a0a0b]"
+                  >
+                    Elegir horario
+                  </button>
+                ) : clientName.trim().length < 2 ||
+                  !isValidColombianPhone ||
+                  missingRequiredReceipt ? (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      document
+                        .getElementById("booking-form")
+                        ?.scrollIntoView({ behavior: "smooth", block: "start" })
+                    }
+                    className="shrink-0 rounded-lg bg-[#d4af37] px-4 py-2.5 text-xs font-semibold text-[#0a0a0b]"
+                  >
+                    Completar datos
+                  </button>
+                ) : (
+                  <button
+                    type="submit"
+                    form="booking-form"
+                    disabled={submitting || uploadingReceipt}
+                    className="shrink-0 rounded-lg bg-emerald-600 px-4 py-2.5 text-xs font-semibold text-white"
+                  >
+                    {submitting ? "Reservando..." : "Confirmar cita"}
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
+      </main>
+    </div>
+  );
+}
