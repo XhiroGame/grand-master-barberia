@@ -7,7 +7,31 @@ import { addDaysYMD, formatDateYMD, getWeekStartMonday } from "./datetime";
 const globalForDb = globalThis as unknown as {
   __barberiaDb?: DatabaseSync;
   __barberiaDbPath?: string;
+  __barberiaKeepAliveTimer?: ReturnType<typeof setInterval>;
 };
+
+export function ensureSelfKeepAlive(): void {
+  if (globalForDb.__barberiaKeepAliveTimer) return;
+  if (process.env.NODE_ENV !== "production") return;
+  if (process.env.BARBERIA_DB_PATH === ":memory:") return;
+
+  const baseUrl = (
+    process.env.RENDER_EXTERNAL_URL || "https://grand-master-barberia.onrender.com"
+  ).replace(/\/+$/, "");
+
+  const timer = setInterval(() => {
+    fetch(`${baseUrl}/api/health`, {
+      method: "GET",
+      cache: "no-store",
+      headers: { "User-Agent": "GrandMaster-KeepAlive/1.0" },
+    }).catch(() => undefined);
+  }, 9 * 60 * 1000); // Every 9 minutes (< Render's 15-min inactivity threshold)
+
+  if (typeof timer.unref === "function") {
+    timer.unref();
+  }
+  globalForDb.__barberiaKeepAliveTimer = timer;
+}
 
 export function getDbPath(): string {
   if (process.env.BARBERIA_DB_PATH) {
@@ -267,6 +291,7 @@ export function getDb(): DatabaseSync {
   globalForDb.__barberiaDbPath = targetPath;
 
   ensureSeedData(db);
+  ensureSelfKeepAlive();
   return db;
 }
 
