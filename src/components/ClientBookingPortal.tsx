@@ -1411,7 +1411,7 @@ export default function ClientBookingPortal() {
                   <span>
                     {workingHours.length > 0
                       ? formatWorkingHoursSummary(workingHours)
-                      : "Lun – Sáb · 8:00 a. m. a 6:00 p. m."}
+                      : "Lun – Dom · 8:00 a. m. a 7:00 p. m."}
                   </span>
                 </div>
 

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { Clock, Copy, Save, Sparkles } from "lucide-react";
 import type { WorkingHour } from "@/lib/types";
 import { DAY_NAMES_ES, formatTime12h, minutesToTime, timeToMinutes } from "@/lib/datetime";
@@ -19,6 +19,7 @@ for (let mins = 6 * 60; mins <= 23 * 60 + 30; mins += 30) {
 }
 
 const QUICK_PRESETS = [
+  { label: "8 a. m. – 7 p. m.", start: "08:00", end: "19:00" },
   { label: "8 a. m. – 6 p. m.", start: "08:00", end: "18:00" },
   { label: "9 a. m. – 7 p. m.", start: "09:00", end: "19:00" },
   { label: "9 a. m. – 8 p. m.", start: "09:00", end: "20:00" },
@@ -43,8 +44,17 @@ export default function WorkingHoursEditor({
 }: WorkingHoursEditorProps) {
   const firstActive = workingHours.find((w) => w.is_working === 1);
   const [bulkStart, setBulkStart] = useState<string>(firstActive?.start_time || "08:00");
-  const [bulkEnd, setBulkEnd] = useState<string>(firstActive?.end_time || "18:00");
+  const [bulkEnd, setBulkEnd] = useState<string>(firstActive?.end_time || "19:00");
   const [dirty, setDirty] = useState(false);
+
+  useEffect(() => {
+    if (dirty) return;
+    const active = workingHours.find((w) => w.is_working === 1);
+    if (active) {
+      setBulkStart(active.start_time);
+      setBulkEnd(active.end_time);
+    }
+  }, [workingHours, dirty]);
 
   const orderedHours = useMemo(() => {
     const byDay = new Map(workingHours.map((w) => [w.day_of_week, w]));
@@ -74,6 +84,20 @@ export default function WorkingHoursEditor({
           ? { ...w, is_working: 1, start_time: pair.start, end_time: pair.end }
           : w
       )
+    );
+  }
+
+  function applyBulkToAllDays(start = bulkStart, end = bulkEnd) {
+    const pair = ensureValidPair(start, end);
+    setBulkStart(pair.start);
+    setBulkEnd(pair.end);
+    updateHours(
+      workingHours.map((w) => ({
+        ...w,
+        is_working: 1,
+        start_time: pair.start,
+        end_time: pair.end,
+      }))
     );
   }
 
@@ -196,6 +220,13 @@ export default function WorkingHoursEditor({
               ))}
           </select>
 
+          <button
+            type="button"
+            onClick={() => applyBulkToAllDays()}
+            className="rounded-lg bg-[#d4af37] px-2.5 py-1.5 text-[11px] font-semibold text-[#0a0a0b] hover:bg-[#e8c868]"
+          >
+            Aplicar a Lun–Dom (7 días)
+          </button>
           <button
             type="button"
             onClick={() => applyBulkToMonSat()}

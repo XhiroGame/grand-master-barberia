@@ -12,7 +12,7 @@ export default function QrPage() {
   const [qrDataUrl, setQrDataUrl] = useState("");
   const [copied, setCopied] = useState(false);
   const [hoursSummary, setHoursSummary] = useState(
-    "Lun – Sáb · 8:00 a. m. a 6:00 p. m."
+    "Lun – Dom · 8:00 a. m. a 7:00 p. m."
   );
 
   useEffect(() => {

@@ -51,6 +51,7 @@ import {
   formatDateYMD,
   formatLocalDateTime,
   formatTime12h,
+  getWeekdayOfYMD,
   getWeekStartMonday,
   rangesOverlap,
 } from "@/lib/datetime";
@@ -376,8 +377,8 @@ export default function AdminDashboard() {
     const now = new Date();
     const nowLocal = formatLocalDateTime(now);
     const today = nowLocal.slice(0, 10);
-    const todayWh = workingHours.find((w) => w.day_of_week === now.getDay());
-    const configuredCloseTime = todayWh?.is_working ? todayWh.end_time : "18:00";
+    const todayWh = workingHours.find((w) => w.day_of_week === getWeekdayOfYMD(today));
+    const configuredCloseTime = todayWh?.is_working ? todayWh.end_time : "19:00";
 
     const activeToday = allAppointments
       .filter(

@@ -102,7 +102,7 @@ export default function AdminCalendarView({
 
   const { startHour, endHour, totalMinutes, gridHeightPx, hours } = useMemo(() => {
     let minH = 8;
-    let maxH = 18;
+    let maxH = 19;
     for (const wh of workingHours) {
       if (!wh.is_working) continue;
       const sh = Math.floor(timeToMinutes(wh.start_time) / 60);
