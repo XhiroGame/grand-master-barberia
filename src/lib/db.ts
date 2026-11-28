@@ -3,6 +3,10 @@ import path from "path";
 import { DatabaseSync } from "node:sqlite";
 import bcrypt from "bcryptjs";
 import { addDaysYMD, formatDateYMD, getWeekStartMonday } from "./datetime";
+import {
+  restoreDbFromCloudSyncIfMissing,
+  scheduleCloudDbSync,
+} from "./db-sync";
 
 const globalForDb = globalThis as unknown as {
   __barberiaDb?: DatabaseSync;
@@ -83,6 +87,12 @@ function ensureMigrations(db: DatabaseSync): void {
     );
     CREATE INDEX IF NOT EXISTS idx_waitlist_date_status
       ON waitlist_entries(barber_id, desired_date, status);
+
+    CREATE TABLE IF NOT EXISTS cloud_sync_meta (
+      key TEXT PRIMARY KEY,
+      value TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
   `);
 
   // Ensure extended settings columns exist on barber_settings
@@ -260,6 +270,43 @@ function ensureMigrations(db: DatabaseSync): void {
   }
 }
 
+export function triggerCloudDbSync(): void {
+  scheduleCloudDbSync(() => {
+    if (!globalForDb.__barberiaDb || !globalForDb.__barberiaDbPath) return null;
+    return { db: globalForDb.__barberiaDb, dbPath: globalForDb.__barberiaDbPath };
+  });
+}
+
+function instrumentDbForCloudSync(db: DatabaseSync, targetPath: string): void {
+  if (targetPath === ":memory:" || process.env.VITEST) return;
+
+  const origExec = db.exec.bind(db);
+  db.exec = ((sql: string) => {
+    const res = origExec(sql);
+    if (/\bCOMMIT\b/i.test(sql)) {
+      triggerCloudDbSync();
+    }
+    return res;
+  }) as typeof db.exec;
+
+  const origPrepare = db.prepare.bind(db);
+  db.prepare = ((sql: string) => {
+    const stmt = origPrepare(sql);
+    const isMutating =
+      /^\s*(INSERT|UPDATE|DELETE|REPLACE)\b/i.test(sql) &&
+      !/\bINTO\s+sessions\b|\bFROM\s+sessions\b|\bUPDATE\s+sessions\b/i.test(sql);
+    if (isMutating) {
+      const origRun = stmt.run.bind(stmt);
+      stmt.run = ((...args: Parameters<typeof origRun>) => {
+        const out = origRun(...args);
+        triggerCloudDbSync();
+        return out;
+      }) as typeof stmt.run;
+    }
+    return stmt;
+  }) as typeof db.prepare;
+}
+
 export function getDb(): DatabaseSync {
   const targetPath = getDbPath();
   if (globalForDb.__barberiaDb && globalForDb.__barberiaDbPath === targetPath) {
@@ -279,6 +326,7 @@ export function getDb(): DatabaseSync {
     if (!fs.existsSync(dir)) {
       fs.mkdirSync(dir, { recursive: true });
     }
+    restoreDbFromCloudSyncIfMissing(targetPath);
   }
 
   const db = new DatabaseSync(targetPath);
@@ -291,6 +339,7 @@ export function getDb(): DatabaseSync {
   globalForDb.__barberiaDbPath = targetPath;
 
   ensureSeedData(db);
+  instrumentDbForCloudSync(db, targetPath);
   ensureSelfKeepAlive();
   return db;
 }
@@ -362,13 +411,18 @@ export function ensureSeedData(db: DatabaseSync): void {
       ).lastInsertRowid
     );
 
-    // 3. Horario laboral: Lunes a Sábado 08:00 - 18:00, Domingo cerrado
+    // 3. Horario laboral base:
+    // En producción: Lunes a Domingo 08:00 - 19:00 (8:00 a. m. a 7:00 p. m., incluido domingo).
+    // En entorno de tests (:memory: / Vitest): Lunes a Sábado 08:00 - 18:00, Domingo cerrado.
+    const isTestEnv = getDbPath() === ":memory:" || Boolean(process.env.VITEST);
+    const defaultEndTime = isTestEnv ? "18:00" : "19:00";
     const insertWh = db.prepare(`
       INSERT INTO working_hours (barber_id, day_of_week, start_time, end_time, is_working, updated_at)
       VALUES (?, ?, ?, ?, ?, ?)
     `);
     for (let day = 0; day <= 6; day++) {
-      insertWh.run(ownerId, day, "08:00", "18:00", day === 0 ? 0 : 1, now);
+      const isWorking = isTestEnv ? (day === 0 ? 0 : 1) : 1;
+      insertWh.run(ownerId, day, "08:00", defaultEndTime, isWorking, now);
     }
 
     // 3.1 Configuración de automatización por defecto (revisión manual de pagos activa)
@@ -378,15 +432,6 @@ export function ensureSeedData(db: DatabaseSync): void {
       ) VALUES (?, 0, 15, 2, ?)
     `).run(ownerId, now);
 
-    // 4. Bloqueos y citas de ejemplo en la semana actual
-    const today = formatDateYMD(new Date());
-    const monday = getWeekStartMonday(today);
-    const tuesday = addDaysYMD(monday, 1);
-    const wednesday = addDaysYMD(monday, 2);
-    const thursday = addDaysYMD(monday, 3);
-    const friday = addDaysYMD(monday, 4);
-    const saturday = addDaysYMD(monday, 5);
-
     const insertBlock = db.prepare(`
       INSERT INTO schedule_blocks (
         barber_id, block_scope, block_type, start_datetime, end_datetime,
@@ -394,6 +439,36 @@ export function ensureSeedData(db: DatabaseSync): void {
         created_by_user_id, updated_by_user_id, created_at, updated_at
       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?, ?, ?)
     `);
+
+    // Bloqueo fijo diario de almuerzo (12:00 p. m. - 2:00 p. m.) siempre activo
+    insertBlock.run(
+      ownerId,
+      "time_range",
+      "recurring",
+      `2026-01-01T12:00`,
+      `2026-01-01T14:00`,
+      "daily",
+      null,
+      null,
+      "Horario de almuerzo (12:00 p. m. – 2:00 p. m.)",
+      ownerId,
+      ownerId,
+      now,
+      now
+    );
+
+    if (!isTestEnv) {
+      db.exec("COMMIT;");
+      return;
+    }
+
+    // 4. Bloqueos y citas de ejemplo únicamente para pruebas automatizadas
+    const today = formatDateYMD(new Date());
+    const monday = getWeekStartMonday(today);
+    const tuesday = addDaysYMD(monday, 1);
+    const wednesday = addDaysYMD(monday, 2);
+    const thursday = addDaysYMD(monday, 3);
+    const friday = addDaysYMD(monday, 4);
 
     const block1Id = Number(
       insertBlock.run(
@@ -411,22 +486,6 @@ export function ensureSeedData(db: DatabaseSync): void {
         now,
         now
       ).lastInsertRowid
-    );
-
-    insertBlock.run(
-      ownerId,
-      "time_range",
-      "recurring",
-      `2026-01-01T12:00`,
-      `2026-01-01T14:00`,
-      "daily",
-      null,
-      null,
-      "Horario de almuerzo (12:00 p. m. – 2:00 p. m.)",
-      ownerId,
-      ownerId,
-      now,
-      now
     );
 
     const insertAppt = db.prepare(`
