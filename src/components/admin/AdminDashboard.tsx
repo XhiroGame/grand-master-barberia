@@ -742,37 +742,37 @@ export default function AdminDashboard() {
       </header>
 
       <main className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6">
-        {/* Compact KPI Strip */}
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <div className="rounded-xl border border-emerald-500/25 bg-[#131316] p-4">
-            <p className="text-xs text-[#9e9a90]">Citas confirmadas</p>
-            <p className="tabular-nums mt-1 text-2xl font-bold text-emerald-400">
-              {confirmedCount}
-            </p>
-          </div>
-          <div className="rounded-xl border border-amber-500/25 bg-[#131316] p-4">
-            <p className="text-xs text-[#9e9a90]">Pendientes de pago</p>
-            <p className="tabular-nums mt-1 text-2xl font-bold text-amber-400">
-              {pendingCount}
-            </p>
-          </div>
-          <div className="rounded-xl border border-rose-500/25 bg-[#131316] p-4">
-            <p className="text-xs text-[#9e9a90]">Bloqueos activos</p>
-            <p className="tabular-nums mt-1 text-2xl font-bold text-rose-400">
-              {blocks.length}
-            </p>
-          </div>
-          <div className="rounded-xl border border-purple-500/25 bg-[#131316] p-4">
-            <p className="text-xs text-[#9e9a90]">Canceladas por barbero</p>
-            <p className="tabular-nums mt-1 text-2xl font-bold text-purple-400">
-              {barberCancelledCount}
-            </p>
-          </div>
-        </div>
-
         {/* TAB 1: CALENDAR */}
         {activeTab === "calendar" && (
           <div className="space-y-4">
+            {/* Compact KPI Strip (Agenda only) */}
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+              <div className="rounded-xl border border-emerald-500/25 bg-[#131316] p-4">
+                <p className="text-xs text-[#9e9a90]">Citas confirmadas</p>
+                <p className="tabular-nums mt-1 text-2xl font-bold text-emerald-400">
+                  {confirmedCount}
+                </p>
+              </div>
+              <div className="rounded-xl border border-amber-500/25 bg-[#131316] p-4">
+                <p className="text-xs text-[#9e9a90]">Pendientes de pago</p>
+                <p className="tabular-nums mt-1 text-2xl font-bold text-amber-400">
+                  {pendingCount}
+                </p>
+              </div>
+              <div className="rounded-xl border border-rose-500/25 bg-[#131316] p-4">
+                <p className="text-xs text-[#9e9a90]">Bloqueos activos</p>
+                <p className="tabular-nums mt-1 text-2xl font-bold text-rose-400">
+                  {blocks.length}
+                </p>
+              </div>
+              <div className="rounded-xl border border-purple-500/25 bg-[#131316] p-4">
+                <p className="text-xs text-[#9e9a90]">Canceladas por barbero</p>
+                <p className="tabular-nums mt-1 text-2xl font-bold text-purple-400">
+                  {barberCancelledCount}
+                </p>
+              </div>
+            </div>
+
             {/* 1-Tap Emergency Actions */}
             <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#d4af37]/20 bg-[#131316] px-4 py-3">
               <div className="flex items-center gap-2 text-xs">
