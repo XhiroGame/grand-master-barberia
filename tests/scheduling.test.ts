@@ -1,6 +1,13 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { getDb, resetDbForTests } from "@/lib/db";
-import { authenticateUser, updateAdminCredentials } from "@/lib/auth";
+import {
+  authenticateUser,
+  createSession,
+  deleteSession,
+  getUserBySessionId,
+  updateAdminCredentials,
+} from "@/lib/auth";
+import { decryptBuffer, encryptBuffer } from "@/lib/db-sync";
 import {
   addWaitlistEntry,
   cancelAppointmentByBarber,
@@ -1073,5 +1080,25 @@ describe("Módulo de Disponibilidad, Bloqueos y Cancelación de Citas", () => {
     const utcEvening = new Date("2027-01-04T23:11:00.000Z"); // 18:11 en Colombia
     expect(formatDateYMD(utcEvening)).toBe("2027-01-04");
     expect(formatLocalDateTime(utcEvening)).toBe("2027-01-04T18:11");
+
+    // 6. Seguridad (F-01 & F-03): sesión HMAC vinculada a password_hash se invalida si cambia la clave, y cifrado AES-256-GCM
+    const sess = createSession(adminUser.id);
+    deleteSession(sess.id); // Simula reinicio de contenedor donde la tabla sessions se vacía
+    expect(getUserBySessionId(sess.id)?.id).toBe(adminUser.id);
+
+    updateAdminCredentials({
+      userId: adminUser.id,
+      currentPassword: "GrandMaster2026*",
+      newPassword: "ClaveRotada2027!",
+    });
+    // El token firmado con el password_hash anterior queda invalidado inmediatamente
+    expect(getUserBySessionId(sess.id)).toBeNull();
+
+    const samplePayload = Buffer.from("sqlite-secret-backup-data", "utf8");
+    const enc = encryptBuffer(samplePayload, "token-secreto-1");
+    expect(decryptBuffer(enc, "token-secreto-1").toString("utf8")).toBe(
+      "sqlite-secret-backup-data"
+    );
+    expect(() => decryptBuffer(enc, "token-distinto")).toThrow();
   });
 });

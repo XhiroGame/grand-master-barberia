@@ -26,6 +26,12 @@ export async function GET(
   const ext = path.extname(filename).toLowerCase();
   const fallbackMime = EXT_TO_MIME[ext] || "application/octet-stream";
 
+  const securityHeaders = {
+    "Cache-Control": "private, max-age=86400",
+    "X-Content-Type-Options": "nosniff",
+    "Content-Security-Policy": "default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; sandbox",
+  };
+
   // 1. Try disk first
   const fullPath = path.join(process.cwd(), "data", "uploads", filename);
   if (fs.existsSync(fullPath)) {
@@ -34,7 +40,7 @@ export async function GET(
       status: 200,
       headers: {
         "Content-Type": fallbackMime,
-        "Cache-Control": "private, max-age=86400",
+        ...securityHeaders,
       },
     });
   }
@@ -55,7 +61,7 @@ export async function GET(
         status: 200,
         headers: {
           "Content-Type": row.mime_type || fallbackMime,
-          "Cache-Control": "private, max-age=86400",
+          ...securityHeaders,
         },
       });
     }

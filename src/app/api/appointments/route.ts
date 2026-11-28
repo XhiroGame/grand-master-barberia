@@ -29,6 +29,21 @@ export async function GET(req: NextRequest) {
           { status: 404 }
         );
       }
+      const user = await getSessionUser();
+      if (!user) {
+        const maskedPhone =
+          appt.client_phone.length >= 7
+            ? `${appt.client_phone.slice(0, 3)}****${appt.client_phone.slice(-3)}`
+            : "**********";
+        return NextResponse.json({
+          appointment: {
+            ...appt,
+            client_phone: maskedPhone,
+            client_email: null,
+            payment_receipt_url: appt.payment_receipt_url ? "adjunto" : null,
+          },
+        });
+      }
       return NextResponse.json({ appointment: appt });
     }
 
@@ -106,11 +121,18 @@ export async function POST(req: NextRequest) {
           { status: 400 }
         );
       }
-      if (!body.paymentReceiptUrl?.trim()) {
+      const receiptUrl = body.paymentReceiptUrl?.trim() || "";
+      if (!receiptUrl) {
         return NextResponse.json(
           {
             error: `Debes subir el comprobante de pago de ${chosenMethod} para asegurar tu cupo.`,
           },
+          { status: 400 }
+        );
+      }
+      if (!/^\/api\/receipts\/receipt-[a-zA-Z0-9._-]+$/.test(receiptUrl)) {
+        return NextResponse.json(
+          { error: "La ruta del comprobante de pago no es válida." },
           { status: 400 }
         );
       }

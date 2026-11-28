@@ -33,6 +33,41 @@ function resolveExtensionAndMime(file: File): { ext: string; mime: string } | nu
   return null;
 }
 
+function hasValidReceiptMagicBytes(buf: Buffer, ext: string): boolean {
+  if (buf.length < 8) return false;
+  if (ext === ".pdf") {
+    return buf.slice(0, 5).toString("ascii") === "%PDF-";
+  }
+  if (ext === ".png") {
+    return (
+      buf[0] === 0x89 &&
+      buf[1] === 0x50 &&
+      buf[2] === 0x4e &&
+      buf[3] === 0x47
+    );
+  }
+  if (ext === ".gif") {
+    const h = buf.slice(0, 4).toString("ascii");
+    return h === "GIF8";
+  }
+  if (ext === ".webp") {
+    return (
+      buf.slice(0, 4).toString("ascii") === "RIFF" &&
+      buf.length >= 12 &&
+      buf.slice(8, 12).toString("ascii") === "WEBP"
+    );
+  }
+  if (ext === ".jpg") {
+    // Allow JPEG (FF D8 FF), BMP ('BM'), or ISO-BMFF (HEIC/HEIF/AVIF 'ftyp' at offset 4)
+    const isJpeg = buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff;
+    const isBmp = buf[0] === 0x42 && buf[1] === 0x4d;
+    const isIsoBmff =
+      buf.length >= 12 && buf.slice(4, 8).toString("ascii") === "ftyp";
+    return isJpeg || isBmp || isIsoBmff;
+  }
+  return false;
+}
+
 export async function POST(req: NextRequest) {
   try {
     const formData = await req.formData();
@@ -62,6 +97,12 @@ export async function POST(req: NextRequest) {
     }
 
     const buffer = Buffer.from(await typedFile.arrayBuffer());
+    if (!hasValidReceiptMagicBytes(buffer, info.ext)) {
+      return NextResponse.json(
+        { error: "El archivo no corresponde a una imagen o PDF válido." },
+        { status: 400 }
+      );
+    }
     const uniqueName = `receipt-${Date.now()}-${crypto.randomBytes(6).toString("hex")}${info.ext}`;
 
     // 1. Save to SQLite table so it persists even if container filesystem resets
@@ -75,6 +116,20 @@ export async function POST(req: NextRequest) {
           created_at TEXT NOT NULL
         );
       `);
+      const cols = db
+        .prepare(`PRAGMA table_info(uploaded_receipts)`)
+        .all() as Array<{ name: string }>;
+      if (!cols.some((c) => c.name === "content_base64")) {
+        db.exec(`DROP TABLE uploaded_receipts;`);
+        db.exec(`
+          CREATE TABLE uploaded_receipts (
+            filename TEXT PRIMARY KEY,
+            mime_type TEXT NOT NULL,
+            content_base64 TEXT NOT NULL,
+            created_at TEXT NOT NULL
+          );
+        `);
+      }
       db.prepare(
         `INSERT OR REPLACE INTO uploaded_receipts (filename, mime_type, content_base64, created_at)
          VALUES (?, ?, ?, ?)`

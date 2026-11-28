@@ -18,14 +18,16 @@ const globalForSync = globalThis as unknown as {
   __barberiaDbToken?: string | null;
 };
 
-function getEncryptionKey(): Buffer {
+function getEncryptionKey(tokenOverride?: string): Buffer {
   const secret =
-    process.env.SESSION_SECRET || "grand-master-barberia-cloud-sync-key-v1";
+    (tokenOverride || process.env.GITHUB_SYNC_TOKEN || "").trim() ||
+    process.env.SESSION_SECRET ||
+    "grand-master-barberia-cloud-sync-key-v1";
   return crypto.scryptSync(secret, "gm-barberia-db-salt-v1", 32);
 }
 
-export function encryptBuffer(plain: Buffer): Buffer {
-  const key = getEncryptionKey();
+export function encryptBuffer(plain: Buffer, tokenOverride?: string): Buffer {
+  const key = getEncryptionKey(tokenOverride);
   const iv = crypto.randomBytes(12);
   const cipher = crypto.createCipheriv("aes-256-gcm", key, iv);
   const enc = Buffer.concat([cipher.update(plain), cipher.final()]);
@@ -33,11 +35,11 @@ export function encryptBuffer(plain: Buffer): Buffer {
   return Buffer.concat([Buffer.from("GMDB1"), iv, tag, enc]);
 }
 
-export function decryptBuffer(payload: Buffer): Buffer {
+export function decryptBuffer(payload: Buffer, tokenOverride?: string): Buffer {
   if (payload.length < 33 || payload.slice(0, 5).toString("utf8") !== "GMDB1") {
     throw new Error("Formato de respaldo inválido");
   }
-  const key = getEncryptionKey();
+  const key = getEncryptionKey(tokenOverride);
   const iv = payload.slice(5, 17);
   const tag = payload.slice(17, 33);
   const enc = payload.slice(33);
@@ -104,7 +106,9 @@ export function restoreDbFromCloudSyncIfMissing(targetPath: string): boolean {
   }
 
   const secret =
-    process.env.SESSION_SECRET || "grand-master-barberia-cloud-sync-key-v1";
+    token ||
+    process.env.SESSION_SECRET ||
+    "grand-master-barberia-cloud-sync-key-v1";
 
   const script = `
     const crypto = require("crypto");
@@ -186,7 +190,7 @@ export async function uploadSnapshotToGitHub(
     db.exec(`VACUUM INTO '${escaped}';`);
     const rawBytes = fs.readFileSync(snapPath);
     const gzBytes = zlib.gzipSync(rawBytes, { level: 9 });
-    const encBytes = encryptBuffer(gzBytes);
+    const encBytes = encryptBuffer(gzBytes, token);
     const contentBase64 = encBytes.toString("base64");
 
     const commonHeaders: Record<string, string> = {

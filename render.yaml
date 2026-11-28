@@ -12,3 +12,5 @@ services:
         value: America/Bogota
       - key: PORT
         value: 3000
+      - key: SESSION_SECRET
+        generateValue: true

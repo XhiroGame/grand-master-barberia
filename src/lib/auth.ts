@@ -11,21 +11,28 @@ function getSessionSecret(): string {
   return process.env.SESSION_SECRET || "grand-master-barberia-session-secret-v1";
 }
 
-function signSessionPayload(payload: string): string {
+function signSessionPayload(payload: string, userPasswordHash: string): string {
   return crypto
-    .createHmac("sha256", getSessionSecret())
+    .createHmac("sha256", `${getSessionSecret()}:${userPasswordHash}`)
     .update(payload)
     .digest("base64url");
 }
 
-function buildSignedSessionToken(userId: number, expiresMs: number): string {
+function buildSignedSessionToken(
+  userId: number,
+  expiresMs: number,
+  userPasswordHash: string
+): string {
   const nonce = crypto.randomBytes(16).toString("hex");
   const payload = `gm1.${userId}.${expiresMs}.${nonce}`;
-  const sig = signSessionPayload(payload);
+  const sig = signSessionPayload(payload, userPasswordHash);
   return `${payload}.${sig}`;
 }
 
-function verifySignedSessionToken(token: string): { userId: number; expiresMs: number } | null {
+function verifySignedSessionToken(
+  token: string,
+  lookupPasswordHash: (userId: number) => string | null
+): { userId: number; expiresMs: number } | null {
   const parts = token.split(".");
   if (parts.length !== 5 || parts[0] !== "gm1") return null;
   const userId = Number(parts[1]);
@@ -33,8 +40,11 @@ function verifySignedSessionToken(token: string): { userId: number; expiresMs: n
   if (!Number.isInteger(userId) || userId <= 0 || !Number.isFinite(expiresMs)) return null;
   if (expiresMs < Date.now()) return null;
 
+  const passwordHash = lookupPasswordHash(userId);
+  if (!passwordHash) return null;
+
   const payload = `${parts[0]}.${parts[1]}.${parts[2]}.${parts[3]}`;
-  const expectedSig = signSessionPayload(payload);
+  const expectedSig = signSessionPayload(payload, passwordHash);
   const actualBuf = Buffer.from(parts[4]);
   const expectedBuf = Buffer.from(expectedSig);
   if (actualBuf.length !== expectedBuf.length) return null;
@@ -63,9 +73,16 @@ export function authenticateUser(email: string, password: string): User | null {
 
 export function createSession(userId: number): { id: string; expiresAt: string } {
   const db = getDb();
+  const userRow = db
+    .prepare(`SELECT password_hash FROM users WHERE id = ? AND active = 1`)
+    .get(userId) as { password_hash: string } | undefined;
   const now = new Date();
   const expires = new Date(now.getTime() + SESSION_TTL_HOURS * 3600 * 1000);
-  const id = buildSignedSessionToken(userId, expires.getTime());
+  const id = buildSignedSessionToken(
+    userId,
+    expires.getTime(),
+    userRow?.password_hash || "no-user"
+  );
   db.prepare(`INSERT INTO sessions (id, user_id, expires_at, created_at) VALUES (?, ?, ?, ?)`).run(
     id,
     userId,
@@ -103,8 +120,13 @@ export function getUserBySessionId(sessionId: string | undefined): User | null {
   }
 
   // Fallback for Render/container restarts where the ephemeral SQLite sessions table resets:
-  // verify HMAC-signed session cookie and resolve active user.
-  const verified = verifySignedSessionToken(sessionId);
+  // verify HMAC-signed session cookie bound to user's password_hash and resolve active user.
+  const verified = verifySignedSessionToken(sessionId, (uid) => {
+    const u = db
+      .prepare(`SELECT password_hash FROM users WHERE id = ? AND active = 1`)
+      .get(uid) as { password_hash: string } | undefined;
+    return u?.password_hash ?? null;
+  });
   if (!verified) return null;
 
   const user = db
