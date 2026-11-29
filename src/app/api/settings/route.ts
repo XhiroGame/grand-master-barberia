@@ -44,6 +44,9 @@ export async function PUT(req: NextRequest) {
       wa_auto_send_cancel?: number | boolean;
       wa_auto_send_reminder?: number | boolean;
       reminder_hours_before?: number;
+      client_notice_enabled?: number | boolean;
+      client_notice_title?: string;
+      client_notice_body?: string;
     };
 
     const barberId = Number(body.barberId || user.id || 1);
@@ -63,6 +66,9 @@ export async function PUT(req: NextRequest) {
         wa_auto_send_cancel: body.wa_auto_send_cancel,
         wa_auto_send_reminder: body.wa_auto_send_reminder,
         reminder_hours_before: body.reminder_hours_before,
+        client_notice_enabled: body.client_notice_enabled,
+        client_notice_title: body.client_notice_title,
+        client_notice_body: body.client_notice_body,
       },
       user
     );

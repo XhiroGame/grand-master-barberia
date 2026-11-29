@@ -502,6 +502,128 @@ export default function AdminSettingsTab({
 
       {/* Right Column: Editable Payment Accounts + Admin Security */}
       <div className="space-y-6 lg:col-span-5">
+        {/* Client Entry Notice Modal Editor */}
+        <section className="rounded-xl border border-[#d4af37]/30 bg-white shadow-xs p-5">
+          <div className="flex items-start justify-between gap-2 border-b border-stone-200 pb-4">
+            <div className="flex items-center gap-2">
+              <Bell className="h-5 w-5 text-[#d4af37]" />
+              <div>
+                <h2 className="font-display text-2xl font-semibold text-[#18181b]">
+                  Avisos al entrar (modal clientes)
+                </h2>
+                <p className="text-xs text-[#64625a]">
+                  Aparece en pantalla apenas el cliente abre el link o escanea el QR.
+                </p>
+              </div>
+            </div>
+            <label className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-stone-300 bg-[#f6f5f2] px-3 py-1 text-[11px] font-semibold">
+              <input
+                type="checkbox"
+                checked={settings.client_notice_enabled === 1}
+                onChange={(e) =>
+                  onSettingsChange({
+                    ...settings,
+                    client_notice_enabled: e.target.checked ? 1 : 0,
+                  })
+                }
+                className="h-3.5 w-3.5 accent-[#d4af37]"
+              />
+              <span className={settings.client_notice_enabled === 1 ? "text-emerald-700" : "text-[#64625a]"}>
+                {settings.client_notice_enabled === 1 ? "Activo" : "Oculto"}
+              </span>
+            </label>
+          </div>
+
+          <div className="mt-4 space-y-3 text-xs">
+            <div>
+              <label className="block font-medium text-[#18181b]">Título de la ventana</label>
+              <input
+                type="text"
+                value={settings.client_notice_title}
+                onChange={(e) =>
+                  onSettingsChange({ ...settings, client_notice_title: e.target.value })
+                }
+                placeholder="Ej. Avisos importantes · GrandMaster"
+                className="mt-1 w-full rounded-lg border border-stone-300 bg-[#f6f5f2] px-3 py-2 text-xs outline-none focus:border-[#d4af37]"
+              />
+            </div>
+
+            <div>
+              <div className="flex flex-wrap items-center justify-between gap-1">
+                <label className="block font-medium text-[#18181b]">
+                  Mensajes o reglas para el cliente (un aviso por línea)
+                </label>
+              </div>
+              <textarea
+                rows={4}
+                value={settings.client_notice_body}
+                onChange={(e) =>
+                  onSettingsChange({ ...settings, client_notice_body: e.target.value })
+                }
+                placeholder={
+                  "Ej.\n• No se corta el cabello a niños los fines de semana (viernes y sábados).\n• En diciembre: cortes de niños hasta el 21 de diciembre y se retoman el 28 de diciembre. 24 y 31 de diciembre no."
+                }
+                className="mt-1 w-full rounded-lg border border-stone-300 bg-[#f6f5f2] px-3 py-2 text-xs leading-relaxed outline-none focus:border-[#d4af37]"
+              />
+            </div>
+
+            {/* Quick 1-tap example snippets */}
+            <div className="space-y-1.5">
+              <span className="block text-[11px] font-medium text-[#64625a]">
+                Plantillas rápidas (1 toque para agregar o editar):
+              </span>
+              <div className="flex flex-wrap gap-1.5">
+                {[
+                  {
+                    label: "+ Niños (Vie–Sáb)",
+                    line: "No se corta el cabello a niños los fines de semana (viernes y sábados).",
+                  },
+                  {
+                    label: "+ Horario Diciembre",
+                    line: "Hasta el 21 de diciembre se corta el cabello a niños y se retoma el 28 de diciembre. Los días 24 y 31 de diciembre no se atiende niños.",
+                  },
+                ].map((tpl) => (
+                  <button
+                    key={tpl.label}
+                    type="button"
+                    onClick={() => {
+                      const prev = settings.client_notice_body.trim();
+                      const nextBody = prev ? `${prev}\n${tpl.line}` : tpl.line;
+                      onSettingsChange({
+                        ...settings,
+                        client_notice_enabled: 1,
+                        client_notice_body: nextBody,
+                      });
+                    }}
+                    className="rounded-full border border-[#d4af37]/40 bg-[#d4af37]/10 px-2.5 py-1 text-[11px] font-medium text-[#9a7414] hover:bg-[#d4af37]/20"
+                  >
+                    {tpl.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <div className="mt-4 flex items-center justify-between gap-2 border-t border-stone-200 pt-3">
+            {settingsSavedMsg ? (
+              <span className="text-xs text-emerald-700">{settingsSavedMsg}</span>
+            ) : (
+              <span className="text-[11px] text-[#64625a]">
+                Activa o modifica los avisos y guarda
+              </span>
+            )}
+            <button
+              type="button"
+              disabled={savingSettings}
+              onClick={onSavedSettings}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#d4af37] px-4 py-2 text-xs font-semibold text-[#0a0a0b] hover:bg-[#e8c868] disabled:opacity-50"
+            >
+              <Save className="h-3.5 w-3.5" />
+              {savingSettings ? "Guardando..." : "Guardar avisos"}
+            </button>
+          </div>
+        </section>
+
         {/* Editable Payment Accounts */}
         <section className="rounded-xl border border-[#d4af37]/25 bg-white shadow-xs p-5">
           <div className="flex items-center gap-2 border-b border-stone-200 pb-4">

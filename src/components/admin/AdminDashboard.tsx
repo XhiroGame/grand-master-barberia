@@ -345,6 +345,9 @@ export default function AdminDashboard() {
           wa_auto_send_cancel: settings.wa_auto_send_cancel,
           wa_auto_send_reminder: settings.wa_auto_send_reminder,
           reminder_hours_before: settings.reminder_hours_before,
+          client_notice_enabled: settings.client_notice_enabled,
+          client_notice_title: settings.client_notice_title,
+          client_notice_body: settings.client_notice_body,
         }),
       });
       const data = (await res.json().catch(() => ({}))) as {

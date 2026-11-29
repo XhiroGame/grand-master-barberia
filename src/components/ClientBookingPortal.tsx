@@ -25,6 +25,7 @@ import {
 import type {
   Appointment,
   ExpandedBlockOccurrence,
+  PublicClientNotice,
   PublicPaymentAccounts,
   Service,
   TimeSlot,
@@ -179,6 +180,8 @@ export default function ClientBookingPortal() {
   const [waitlistSuccessMsg, setWaitlistSuccessMsg] = useState<string | null>(null);
   const [waitlistErrorMsg, setWaitlistErrorMsg] = useState<string | null>(null);
   const [showPunctualityModal, setShowPunctualityModal] = useState(false);
+  const [clientNotice, setClientNotice] = useState<PublicClientNotice | null>(null);
+  const [showClientNoticeModal, setShowClientNoticeModal] = useState(false);
 
   const quickDates = useMemo(() => {
     const today = formatDateYMD(new Date());
@@ -193,12 +196,27 @@ export default function ClientBookingPortal() {
         services: Service[];
         workingHours: WorkingHour[];
         paymentAccounts?: PublicPaymentAccounts;
+        clientNotice?: PublicClientNotice;
       };
       setBarbers(data.barbers || []);
       setServices(data.services || []);
       setWorkingHours(data.workingHours || []);
       if (data.paymentAccounts) {
         setPaymentAccounts(data.paymentAccounts);
+      }
+      if (data.clientNotice) {
+        setClientNotice(data.clientNotice);
+        if (data.clientNotice.enabled && data.clientNotice.body.trim()) {
+          try {
+            const sig = `${data.clientNotice.title}|${data.clientNotice.body}`;
+            const dismissedSig = window.sessionStorage.getItem("gm_dismissed_notice");
+            if (dismissedSig !== sig) {
+              setShowClientNoticeModal(true);
+            }
+          } catch {
+            setShowClientNoticeModal(true);
+          }
+        }
       }
       setSelectedBarberId((prev) => prev ?? data.barbers?.[0]?.id ?? null);
       setSelectedServiceId((prev) => prev ?? data.services?.[0]?.id ?? null);
@@ -1461,6 +1479,16 @@ export default function ClientBookingPortal() {
                           ? formatWorkingHoursSummary(workingHours)
                           : "Lun – Dom · 8:00 a. m. a 7:00 p. m."}
                       </span>
+                      {clientNotice?.enabled && clientNotice.body && (
+                        <button
+                          type="button"
+                          onClick={() => setShowClientNoticeModal(true)}
+                          className="inline-flex items-center gap-1 rounded-full border border-[#d4af37]/45 bg-[#d4af37]/12 px-2.5 py-0.5 text-xs font-semibold text-[#9a7414] hover:bg-[#d4af37]/20"
+                        >
+                          <Bell className="h-3 w-3" />
+                          Ver avisos importantes
+                        </button>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -2333,6 +2361,97 @@ export default function ClientBookingPortal() {
               >
                 <CheckCircle2 className="h-4 w-4" />
                 {submitting ? "Confirmando cita..." : "Entendido, confirmar mi cita"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Barber Configurable Welcome Notice Modal */}
+      {showClientNoticeModal && clientNotice?.enabled && clientNotice.body && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-xs"
+          onClick={() => {
+            try {
+              window.sessionStorage.setItem(
+                "gm_dismissed_notice",
+                `${clientNotice.title}|${clientNotice.body}`
+              );
+            } catch {
+              // ignore
+            }
+            setShowClientNoticeModal(false);
+          }}
+        >
+          <div
+            className="w-full max-w-md rounded-2xl border-2 border-[#d4af37] bg-white p-6 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-3 border-b border-stone-200 pb-3.5">
+              <div className="flex items-center gap-3">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#d4af37]/45 bg-[#d4af37]/15 text-[#9a7414]">
+                  <Bell className="h-5 w-5" />
+                </div>
+                <div>
+                  <span className="inline-block rounded-full bg-[#d4af37]/15 px-2.5 py-0.5 text-[10px] font-bold tracking-wider text-[#9a7414] uppercase">
+                    GrandMaster · Aviso para clientes
+                  </span>
+                  <h3 className="font-display mt-0.5 text-2xl font-bold text-[#18181b]">
+                    {clientNotice.title}
+                  </h3>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  try {
+                    window.sessionStorage.setItem(
+                      "gm_dismissed_notice",
+                      `${clientNotice.title}|${clientNotice.body}`
+                    );
+                  } catch {
+                    // ignore
+                  }
+                  setShowClientNoticeModal(false);
+                }}
+                className="rounded-lg p-1 text-[#64625a] hover:bg-[#f1f0ec] hover:text-[#18181b]"
+                aria-label="Cerrar aviso"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            <div className="mt-4 space-y-2.5 rounded-xl border border-[#d4af37]/30 bg-[#f6f5f2] p-4">
+              {clientNotice.body
+                .split(/\r?\n/)
+                .map((line) => line.replace(/^[•\-*]\s*/, "").trim())
+                .filter(Boolean)
+                .map((line, idx) => (
+                  <div key={idx} className="flex items-start gap-2 text-xs leading-relaxed text-[#18181b]">
+                    <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-[#d4af37]" />
+                    <span>{line}</span>
+                  </div>
+                ))}
+            </div>
+
+            <div className="mt-5 flex justify-end">
+              <button
+                type="button"
+                onClick={() => {
+                  try {
+                    window.sessionStorage.setItem(
+                      "gm_dismissed_notice",
+                      `${clientNotice.title}|${clientNotice.body}`
+                    );
+                  } catch {
+                    // ignore
+                  }
+                  setShowClientNoticeModal(false);
+                }}
+                className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#d4af37] px-5 py-2.5 text-xs font-bold text-[#0a0a0b] shadow-md transition hover:bg-[#e8c868] sm:w-auto"
+              >
+                <CheckCircle2 className="h-4 w-4" />
+                Entendido, continuar
               </button>
             </div>
           </div>

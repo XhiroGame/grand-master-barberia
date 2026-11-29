@@ -24,6 +24,7 @@ import {
   getAvailableSlots,
   getBarberSettings,
   getCalendarSnapshot,
+  getPublicClientNotice,
   getPublicPaymentAccounts,
   getWorkingHours,
   listAuditLogs,
@@ -1100,5 +1101,21 @@ describe("Módulo de Disponibilidad, Bloqueos y Cancelación de Citas", () => {
       "sqlite-secret-backup-data"
     );
     expect(() => decryptBuffer(enc, "token-distinto")).toThrow();
+
+    // 7. Avisos configurables al entrar al portal de clientes
+    expect(getPublicClientNotice(adminUser.id).enabled).toBe(false);
+    updateBarberSettings(
+      adminUser.id,
+      {
+        client_notice_enabled: 1,
+        client_notice_title: "Reglas de atención",
+        client_notice_body: "No se corta cabello a niños viernes y sábados.",
+      },
+      adminUser
+    );
+    const notice = getPublicClientNotice(adminUser.id);
+    expect(notice.enabled).toBe(true);
+    expect(notice.title).toBe("Reglas de atención");
+    expect(notice.body).toContain("viernes y sábados");
   });
 });

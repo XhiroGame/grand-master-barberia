@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import {
   getAvailabilityRangeSummary,
   getAvailableSlots,
+  getPublicClientNotice,
   getPublicPaymentAccounts,
   getWorkingHours,
   listBarbers,
@@ -51,8 +52,9 @@ export async function GET(req: NextRequest) {
     if (!date) {
       const workingHours = getWorkingHours(effectiveBarberId);
       const paymentAccounts = getPublicPaymentAccounts(effectiveBarberId);
+      const clientNotice = getPublicClientNotice(effectiveBarberId);
       return NextResponse.json(
-        { barbers, services, workingHours, paymentAccounts },
+        { barbers, services, workingHours, paymentAccounts, clientNotice },
         { headers: NO_CACHE_HEADERS }
       );
     }

@@ -177,7 +177,16 @@ export interface BarberSettings {
   wa_auto_send_cancel: number;
   wa_auto_send_reminder: number;
   reminder_hours_before: number;
+  client_notice_enabled: number;
+  client_notice_title: string;
+  client_notice_body: string;
   updated_at: string;
+}
+
+export interface PublicClientNotice {
+  enabled: boolean;
+  title: string;
+  body: string;
 }
 
 export interface PublicPaymentAccounts {

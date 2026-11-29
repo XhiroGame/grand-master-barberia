@@ -23,6 +23,7 @@ import type {
   BlockScope,
   BlockType,
   ExpandedBlockOccurrence,
+  PublicClientNotice,
   PublicPaymentAccounts,
   RecurrencePattern,
   ScheduleBlock,
@@ -123,6 +124,9 @@ export function getBarberSettings(barberId: number): BarberSettings {
       wa_auto_send_cancel: Number(row.wa_auto_send_cancel ?? 1),
       wa_auto_send_reminder: Number(row.wa_auto_send_reminder ?? 1),
       reminder_hours_before: Number(row.reminder_hours_before ?? 2),
+      client_notice_enabled: Number(row.client_notice_enabled ?? 0),
+      client_notice_title: row.client_notice_title ?? "Avisos importantes · GrandMaster",
+      client_notice_body: row.client_notice_body ?? "",
       updated_at: row.updated_at ?? new Date().toISOString(),
     };
   }
@@ -133,8 +137,8 @@ export function getBarberSettings(barberId: number): BarberSettings {
       barber_id, auto_confirm_bookings, auto_expire_unpaid_minutes, reschedule_min_hours,
       owner_whatsapp, nequi_account, bancolombia_account, daviplata_account, account_holder_name,
       wa_notify_owner_new_booking, wa_auto_send_confirm, wa_auto_send_cancel, wa_auto_send_reminder,
-      reminder_hours_before, updated_at
-    ) VALUES (?, 0, 15, 2, '3001234567', '300 123 4567', 'Ahorros · 000-123456-78', '300 123 4567', 'Jhonatan Mier', 1, 1, 1, 1, 2, ?)`
+      reminder_hours_before, client_notice_enabled, client_notice_title, client_notice_body, updated_at
+    ) VALUES (?, 0, 15, 2, '3001234567', '300 123 4567', 'Ahorros · 000-123456-78', '300 123 4567', 'Jhonatan Mier', 1, 1, 1, 1, 2, 0, 'Avisos importantes · GrandMaster', '', ?)`
   ).run(barberId, now);
 
   return {
@@ -152,6 +156,9 @@ export function getBarberSettings(barberId: number): BarberSettings {
     wa_auto_send_cancel: 1,
     wa_auto_send_reminder: 1,
     reminder_hours_before: 2,
+    client_notice_enabled: 0,
+    client_notice_title: "Avisos importantes · GrandMaster",
+    client_notice_body: "",
     updated_at: now,
   };
 }
@@ -163,6 +170,15 @@ export function getPublicPaymentAccounts(barberId: number): PublicPaymentAccount
     bancolombia_account: s.bancolombia_account,
     daviplata_account: s.daviplata_account,
     account_holder_name: s.account_holder_name,
+  };
+}
+
+export function getPublicClientNotice(barberId: number): PublicClientNotice {
+  const s = getBarberSettings(barberId);
+  return {
+    enabled: s.client_notice_enabled === 1 && s.client_notice_body.trim().length > 0,
+    title: s.client_notice_title || "Avisos importantes · GrandMaster",
+    body: s.client_notice_body.trim(),
   };
 }
 
@@ -182,6 +198,9 @@ export function updateBarberSettings(
     wa_auto_send_cancel?: number | boolean;
     wa_auto_send_reminder?: number | boolean;
     reminder_hours_before?: number;
+    client_notice_enabled?: number | boolean;
+    client_notice_title?: string;
+    client_notice_body?: string;
   },
   actor: Pick<User, "id" | "name">
 ): BarberSettings {
@@ -248,6 +267,20 @@ export function updateBarberSettings(
     patch.reminder_hours_before !== undefined
       ? Number(patch.reminder_hours_before)
       : current.reminder_hours_before;
+  const clientNoticeEnabled =
+    patch.client_notice_enabled !== undefined
+      ? patch.client_notice_enabled
+        ? 1
+        : 0
+      : current.client_notice_enabled;
+  const clientNoticeTitle =
+    patch.client_notice_title !== undefined
+      ? patch.client_notice_title.trim() || "Avisos importantes · GrandMaster"
+      : current.client_notice_title;
+  const clientNoticeBody =
+    patch.client_notice_body !== undefined
+      ? patch.client_notice_body.trim()
+      : current.client_notice_body;
 
   if (autoExpire < 0 || autoExpire > 1440) {
     throw new DomainError(
@@ -280,8 +313,8 @@ export function updateBarberSettings(
         barber_id, auto_confirm_bookings, auto_expire_unpaid_minutes, reschedule_min_hours,
         owner_whatsapp, nequi_account, bancolombia_account, daviplata_account, account_holder_name,
         wa_notify_owner_new_booking, wa_auto_send_confirm, wa_auto_send_cancel, wa_auto_send_reminder,
-        reminder_hours_before, updated_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        reminder_hours_before, client_notice_enabled, client_notice_title, client_notice_body, updated_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       ON CONFLICT(barber_id) DO UPDATE SET
         auto_confirm_bookings = excluded.auto_confirm_bookings,
         auto_expire_unpaid_minutes = excluded.auto_expire_unpaid_minutes,
@@ -296,6 +329,9 @@ export function updateBarberSettings(
         wa_auto_send_cancel = excluded.wa_auto_send_cancel,
         wa_auto_send_reminder = excluded.wa_auto_send_reminder,
         reminder_hours_before = excluded.reminder_hours_before,
+        client_notice_enabled = excluded.client_notice_enabled,
+        client_notice_title = excluded.client_notice_title,
+        client_notice_body = excluded.client_notice_body,
         updated_at = excluded.updated_at`
     ).run(
       barberId,
@@ -312,6 +348,9 @@ export function updateBarberSettings(
       waAutoCancel,
       waAutoReminder,
       reminderHours,
+      clientNoticeEnabled,
+      clientNoticeTitle,
+      clientNoticeBody,
       now
     );
 

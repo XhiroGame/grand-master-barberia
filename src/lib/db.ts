@@ -111,6 +111,9 @@ function ensureMigrations(db: DatabaseSync): void {
     ["wa_auto_send_cancel", `ALTER TABLE barber_settings ADD COLUMN wa_auto_send_cancel INTEGER NOT NULL DEFAULT 1;`],
     ["wa_auto_send_reminder", `ALTER TABLE barber_settings ADD COLUMN wa_auto_send_reminder INTEGER NOT NULL DEFAULT 1;`],
     ["reminder_hours_before", `ALTER TABLE barber_settings ADD COLUMN reminder_hours_before INTEGER NOT NULL DEFAULT 2;`],
+    ["client_notice_enabled", `ALTER TABLE barber_settings ADD COLUMN client_notice_enabled INTEGER NOT NULL DEFAULT 0;`],
+    ["client_notice_title", `ALTER TABLE barber_settings ADD COLUMN client_notice_title TEXT NOT NULL DEFAULT 'Avisos importantes · GrandMaster';`],
+    ["client_notice_body", `ALTER TABLE barber_settings ADD COLUMN client_notice_body TEXT NOT NULL DEFAULT '';`],
   ];
   for (const [colName, sql] of settingAlterStatements) {
     if (!settingNames.has(colName)) {
