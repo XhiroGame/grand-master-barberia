@@ -5,6 +5,7 @@ import {
   getPublicClientNotice,
   getPublicPaymentAccounts,
   getWorkingHours,
+  isValidVipPassCode,
   listBarbers,
   listServices,
 } from "@/lib/scheduling";
@@ -53,8 +54,10 @@ export async function GET(req: NextRequest) {
       const workingHours = getWorkingHours(effectiveBarberId);
       const paymentAccounts = getPublicPaymentAccounts(effectiveBarberId);
       const clientNotice = getPublicClientNotice(effectiveBarberId);
+      const vipParam = searchParams.get("vip");
+      const vipValid = isValidVipPassCode(effectiveBarberId, vipParam);
       return NextResponse.json(
-        { barbers, services, workingHours, paymentAccounts, clientNotice },
+        { barbers, services, workingHours, paymentAccounts, clientNotice, vipValid },
         { headers: NO_CACHE_HEADERS }
       );
     }

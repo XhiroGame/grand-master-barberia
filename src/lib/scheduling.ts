@@ -86,11 +86,117 @@ export function listBarbers(): User[] {
     .all() as unknown as User[];
 }
 
-export function listServices(): Service[] {
+export function listServices(includeInactive = false): Service[] {
   const db = getDb();
-  return db
-    .prepare(`SELECT * FROM services WHERE active = 1 ORDER BY id ASC`)
-    .all() as unknown as Service[];
+  const sql = includeInactive
+    ? `SELECT * FROM services ORDER BY id ASC`
+    : `SELECT * FROM services WHERE active = 1 ORDER BY id ASC`;
+  return db.prepare(sql).all() as unknown as Service[];
+}
+
+export function saveServices(
+  items: Array<{
+    id?: number;
+    name: string;
+    description?: string;
+    price: number;
+    duration_minutes: number;
+    active: number | boolean;
+  }>,
+  actor: Pick<User, "id" | "name">
+): Service[] {
+  if (!Array.isArray(items) || items.length === 0) {
+    throw new DomainError(
+      "Debes mantener al menos un servicio activo.",
+      "INVALID_SERVICES",
+      400
+    );
+  }
+
+  const normalized = items.map((item) => {
+    const name = (item.name || "").trim();
+    const description = (item.description || "").trim();
+    const price = Math.round(Number(item.price));
+    const duration = Number(item.duration_minutes) || 30;
+    const active = item.active ? 1 : 0;
+
+    if (name.length < 2) {
+      throw new DomainError(
+        "Cada servicio debe tener un nombre válido (mín. 2 caracteres).",
+        "INVALID_SERVICE_NAME",
+        400
+      );
+    }
+    if (!Number.isFinite(price) || price < 0) {
+      throw new DomainError(
+        `El precio de "${name}" debe ser un valor válido.`,
+        "INVALID_SERVICE_PRICE",
+        400
+      );
+    }
+    if (![15, 30, 45, 60, 90, 120].includes(duration)) {
+      throw new DomainError(
+        `La duración de "${name}" debe ser 15, 30, 45, 60, 90 o 120 minutos.`,
+        "INVALID_SERVICE_DURATION",
+        400
+      );
+    }
+    return {
+      id: item.id ? Number(item.id) : undefined,
+      name,
+      description,
+      price,
+      duration_minutes: duration,
+      active,
+    };
+  });
+
+  if (!normalized.some((s) => s.active === 1)) {
+    throw new DomainError(
+      "Debe haber al menos 1 servicio activo para que los clientes puedan agendar.",
+      "NO_ACTIVE_SERVICE",
+      400
+    );
+  }
+
+  const db = getDb();
+  const now = new Date().toISOString();
+  db.exec("BEGIN IMMEDIATE;");
+  try {
+    const updateStmt = db.prepare(
+      `UPDATE services
+       SET name = ?, description = ?, price = ?, duration_minutes = ?, active = ?
+       WHERE id = ?`
+    );
+    const insertStmt = db.prepare(
+      `INSERT INTO services (name, description, duration_minutes, price, active, created_at)
+       VALUES (?, ?, ?, ?, ?, ?)`
+    );
+
+    for (const s of normalized) {
+      if (s.id) {
+        updateStmt.run(s.name, s.description, s.price, s.duration_minutes, s.active, s.id);
+      } else {
+        insertStmt.run(s.name, s.description, s.duration_minutes, s.price, s.active, now);
+      }
+    }
+
+    db.prepare(
+      `INSERT INTO audit_logs (entity_type, entity_id, action, performed_by_user_id, performed_by_name, details_json, created_at)
+       VALUES ('working_hours', 0, 'services_updated', ?, ?, ?, ?)`
+    ).run(
+      actor.id,
+      actor.name,
+      JSON.stringify({ count: normalized.length }),
+      now
+    );
+
+    db.exec("COMMIT;");
+    return listServices(true);
+  } catch (err) {
+    db.exec("ROLLBACK;");
+    throw err;
+  }
 }
 
 export function getWorkingHours(barberId: number): WorkingHour[] {
@@ -109,6 +215,14 @@ export function getBarberSettings(barberId: number): BarberSettings {
     .get(barberId) as unknown as Partial<BarberSettings> | undefined;
 
   if (row) {
+    let vipCode = (row.vip_pass_code || "").trim();
+    if (!vipCode) {
+      vipCode = `GMVIP-${crypto.randomBytes(4).toString("hex").toUpperCase()}`;
+      db.prepare(`UPDATE barber_settings SET vip_pass_code = ? WHERE barber_id = ?`).run(
+        vipCode,
+        barberId
+      );
+    }
     return {
       barber_id: barberId,
       auto_confirm_bookings: Number(row.auto_confirm_bookings ?? 0),
@@ -127,19 +241,21 @@ export function getBarberSettings(barberId: number): BarberSettings {
       client_notice_enabled: Number(row.client_notice_enabled ?? 0),
       client_notice_title: row.client_notice_title ?? "Avisos importantes · GrandMaster",
       client_notice_body: row.client_notice_body ?? "",
+      vip_pass_code: vipCode,
       updated_at: row.updated_at ?? new Date().toISOString(),
     };
   }
 
   const now = new Date().toISOString();
+  const initialVip = `GMVIP-${crypto.randomBytes(4).toString("hex").toUpperCase()}`;
   db.prepare(
     `INSERT OR IGNORE INTO barber_settings (
       barber_id, auto_confirm_bookings, auto_expire_unpaid_minutes, reschedule_min_hours,
       owner_whatsapp, nequi_account, bancolombia_account, daviplata_account, account_holder_name,
       wa_notify_owner_new_booking, wa_auto_send_confirm, wa_auto_send_cancel, wa_auto_send_reminder,
-      reminder_hours_before, client_notice_enabled, client_notice_title, client_notice_body, updated_at
-    ) VALUES (?, 0, 15, 2, '3001234567', '300 123 4567', 'Ahorros · 000-123456-78', '300 123 4567', 'Jhonatan Mier', 1, 1, 1, 1, 2, 0, 'Avisos importantes · GrandMaster', '', ?)`
-  ).run(barberId, now);
+      reminder_hours_before, client_notice_enabled, client_notice_title, client_notice_body, vip_pass_code, updated_at
+    ) VALUES (?, 0, 15, 2, '3001234567', '300 123 4567', 'Ahorros · 000-123456-78', '300 123 4567', 'Jhonatan Mier', 1, 1, 1, 1, 2, 0, 'Avisos importantes · GrandMaster', '', ?, ?)`
+  ).run(barberId, initialVip, now);
 
   return {
     barber_id: barberId,
@@ -159,8 +275,34 @@ export function getBarberSettings(barberId: number): BarberSettings {
     client_notice_enabled: 0,
     client_notice_title: "Avisos importantes · GrandMaster",
     client_notice_body: "",
+    vip_pass_code: initialVip,
     updated_at: now,
   };
+}
+
+export function isValidVipPassCode(barberId: number, code: string | null | undefined): boolean {
+  const clean = (code || "").trim();
+  if (!clean) return false;
+  const s = getBarberSettings(barberId);
+  return Boolean(s.vip_pass_code) && clean === s.vip_pass_code;
+}
+
+export function regenerateVipPassCode(
+  barberId: number,
+  actor: Pick<User, "id" | "name">
+): BarberSettings {
+  const db = getDb();
+  getBarberSettings(barberId);
+  const nextCode = `GMVIP-${crypto.randomBytes(4).toString("hex").toUpperCase()}`;
+  const now = new Date().toISOString();
+  db.prepare(
+    `UPDATE barber_settings SET vip_pass_code = ?, updated_at = ? WHERE barber_id = ?`
+  ).run(nextCode, now, barberId);
+  db.prepare(
+    `INSERT INTO audit_logs (entity_type, entity_id, action, performed_by_user_id, performed_by_name, details_json, created_at)
+     VALUES ('working_hours', ?, 'vip_pass_regenerated', ?, ?, ?, ?)`
+  ).run(barberId, actor.id, actor.name, JSON.stringify({ vip_pass_code: nextCode }), now);
+  return getBarberSettings(barberId);
 }
 
 export function getPublicPaymentAccounts(barberId: number): PublicPaymentAccounts {

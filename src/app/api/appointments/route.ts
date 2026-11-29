@@ -4,6 +4,7 @@ import {
   createAppointment,
   getAppointmentByCode,
   getBarberSettings,
+  isValidVipPassCode,
   listAppointments,
 } from "@/lib/scheduling";
 import { handleApiError } from "@/lib/api";
@@ -92,6 +93,7 @@ export async function POST(req: NextRequest) {
       paymentReceiptName?: string | null;
       notes?: string | null;
       confirmImmediately?: boolean;
+      vipCode?: string | null;
     };
 
     if (
@@ -109,10 +111,11 @@ export async function POST(req: NextRequest) {
 
     const sessionUser = await getSessionUser();
     const isAdminCashBooking = Boolean(sessionUser && body.confirmImmediately);
+    const isVipBooking = isValidVipPassCode(Number(body.barberId), body.vipCode);
     const chosenMethod = (body.paymentMethod || "Nequi").trim();
 
-    if (!isAdminCashBooking) {
-      if (chosenMethod === "Efectivo en barbería") {
+    if (!isAdminCashBooking && !isVipBooking) {
+      if (chosenMethod === "Efectivo en barbería" || chosenMethod.includes("al finalizar")) {
         return NextResponse.json(
           {
             error:
@@ -138,6 +141,11 @@ export async function POST(req: NextRequest) {
       }
     }
 
+    const finalNotes =
+      isVipBooking && !body.notes
+        ? "Pase VIP / Pago en barbería (autorizado por barbero)"
+        : body.notes;
+
     const appointment = createAppointment({
       barberId: Number(body.barberId),
       serviceId: Number(body.serviceId),
@@ -149,7 +157,7 @@ export async function POST(req: NextRequest) {
       paymentReference: body.paymentReference,
       paymentReceiptUrl: body.paymentReceiptUrl,
       paymentReceiptName: body.paymentReceiptName,
-      notes: body.notes,
+      notes: finalNotes,
       confirmImmediately: isAdminCashBooking,
     });
 

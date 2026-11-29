@@ -1,4 +1,5 @@
 import fs from "fs";
+import crypto from "crypto";
 import path from "path";
 import { DatabaseSync } from "node:sqlite";
 import bcrypt from "bcryptjs";
@@ -114,6 +115,7 @@ function ensureMigrations(db: DatabaseSync): void {
     ["client_notice_enabled", `ALTER TABLE barber_settings ADD COLUMN client_notice_enabled INTEGER NOT NULL DEFAULT 0;`],
     ["client_notice_title", `ALTER TABLE barber_settings ADD COLUMN client_notice_title TEXT NOT NULL DEFAULT 'Avisos importantes · GrandMaster';`],
     ["client_notice_body", `ALTER TABLE barber_settings ADD COLUMN client_notice_body TEXT NOT NULL DEFAULT '';`],
+    ["vip_pass_code", `ALTER TABLE barber_settings ADD COLUMN vip_pass_code TEXT NOT NULL DEFAULT '';`],
   ];
   for (const [colName, sql] of settingAlterStatements) {
     if (!settingNames.has(colName)) {
@@ -133,6 +135,18 @@ function ensureMigrations(db: DatabaseSync): void {
   `);
   for (const u of activeUsers) {
     insertSettings.run(u.id, settingsNow);
+  }
+
+  // Ensure every barber_settings row has a unique non-empty vip_pass_code
+  const emptyVipRows = db
+    .prepare(`SELECT barber_id FROM barber_settings WHERE vip_pass_code IS NULL OR trim(vip_pass_code) = ''`)
+    .all() as Array<{ barber_id: number }>;
+  for (const row of emptyVipRows) {
+    const code = `GMVIP-${crypto.randomBytes(4).toString("hex").toUpperCase()}`;
+    db.prepare(`UPDATE barber_settings SET vip_pass_code = ? WHERE barber_id = ?`).run(
+      code,
+      row.barber_id
+    );
   }
 
   // Migrate any legacy seed database cleanly to Grand Master / Jhonatan Mier / 2 services

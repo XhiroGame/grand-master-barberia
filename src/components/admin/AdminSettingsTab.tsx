@@ -1,22 +1,29 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
+import QRCode from "qrcode";
 import {
   AlertCircle,
   Bell,
+  Check,
   CheckCircle2,
+  Copy,
   CreditCard,
   KeyRound,
   MessageCircle,
+  Plus,
   Power,
   QrCode,
   RefreshCw,
   Save,
+  Scissors,
   Send,
   Smartphone,
+  Sparkles,
   Unplug,
 } from "lucide-react";
-import type { BarberSettings, User, WhatsAppBotStatus } from "@/lib/types";
+import type { BarberSettings, Service, User, WhatsAppBotStatus } from "@/lib/types";
+import { notifyScheduleChanged } from "@/lib/sync";
 
 interface AdminSettingsTabProps {
   barberId: number;
@@ -54,6 +61,91 @@ export default function AdminSettingsTab({
   const [savingCreds, setSavingCreds] = useState(false);
   const [credsMsg, setCredsMsg] = useState<string | null>(null);
   const [credsErr, setCredsErr] = useState<string | null>(null);
+
+  // Editable Services & Prices
+  const [servicesList, setServicesList] = useState<Service[]>([]);
+  const [savingServices, setSavingServices] = useState(false);
+  const [servicesMsg, setServicesMsg] = useState<string | null>(null);
+  const [servicesErr, setServicesErr] = useState<string | null>(null);
+
+  // VIP Pass QR
+  const [vipQrDataUrl, setVipQrDataUrl] = useState("");
+  const [vipUrl, setVipUrl] = useState("");
+  const [copiedVip, setCopiedVip] = useState(false);
+  const [regeneratingVip, setRegeneratingVip] = useState(false);
+
+  useEffect(() => {
+    fetch("/api/services?all=true", { cache: "no-store" })
+      .then((r) => r.json())
+      .then((d: { services?: Service[] }) => {
+        if (d.services) setServicesList(d.services);
+      })
+      .catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    if (typeof window === "undefined" || !settings.vip_pass_code) return;
+    const url = `${window.location.origin}/?vip=${encodeURIComponent(settings.vip_pass_code)}`;
+    setVipUrl(url);
+    QRCode.toDataURL(url, {
+      width: 220,
+      margin: 2,
+      color: { dark: "#18181b", light: "#ffffff" },
+    })
+      .then(setVipQrDataUrl)
+      .catch(() => {});
+  }, [settings.vip_pass_code]);
+
+  async function handleSaveServices() {
+    setSavingServices(true);
+    setServicesMsg(null);
+    setServicesErr(null);
+    try {
+      const res = await fetch("/api/services", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ services: servicesList }),
+      });
+      const data = (await res.json()) as { services?: Service[]; error?: string };
+      if (!res.ok || !data.services) {
+        setServicesErr(data.error || "No se pudieron guardar los servicios.");
+      } else {
+        setServicesList(data.services);
+        setServicesMsg("Servicios y precios actualizados.");
+        onToast("Servicios actualizados en el portal de clientes.");
+        notifyScheduleChanged();
+      }
+    } catch {
+      setServicesErr("Error de conexión al guardar servicios.");
+    } finally {
+      setSavingServices(false);
+    }
+  }
+
+  async function handleCopyVipUrl() {
+    if (!vipUrl) return;
+    await navigator.clipboard.writeText(vipUrl);
+    setCopiedVip(true);
+    setTimeout(() => setCopiedVip(false), 2000);
+  }
+
+  async function handleRegenerateVip() {
+    setRegeneratingVip(true);
+    try {
+      const res = await fetch("/api/settings", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ barberId, regenerate_vip: true }),
+      });
+      const data = (await res.json()) as { settings?: BarberSettings };
+      if (res.ok && data.settings) {
+        onSettingsChange(data.settings);
+        onToast("Código QR VIP regenerado. El anterior quedó desactivado.");
+      }
+    } finally {
+      setRegeneratingVip(false);
+    }
+  }
 
   const fetchBotStatus = useCallback(async () => {
     try {
@@ -709,6 +801,215 @@ export default function AdminSettingsTab({
               <Save className="h-3.5 w-3.5" />
               {savingSettings ? "Guardando..." : "Guardar cambios"}
             </button>
+          </div>
+        </section>
+
+        {/* Editable Services & Prices */}
+        <section className="rounded-xl border border-[#d4af37]/30 bg-white shadow-xs p-5">
+          <div className="flex items-center justify-between gap-2 border-b border-stone-200 pb-4">
+            <div className="flex items-center gap-2">
+              <Scissors className="h-5 w-5 text-[#d4af37]" />
+              <div>
+                <h2 className="font-display text-2xl font-semibold text-[#18181b]">
+                  Servicios y precios
+                </h2>
+                <p className="text-xs text-[#64625a]">
+                  Edita los servicios, precios y duración que ven tus clientes al inicio.
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() =>
+                setServicesList((prev) => [
+                  ...prev,
+                  {
+                    id: 0,
+                    name: "",
+                    description: "",
+                    duration_minutes: 30,
+                    price: 25000,
+                    active: 1,
+                    created_at: new Date().toISOString(),
+                  },
+                ])
+              }
+              className="inline-flex items-center gap-1 rounded-lg border border-[#d4af37]/45 bg-[#d4af37]/12 px-2.5 py-1.5 text-[11px] font-semibold text-[#9a7414] hover:bg-[#d4af37]/20"
+            >
+              <Plus className="h-3.5 w-3.5" />
+              Agregar
+            </button>
+          </div>
+
+          <div className="mt-4 space-y-3 text-xs">
+            {servicesList.map((srv, idx) => (
+              <div
+                key={srv.id || `new-${idx}`}
+                className={`space-y-2 rounded-xl border p-3 ${
+                  srv.active
+                    ? "border-stone-200 bg-[#f6f5f2]"
+                    : "border-stone-200/70 bg-[#efeee8] opacity-70"
+                }`}
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <input
+                    type="text"
+                    value={srv.name}
+                    onChange={(e) =>
+                      setServicesList((prev) =>
+                        prev.map((item, i) =>
+                          i === idx ? { ...item, name: e.target.value } : item
+                        )
+                      )
+                    }
+                    placeholder="Nombre (ej. Corte, Corte + Barba)"
+                    className="min-w-[140px] flex-1 rounded-lg border border-stone-300 bg-white px-2.5 py-1.5 text-xs font-semibold outline-none focus:border-[#d4af37]"
+                  />
+                  <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-stone-300 bg-white px-2.5 py-1 text-[11px] font-medium">
+                    <input
+                      type="checkbox"
+                      checked={srv.active === 1}
+                      onChange={(e) =>
+                        setServicesList((prev) =>
+                          prev.map((item, i) =>
+                            i === idx ? { ...item, active: e.target.checked ? 1 : 0 } : item
+                          )
+                        )
+                      }
+                      className="h-3.5 w-3.5 accent-[#d4af37]"
+                    />
+                    {srv.active === 1 ? "Visible" : "Oculto"}
+                  </label>
+                </div>
+
+                <div className="grid grid-cols-2 gap-2">
+                  <div>
+                    <label className="block text-[11px] text-[#64625a]">Precio (COP)</label>
+                    <input
+                      type="number"
+                      min={0}
+                      step={1000}
+                      value={srv.price}
+                      onChange={(e) =>
+                        setServicesList((prev) =>
+                          prev.map((item, i) =>
+                            i === idx ? { ...item, price: Number(e.target.value) } : item
+                          )
+                        )
+                      }
+                      className="mt-0.5 w-full rounded-lg border border-stone-300 bg-white px-2.5 py-1.5 text-xs tabular-nums outline-none focus:border-[#d4af37]"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] text-[#64625a]">Duración</label>
+                    <select
+                      value={srv.duration_minutes}
+                      onChange={(e) =>
+                        setServicesList((prev) =>
+                          prev.map((item, i) =>
+                            i === idx
+                              ? { ...item, duration_minutes: Number(e.target.value) }
+                              : item
+                          )
+                        )
+                      }
+                      className="mt-0.5 w-full rounded-lg border border-stone-300 bg-white px-2.5 py-1.5 text-xs outline-none focus:border-[#d4af37]"
+                    >
+                      <option value={15}>15 min</option>
+                      <option value={30}>30 min</option>
+                      <option value={45}>45 min</option>
+                      <option value={60}>60 min</option>
+                      <option value={90}>90 min</option>
+                    </select>
+                  </div>
+                </div>
+
+                <input
+                  type="text"
+                  value={srv.description || ""}
+                  onChange={(e) =>
+                    setServicesList((prev) =>
+                      prev.map((item, i) =>
+                        i === idx ? { ...item, description: e.target.value } : item
+                      )
+                    )
+                  }
+                  placeholder="Descripción breve para el cliente"
+                  className="w-full rounded-lg border border-stone-300 bg-white px-2.5 py-1.5 text-[11px] outline-none focus:border-[#d4af37]"
+                />
+              </div>
+            ))}
+          </div>
+
+          {servicesErr && <p className="mt-2 text-xs text-red-600">{servicesErr}</p>}
+          {servicesMsg && <p className="mt-2 text-xs text-emerald-700">{servicesMsg}</p>}
+
+          <div className="mt-4 flex justify-end">
+            <button
+              type="button"
+              disabled={savingServices}
+              onClick={handleSaveServices}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#d4af37] px-4 py-2 text-xs font-semibold text-[#0a0a0b] hover:bg-[#e8c868] disabled:opacity-50"
+            >
+              <Save className="h-3.5 w-3.5" />
+              {savingServices ? "Guardando..." : "Guardar servicios"}
+            </button>
+          </div>
+        </section>
+
+        {/* Unique VIP / Cash-at-Barbershop QR Code */}
+        <section className="rounded-xl border border-[#d4af37]/40 bg-white shadow-xs p-5">
+          <div className="flex items-start justify-between gap-2 border-b border-stone-200 pb-4">
+            <div className="flex items-center gap-2">
+              <Sparkles className="h-5 w-5 text-[#d4af37]" />
+              <div>
+                <h2 className="font-display text-2xl font-semibold text-[#18181b]">
+                  QR Único · Pago en barbería (VIP)
+                </h2>
+                <p className="text-xs text-[#64625a]">
+                  Muéstraselo solo a clientes especiales o a quienes pagan en efectivo en persona para que agenden y paguen al finalizar el corte.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div className="mt-4 flex flex-col items-center gap-3 rounded-xl border border-[#d4af37]/30 bg-[#f6f5f2] p-4 text-center">
+            {vipQrDataUrl ? (
+              <div className="rounded-xl border border-[#d4af37]/50 bg-white p-2.5 shadow-xs">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={vipQrDataUrl}
+                  alt="QR VIP Pago en barbería"
+                  className="h-44 w-44"
+                />
+              </div>
+            ) : (
+              <div className="h-44 w-44 animate-pulse rounded-xl bg-stone-200" />
+            )}
+
+            <p className="text-[11px] font-medium text-[#9a7414]">
+              Código activo: <span className="font-mono font-bold">{settings.vip_pass_code}</span>
+            </p>
+
+            <div className="flex flex-wrap justify-center gap-2">
+              <button
+                type="button"
+                onClick={handleCopyVipUrl}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-[#d4af37] px-3.5 py-2 text-xs font-semibold text-[#0a0a0b] hover:bg-[#e8c868]"
+              >
+                {copiedVip ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+                {copiedVip ? "Enlace VIP copiado" : "Copiar enlace VIP"}
+              </button>
+              <button
+                type="button"
+                disabled={regeneratingVip}
+                onClick={handleRegenerateVip}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-stone-300 bg-white px-3 py-2 text-xs font-medium text-[#64625a] hover:border-[#d4af37]/50 hover:text-[#18181b] disabled:opacity-50"
+              >
+                <RefreshCw className={`h-3.5 w-3.5 ${regeneratingVip ? "animate-spin" : ""}`} />
+                Regenerar QR
+              </button>
+            </div>
           </div>
         </section>
 

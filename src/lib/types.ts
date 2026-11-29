@@ -180,6 +180,7 @@ export interface BarberSettings {
   client_notice_enabled: number;
   client_notice_title: string;
   client_notice_body: string;
+  vip_pass_code: string;
   updated_at: string;
 }
 

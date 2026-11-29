@@ -72,7 +72,7 @@ const DEFAULT_PAYMENT_ACCOUNTS: PublicPaymentAccounts = {
   account_holder_name: "Jhonatan Mier",
 };
 
-function buildPaymentOptions(accounts: PublicPaymentAccounts) {
+function buildPaymentOptions(accounts: PublicPaymentAccounts, vipEnabled = false) {
   const options: Array<{
     id: string;
     label: string;
@@ -106,6 +106,16 @@ function buildPaymentOptions(accounts: PublicPaymentAccounts) {
       account: accounts.daviplata_account.trim(),
       holder: accounts.account_holder_name || "Jhonatan Mier",
       requiresReceipt: true,
+    });
+  }
+
+  if (vipEnabled) {
+    options.push({
+      id: "Efectivo en barbería",
+      label: "Pagar en barbería (VIP / al finalizar)",
+      account: "Efectivo o transferencia al terminar tu corte",
+      holder: accounts.account_holder_name || "Jhonatan Mier",
+      requiresReceipt: false,
     });
   }
 
@@ -182,6 +192,8 @@ export default function ClientBookingPortal() {
   const [showPunctualityModal, setShowPunctualityModal] = useState(false);
   const [clientNotice, setClientNotice] = useState<PublicClientNotice | null>(null);
   const [showClientNoticeModal, setShowClientNoticeModal] = useState(false);
+  const [vipCode, setVipCode] = useState<string | null>(null);
+  const [vipValid, setVipValid] = useState(false);
 
   const quickDates = useMemo(() => {
     const today = formatDateYMD(new Date());
@@ -190,19 +202,31 @@ export default function ClientBookingPortal() {
 
   const loadInitialMeta = useCallback(async () => {
     try {
-      const res = await fetch("/api/availability", { cache: "no-store" });
+      const urlVip =
+        typeof window !== "undefined"
+          ? new URLSearchParams(window.location.search).get("vip")?.trim() || ""
+          : "";
+      if (urlVip) setVipCode(urlVip);
+      const apiUrl = urlVip
+        ? `/api/availability?vip=${encodeURIComponent(urlVip)}`
+        : "/api/availability";
+      const res = await fetch(apiUrl, { cache: "no-store" });
       const data = (await res.json()) as {
         barbers: User[];
         services: Service[];
         workingHours: WorkingHour[];
         paymentAccounts?: PublicPaymentAccounts;
         clientNotice?: PublicClientNotice;
+        vipValid?: boolean;
       };
       setBarbers(data.barbers || []);
       setServices(data.services || []);
       setWorkingHours(data.workingHours || []);
       if (data.paymentAccounts) {
         setPaymentAccounts(data.paymentAccounts);
+      }
+      if (typeof data.vipValid === "boolean") {
+        setVipValid(data.vipValid);
       }
       if (data.clientNotice) {
         setClientNotice(data.clientNotice);
@@ -397,8 +421,8 @@ export default function ClientBookingPortal() {
   }, [loadInitialMeta, loadAvailability, loadRangeSummary, refreshTrackedBookings]);
 
   const paymentOptions = useMemo(
-    () => buildPaymentOptions(paymentAccounts),
-    [paymentAccounts]
+    () => buildPaymentOptions(paymentAccounts, vipValid),
+    [paymentAccounts, vipValid]
   );
   const selectedService = services.find((s) => s.id === selectedServiceId) || null;
   const selectedBarber = barbers.find((b) => b.id === selectedBarberId) || barbers[0] || null;
@@ -560,6 +584,7 @@ export default function ClientBookingPortal() {
           paymentMethod: selectedPaymentOption.id,
           paymentReceiptUrl: receiptUrl,
           paymentReceiptName: receiptName,
+          vipCode: vipValid ? vipCode : null,
         }),
       });
       const data = (await res.json()) as { appointment?: Appointment; error?: string };
@@ -1953,12 +1978,20 @@ export default function ClientBookingPortal() {
                 </div>
 
                 <div className="mt-5 space-y-3 border-t border-stone-200 pt-5">
+                  {vipValid && (
+                    <div className="rounded-xl border border-[#d4af37]/50 bg-[#d4af37]/12 px-3.5 py-2.5 text-xs text-[#9a7414]">
+                      <strong className="font-semibold">✨ Pase VIP / Pago en barbería activo:</strong>{" "}
+                      Puedes agendar ahora y pagar en efectivo o transferencia al terminar tu corte.
+                    </div>
+                  )}
                   <div className="flex flex-wrap items-center justify-between gap-1">
                     <label className="block text-xs font-medium text-[#18181b]/85">
-                      Método de pago anticipado (obligatorio para asegurar tu cupo)
+                      {vipValid
+                        ? "Método de pago (puedes elegir pagar en barbería al finalizar)"
+                        : "Método de pago anticipado (obligatorio para asegurar tu cupo)"}
                     </label>
                   </div>
-                  <div className="grid grid-cols-3 gap-2">
+                  <div className={`grid gap-2 ${paymentOptions.length >= 4 ? "grid-cols-2 sm:grid-cols-4" : "grid-cols-3"}`}>
                     {paymentOptions.map((opt) => {
                       const active = selectedPaymentOption.id === opt.id;
                       return (

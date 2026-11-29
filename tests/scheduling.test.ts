@@ -27,6 +27,7 @@ import {
   getPublicClientNotice,
   getPublicPaymentAccounts,
   getWorkingHours,
+  isValidVipPassCode,
   listAuditLogs,
   listBarbers,
   listCancellationHistory,
@@ -34,8 +35,10 @@ import {
   listWaitlistEntries,
   markReminderSent,
   markWhatsAppNotified,
+  regenerateVipPassCode,
   rescheduleAppointmentByClient,
   reviewAppointmentPayment,
+  saveServices,
   updateBarberSettings,
   updateScheduleBlock,
   updateWorkingHours,
@@ -1117,5 +1120,47 @@ describe("Módulo de Disponibilidad, Bloqueos y Cancelación de Citas", () => {
     expect(notice.enabled).toBe(true);
     expect(notice.title).toBe("Reglas de atención");
     expect(notice.body).toContain("viernes y sábados");
+
+    // 8. Edición de servicios y precios + código VIP único
+    const currentServices = listServices(true);
+    const updatedServices = saveServices(
+      [
+        {
+          id: currentServices[0].id,
+          name: "Corte Clásico",
+          description: "Actualizado",
+          price: 28000,
+          duration_minutes: 30,
+          active: 1,
+        },
+        {
+          id: currentServices[1].id,
+          name: currentServices[1].name,
+          description: currentServices[1].description,
+          price: 38000,
+          duration_minutes: 30,
+          active: 1,
+        },
+        {
+          name: "Barba Express",
+          description: "Solo barba",
+          price: 15000,
+          duration_minutes: 30,
+          active: 1,
+        },
+      ],
+      adminUser
+    );
+    expect(updatedServices).toHaveLength(3);
+    expect(updatedServices[0].price).toBe(28000);
+    expect(updatedServices[2].name).toBe("Barba Express");
+
+    const sBefore = getBarberSettings(adminUser.id);
+    expect(isValidVipPassCode(adminUser.id, sBefore.vip_pass_code)).toBe(true);
+    expect(isValidVipPassCode(adminUser.id, "CODIGO-FALSO")).toBe(false);
+    const sAfter = regenerateVipPassCode(adminUser.id, adminUser);
+    expect(sAfter.vip_pass_code).not.toBe(sBefore.vip_pass_code);
+    expect(isValidVipPassCode(adminUser.id, sBefore.vip_pass_code)).toBe(false);
+    expect(isValidVipPassCode(adminUser.id, sAfter.vip_pass_code)).toBe(true);
   });
 });

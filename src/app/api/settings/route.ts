@@ -1,6 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSessionUser } from "@/lib/auth";
-import { getBarberSettings, updateBarberSettings } from "@/lib/scheduling";
+import {
+  getBarberSettings,
+  regenerateVipPassCode,
+  updateBarberSettings,
+} from "@/lib/scheduling";
 import { handleApiError } from "@/lib/api";
 
 export const dynamic = "force-dynamic";
@@ -47,9 +51,14 @@ export async function PUT(req: NextRequest) {
       client_notice_enabled?: number | boolean;
       client_notice_title?: string;
       client_notice_body?: string;
+      regenerate_vip?: boolean;
     };
 
     const barberId = Number(body.barberId || user.id || 1);
+    if (body.regenerate_vip) {
+      const settings = regenerateVipPassCode(barberId, user);
+      return NextResponse.json({ settings }, { headers: NO_CACHE });
+    }
     const settings = updateBarberSettings(
       barberId,
       {
