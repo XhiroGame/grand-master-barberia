@@ -1764,6 +1764,89 @@ export function deleteScheduleBlock(
   }
 }
 
+export function submitClientVipPayment(params: {
+  bookingCode: string;
+  clientPhone: string;
+  paymentMethod: string;
+  paymentReceiptUrl?: string | null;
+  paymentReceiptName?: string | null;
+}): Appointment {
+  const db = getDb();
+  const existing = getAppointmentByCode(params.bookingCode);
+  if (!existing) {
+    throw new DomainError("No encontramos una reserva con ese código", "APPOINTMENT_NOT_FOUND", 404);
+  }
+
+  const inputDigits = params.clientPhone.replace(/[^\d]/g, "");
+  const storedDigits = existing.client_phone.replace(/[^\d]/g, "");
+  if (!inputDigits || inputDigits !== storedDigits) {
+    throw new DomainError(
+      "El número de WhatsApp no coincide con el registrado en esta reserva",
+      "PHONE_MISMATCH",
+      403
+    );
+  }
+
+  if (existing.status !== "confirmed" && existing.status !== "pending_review") {
+    throw new DomainError(
+      "Solo puedes elegir forma de pago en citas activas o confirmadas",
+      "INVALID_STATUS",
+      409
+    );
+  }
+
+  const method = (params.paymentMethod || "").trim();
+  const isCash = method === "Efectivo en barbería";
+  const receiptUrl = params.paymentReceiptUrl?.trim() || null;
+  const receiptName = params.paymentReceiptName?.trim() || null;
+
+  if (!isCash && !receiptUrl) {
+    throw new DomainError(
+      `Debes subir el comprobante de transferencia de ${method}`,
+      "RECEIPT_REQUIRED",
+      400
+    );
+  }
+  if (receiptUrl && !/^\/api\/receipts\/receipt-[a-zA-Z0-9._-]+$/.test(receiptUrl)) {
+    throw new DomainError("La ruta del comprobante de pago no es válida", "INVALID_RECEIPT", 400);
+  }
+
+  const now = new Date().toISOString();
+  const nextNotes = isCash
+    ? "Cliente VIP eligió pagar en efectivo al finalizar"
+    : `Cliente VIP pagó por transferencia (${method}) al finalizar`;
+
+  db.exec("BEGIN IMMEDIATE;");
+  try {
+    db.prepare(
+      `UPDATE appointments
+       SET payment_method = ?,
+           payment_receipt_url = ?,
+           payment_receipt_name = ?,
+           notes = ?,
+           expires_at = NULL,
+           updated_at = ?
+       WHERE id = ?`
+    ).run(method, isCash ? null : receiptUrl, isCash ? null : receiptName, nextNotes, now, existing.id);
+
+    db.prepare(
+      `INSERT INTO audit_logs (entity_type, entity_id, action, performed_by_user_id, performed_by_name, details_json, created_at)
+       VALUES ('appointment', ?, 'client_payment_updated', NULL, ?, ?, ?)`
+    ).run(
+      existing.id,
+      existing.client_name,
+      JSON.stringify({ booking_code: existing.booking_code, payment_method: method, has_receipt: Boolean(receiptUrl) }),
+      now
+    );
+
+    db.exec("COMMIT;");
+    return getAppointmentById(existing.id)!;
+  } catch (err) {
+    db.exec("ROLLBACK;");
+    throw err;
+  }
+}
+
 export function cancelAppointmentByBarber(params: {
   appointmentId: number;
   reason: string;

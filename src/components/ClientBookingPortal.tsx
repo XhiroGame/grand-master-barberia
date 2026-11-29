@@ -195,6 +195,16 @@ export default function ClientBookingPortal() {
   const [vipCode, setVipCode] = useState<string | null>(null);
   const [vipValid, setVipValid] = useState(false);
 
+  // Post-haircut VIP payment choice inside "Mi reserva"
+  const [vipPayMethod, setVipPayMethod] = useState<string>("Efectivo en barbería");
+  const [vipPayPhone, setVipPayPhone] = useState<string>("");
+  const [vipPayReceiptUrl, setVipPayReceiptUrl] = useState<string | null>(null);
+  const [vipPayReceiptName, setVipPayReceiptName] = useState<string | null>(null);
+  const [vipPayUploading, setVipPayUploading] = useState(false);
+  const [vipPaySubmitting, setVipPaySubmitting] = useState(false);
+  const [vipPayFeedback, setVipPayFeedback] = useState<string | null>(null);
+  const [vipPayError, setVipPayError] = useState<string | null>(null);
+
   const quickDates = useMemo(() => {
     const today = formatDateYMD(new Date());
     return Array.from({ length: 14 }, (_, idx) => addDaysYMD(today, idx));
@@ -809,6 +819,71 @@ export default function ClientBookingPortal() {
     }
   }
 
+  async function handleVipPayReceiptChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setVipPayUploading(true);
+    setVipPayError(null);
+    try {
+      const prepared = await compressImageIfNeeded(file);
+      const fd = new FormData();
+      fd.append("file", prepared.blob, prepared.name);
+      const res = await fetch("/api/uploads/receipt", { method: "POST", body: fd });
+      const data = (await res.json()) as { url?: string; fileName?: string; error?: string };
+      if (res.ok && data.url) {
+        setVipPayReceiptUrl(data.url);
+        setVipPayReceiptName(data.fileName || file.name);
+      } else {
+        setVipPayError(data.error || "No se pudo subir el comprobante.");
+      }
+    } catch {
+      setVipPayError("Error de conexión al subir el comprobante.");
+    } finally {
+      setVipPayUploading(false);
+      e.target.value = "";
+    }
+  }
+
+  async function handleSubmitVipPayment(e: React.FormEvent) {
+    e.preventDefault();
+    if (!lookupResult) return;
+    setVipPaySubmitting(true);
+    setVipPayError(null);
+    setVipPayFeedback(null);
+    try {
+      const res = await fetch("/api/appointments/client-payment", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          bookingCode: lookupResult.booking_code,
+          clientPhone: vipPayPhone,
+          paymentMethod: vipPayMethod,
+          paymentReceiptUrl: vipPayMethod === "Efectivo en barbería" ? null : vipPayReceiptUrl,
+          paymentReceiptName: vipPayMethod === "Efectivo en barbería" ? null : vipPayReceiptName,
+        }),
+      });
+      const data = (await res.json()) as { appointment?: Appointment; error?: string };
+      if (!res.ok || !data.appointment) {
+        setVipPayError(data.error || "No pudimos registrar tu forma de pago.");
+      } else {
+        setLookupResult(data.appointment);
+        saveBookingToLocal(data.appointment);
+        setVipPayFeedback(
+          vipPayMethod === "Efectivo en barbería"
+            ? "¡Listo! Quedó registrado que pagarás en efectivo directo al barbero."
+            : `¡Listo! Comprobante de ${vipPayMethod} enviado al barbero.`
+        );
+        setVipPayReceiptUrl(null);
+        setVipPayReceiptName(null);
+        notifyScheduleChanged();
+      }
+    } catch {
+      setVipPayError("Error de conexión al registrar tu pago.");
+    } finally {
+      setVipPaySubmitting(false);
+    }
+  }
+
   const availableCount = availability?.slots.filter((s) => s.available).length ?? 0;
   const bookedCount = availability?.slots.filter((s) => s.reason === "booked").length ?? 0;
   const blockedCount = availability?.slots.filter((s) => s.reason === "blocked").length ?? 0;
@@ -1054,6 +1129,144 @@ export default function ClientBookingPortal() {
                     <p className="mt-0.5 text-purple-900/90">{lookupResult.cancellation_reason}</p>
                   </div>
                 )}
+
+                {/* Post-Haircut VIP Payment Choice (Cash or Transfer) */}
+                {(lookupResult.status === "confirmed" ||
+                  lookupResult.status === "pending_review") &&
+                  lookupResult.payment_method === "Efectivo en barbería" &&
+                  !lookupResult.payment_receipt_url && (
+                    <form
+                      onSubmit={handleSubmitVipPayment}
+                      className="mt-4 space-y-3 rounded-xl border border-[#d4af37]/45 bg-[#f6f5f2] p-4 text-xs"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-semibold text-[#9a7414]">
+                          ✨ ¿Ya terminaste tu corte? Elige cómo pagar:
+                        </span>
+                        <span className="tabular-nums font-bold text-[#18181b]">
+                          {formatCurrencyCOP(lookupResult.payment_amount)}
+                        </span>
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                        {[
+                          { id: "Efectivo en barbería", label: "Efectivo" },
+                          ...buildPaymentOptions(paymentAccounts, false).map((o) => ({
+                            id: o.id,
+                            label: o.label,
+                          })),
+                        ].map((opt) => (
+                          <button
+                            key={opt.id}
+                            type="button"
+                            onClick={() => {
+                              setVipPayMethod(opt.id);
+                              setVipPayError(null);
+                            }}
+                            className={`rounded-lg border px-2.5 py-2 text-xs font-semibold transition ${
+                              vipPayMethod === opt.id
+                                ? "border-[#d4af37] bg-[#d4af37] text-[#0a0a0b]"
+                                : "border-stone-300 bg-white text-[#64625a] hover:border-[#d4af37]/50"
+                            }`}
+                          >
+                            {opt.label}
+                          </button>
+                        ))}
+                      </div>
+
+                      {vipPayMethod !== "Efectivo en barbería" && (
+                        <div className="space-y-2 rounded-lg border border-stone-200 bg-white p-3">
+                          {(() => {
+                            const acct = buildPaymentOptions(paymentAccounts, false).find(
+                              (o) => o.id === vipPayMethod
+                            );
+                            if (!acct) return null;
+                            return (
+                              <div className="flex flex-wrap items-center justify-between gap-2">
+                                <div>
+                                  <p className="text-[11px] text-[#64625a]">
+                                    Transfiere a {acct.label} ({acct.holder}):
+                                  </p>
+                                  <p className="tabular-nums text-sm font-bold text-[#9a7414]">
+                                    {acct.account}
+                                  </p>
+                                </div>
+                                <button
+                                  type="button"
+                                  onClick={() => navigator.clipboard.writeText(acct.account)}
+                                  className="inline-flex items-center gap-1 rounded-lg border border-[#d4af37]/40 px-2.5 py-1.5 text-[11px] font-medium text-[#9a7414] hover:bg-[#f6f5f2]"
+                                >
+                                  <Copy className="h-3 w-3" />
+                                  Copiar
+                                </button>
+                              </div>
+                            );
+                          })()}
+
+                          {vipPayReceiptUrl ? (
+                            <div className="flex items-center justify-between rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-3 py-2 text-emerald-800">
+                              <span className="truncate font-medium">
+                                ✓ {vipPayReceiptName || "Comprobante listo"}
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setVipPayReceiptUrl(null);
+                                  setVipPayReceiptName(null);
+                                }}
+                                className="text-xs underline"
+                              >
+                                Cambiar
+                              </button>
+                            </div>
+                          ) : (
+                            <label className="flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-dashed border-[#d4af37]/60 bg-[#f6f5f2] px-3 py-3 font-medium text-[#18181b] hover:border-[#d4af37]">
+                              <Upload className="h-4 w-4 text-[#d4af37]" />
+                              {vipPayUploading ? "Subiendo..." : "Subir comprobante de transferencia *"}
+                              <input
+                                type="file"
+                                accept="image/*,application/pdf"
+                                onChange={handleVipPayReceiptChange}
+                                disabled={vipPayUploading}
+                                className="hidden"
+                              />
+                            </label>
+                          )}
+                        </div>
+                      )}
+
+                      <div className="flex flex-col gap-2 sm:flex-row">
+                        <input
+                          type="tel"
+                          inputMode="numeric"
+                          required
+                          maxLength={10}
+                          minLength={10}
+                          value={vipPayPhone}
+                          onChange={(e) =>
+                            setVipPayPhone(e.target.value.replace(/\D/g, "").slice(0, 10))
+                          }
+                          placeholder="Confirma tu WhatsApp (10 dígitos) *"
+                          className="flex-1 rounded-lg border border-stone-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#d4af37]"
+                        />
+                        <button
+                          type="submit"
+                          disabled={
+                            vipPaySubmitting ||
+                            vipPayUploading ||
+                            !/^3\d{9}$/.test(vipPayPhone) ||
+                            (vipPayMethod !== "Efectivo en barbería" && !vipPayReceiptUrl)
+                          }
+                          className="rounded-lg bg-[#d4af37] px-4 py-2 text-xs font-semibold text-[#0a0a0b] hover:bg-[#e8c868] disabled:opacity-45"
+                        >
+                          {vipPaySubmitting ? "Guardando..." : "Confirmar forma de pago"}
+                        </button>
+                      </div>
+
+                      {vipPayError && <p className="text-red-600">{vipPayError}</p>}
+                      {vipPayFeedback && <p className="font-medium text-emerald-700">{vipPayFeedback}</p>}
+                    </form>
+                  )}
 
                 {(lookupResult.status === "confirmed" ||
                   lookupResult.status === "pending_review") && (

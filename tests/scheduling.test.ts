@@ -39,6 +39,7 @@ import {
   rescheduleAppointmentByClient,
   reviewAppointmentPayment,
   saveServices,
+  submitClientVipPayment,
   updateBarberSettings,
   updateScheduleBlock,
   updateWorkingHours,
@@ -1162,5 +1163,26 @@ describe("Módulo de Disponibilidad, Bloqueos y Cancelación de Citas", () => {
     expect(sAfter.vip_pass_code).not.toBe(sBefore.vip_pass_code);
     expect(isValidVipPassCode(adminUser.id, sBefore.vip_pass_code)).toBe(false);
     expect(isValidVipPassCode(adminUser.id, sAfter.vip_pass_code)).toBe(true);
+
+    // 9. Cliente VIP elige después del corte pagar por transferencia con comprobante
+    const vipAppt = createAppointment({
+      barberId: adminUser.id,
+      serviceId: service30Id,
+      clientName: "Cliente VIP Post-Corte",
+      clientPhone: "3198887766",
+      startDatetime: `${FRI}T16:00`,
+      paymentMethod: "Efectivo en barbería",
+      notes: "Pase VIP / Pago en barbería",
+      nowLocal: NOW_LOCAL,
+    });
+    const paidLater = submitClientVipPayment({
+      bookingCode: vipAppt.booking_code,
+      clientPhone: "3198887766",
+      paymentMethod: "Nequi",
+      paymentReceiptUrl: "/api/receipts/receipt-vip123.png",
+      paymentReceiptName: "vip.png",
+    });
+    expect(paidLater.payment_method).toBe("Nequi");
+    expect(paidLater.payment_receipt_url).toBe("/api/receipts/receipt-vip123.png");
   });
 });
