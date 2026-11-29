@@ -231,7 +231,7 @@ export function getBarberSettings(barberId: number): BarberSettings {
       owner_whatsapp: row.owner_whatsapp ?? "3001234567",
       nequi_account: row.nequi_account ?? "300 123 4567",
       bancolombia_account: row.bancolombia_account ?? "Ahorros · 000-123456-78",
-      daviplata_account: row.daviplata_account ?? "300 123 4567",
+      daviplata_account: row.daviplata_account ?? "",
       account_holder_name: row.account_holder_name ?? "Jhonatan Mier",
       wa_notify_owner_new_booking: Number(row.wa_notify_owner_new_booking ?? 1),
       wa_auto_send_confirm: Number(row.wa_auto_send_confirm ?? 1),
@@ -254,7 +254,7 @@ export function getBarberSettings(barberId: number): BarberSettings {
       owner_whatsapp, nequi_account, bancolombia_account, daviplata_account, account_holder_name,
       wa_notify_owner_new_booking, wa_auto_send_confirm, wa_auto_send_cancel, wa_auto_send_reminder,
       reminder_hours_before, client_notice_enabled, client_notice_title, client_notice_body, vip_pass_code, updated_at
-    ) VALUES (?, 0, 15, 2, '3001234567', '300 123 4567', 'Ahorros · 000-123456-78', '300 123 4567', 'Jhonatan Mier', 1, 1, 1, 1, 2, 0, 'Avisos importantes · GrandMaster', '', ?, ?)`
+    ) VALUES (?, 0, 15, 2, '3001234567', '300 123 4567', 'Ahorros · 000-123456-78', '', 'Jhonatan Mier', 1, 1, 1, 1, 2, 0, 'Avisos importantes · GrandMaster', '', ?, ?)`
   ).run(barberId, initialVip, now);
 
   return {
@@ -265,7 +265,7 @@ export function getBarberSettings(barberId: number): BarberSettings {
     owner_whatsapp: "3001234567",
     nequi_account: "300 123 4567",
     bancolombia_account: "Ahorros · 000-123456-78",
-    daviplata_account: "300 123 4567",
+    daviplata_account: "",
     account_holder_name: "Jhonatan Mier",
     wa_notify_owner_new_booking: 1,
     wa_auto_send_confirm: 1,

@@ -771,14 +771,16 @@ export default function AdminSettingsTab({
             </div>
 
             <div>
-              <label className="block font-medium text-[#18181b]">Daviplata</label>
+              <label className="block font-medium text-[#18181b]">
+                Daviplata <span className="font-normal text-[#64625a]">(opcional — déjalo vacío si solo usas Nequi y Bancolombia)</span>
+              </label>
               <input
                 type="text"
                 value={settings.daviplata_account}
                 onChange={(e) =>
                   onSettingsChange({ ...settings, daviplata_account: e.target.value })
                 }
-                placeholder="Ej. 300 123 4567 (deja vacío para ocultar)"
+                placeholder="Déjalo vacío para no mostrarlo al cliente"
                 className="mt-1 w-full rounded-lg border border-stone-300 bg-[#f6f5f2] px-3 py-2 text-xs outline-none focus:border-[#d4af37]"
               />
             </div>

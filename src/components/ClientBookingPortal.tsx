@@ -68,7 +68,7 @@ interface DaySummary {
 const DEFAULT_PAYMENT_ACCOUNTS: PublicPaymentAccounts = {
   nequi_account: "300 123 4567",
   bancolombia_account: "Ahorros · 000-123456-78",
-  daviplata_account: "300 123 4567",
+  daviplata_account: "",
   account_holder_name: "Jhonatan Mier",
 };
 
@@ -2204,7 +2204,7 @@ export default function ClientBookingPortal() {
                         : "Método de pago anticipado (obligatorio para asegurar tu cupo)"}
                     </label>
                   </div>
-                  <div className={`grid gap-2 ${paymentOptions.length >= 4 ? "grid-cols-2 sm:grid-cols-4" : "grid-cols-3"}`}>
+                  <div className={`grid gap-2 ${paymentOptions.length >= 4 ? "grid-cols-2 sm:grid-cols-4" : paymentOptions.length === 2 ? "grid-cols-2" : "grid-cols-3"}`}>
                     {paymentOptions.map((opt) => {
                       const active = selectedPaymentOption.id === opt.id;
                       return (

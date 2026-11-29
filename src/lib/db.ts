@@ -105,7 +105,7 @@ function ensureMigrations(db: DatabaseSync): void {
     ["owner_whatsapp", `ALTER TABLE barber_settings ADD COLUMN owner_whatsapp TEXT NOT NULL DEFAULT '3001234567';`],
     ["nequi_account", `ALTER TABLE barber_settings ADD COLUMN nequi_account TEXT NOT NULL DEFAULT '300 123 4567';`],
     ["bancolombia_account", `ALTER TABLE barber_settings ADD COLUMN bancolombia_account TEXT NOT NULL DEFAULT 'Ahorros · 000-123456-78';`],
-    ["daviplata_account", `ALTER TABLE barber_settings ADD COLUMN daviplata_account TEXT NOT NULL DEFAULT '300 123 4567';`],
+    ["daviplata_account", `ALTER TABLE barber_settings ADD COLUMN daviplata_account TEXT NOT NULL DEFAULT '';`],
     ["account_holder_name", `ALTER TABLE barber_settings ADD COLUMN account_holder_name TEXT NOT NULL DEFAULT 'Jhonatan Mier';`],
     ["wa_notify_owner_new_booking", `ALTER TABLE barber_settings ADD COLUMN wa_notify_owner_new_booking INTEGER NOT NULL DEFAULT 1;`],
     ["wa_auto_send_confirm", `ALTER TABLE barber_settings ADD COLUMN wa_auto_send_confirm INTEGER NOT NULL DEFAULT 1;`],
