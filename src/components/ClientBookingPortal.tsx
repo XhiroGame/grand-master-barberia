@@ -1691,8 +1691,8 @@ export default function ClientBookingPortal() {
             {/* Left Booking Flow */}
             <div className="space-y-6 lg:col-span-8">
               <div className="rounded-2xl border border-[#d4af37]/30 bg-white p-5 shadow-sm sm:p-6">
-                <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center">
-                  <div className="relative h-20 w-28 shrink-0 overflow-hidden rounded-xl border border-[#d4af37]/40 bg-[#141417] shadow-md sm:h-24 sm:w-36">
+                <div className="flex flex-col items-center gap-3.5 text-center">
+                  <div className="relative h-24 w-36 shrink-0 overflow-hidden rounded-2xl border border-[#d4af37]/45 bg-[#141417] shadow-md sm:h-28 sm:w-44">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src="/grandmaster-logo.jpg"
@@ -1700,14 +1700,14 @@ export default function ClientBookingPortal() {
                       className="h-full w-full object-cover"
                     />
                   </div>
-                  <div className="min-w-0 flex-1">
+                  <div className="min-w-0">
                     <p className="text-[11px] font-semibold tracking-[0.22em] text-[#9a7414] uppercase">
                       Calidad · Estilo · Elegancia
                     </p>
                     <h1 className="font-display mt-0.5 text-4xl font-bold leading-tight text-[#18181b] sm:text-5xl">
                       GrandMaster
                     </h1>
-                    <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-[#64625a]">
+                    <div className="mt-2 flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-sm text-[#64625a]">
                       <span className="inline-flex items-center gap-1.5 font-medium text-[#9a7414]">
                         <UserIcon className="h-4 w-4" />
                         Atendido por {selectedBarber?.name || "Jhonatan Mier"} (Propietario)
