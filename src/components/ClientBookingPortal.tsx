@@ -965,6 +965,21 @@ export default function ClientBookingPortal() {
                   </p>
                 )}
 
+                {(lookupResult.status === "confirmed" ||
+                  lookupResult.status === "pending_review") && (
+                  <div className="mt-4 flex items-start gap-2.5 rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 text-xs text-amber-900">
+                    <Clock className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
+                    <div>
+                      <p className="font-semibold text-amber-900">
+                        Puntualidad · Tolerancia máxima de 5 minutos
+                      </p>
+                      <p className="mt-0.5 text-amber-900/85">
+                        El barbero esperará únicamente <strong>5 minutos</strong> a partir de la hora de tu cita. Si no llegas dentro de ese tiempo, perderás el turno para no atrasar la agenda.
+                      </p>
+                    </div>
+                  </div>
+                )}
+
                 {lookupResult.status === "pending_review" && lookupResult.expires_at && (
                   <div className="mt-4 rounded-lg border border-amber-500/35 bg-amber-500/10 p-3 text-xs text-amber-800">
                     <p className="font-semibold">Reserva pendiente sin comprobante adjunto</p>
@@ -1356,6 +1371,18 @@ export default function ClientBookingPortal() {
                   </dd>
                 </div>
               </dl>
+            </div>
+
+            <div className="mt-4 flex items-start gap-2.5 rounded-xl border border-amber-500/45 bg-amber-500/12 p-3.5 text-left text-xs text-amber-900">
+              <Clock className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
+              <div>
+                <p className="font-semibold text-amber-950">
+                  Importante · Tiempo máximo de espera: 5 minutos
+                </p>
+                <p className="mt-0.5 text-amber-900/90">
+                  Te recomendamos llegar unos minutos antes. El barbero solo esperará <strong>5 minutos</strong> después de la hora agendada; si no estás presente, perderás el turno.
+                </p>
+              </div>
             </div>
 
             <div className="mt-6 flex flex-wrap justify-center gap-3">
@@ -2025,6 +2052,19 @@ export default function ClientBookingPortal() {
                       Pagas directamente en la barbería al llegar a tu cita. No necesitas adjuntar comprobante.
                     </div>
                   )}
+
+                  {/* 5-Minute Punctuality Warning before booking */}
+                  <div className="flex items-start gap-2.5 rounded-xl border border-amber-500/45 bg-amber-500/12 p-3.5 text-xs text-amber-900">
+                    <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
+                    <div>
+                      <p className="font-semibold text-amber-950">
+                        Advertencia de puntualidad · Máximo 5 minutos de espera
+                      </p>
+                      <p className="mt-0.5 text-amber-900/90">
+                        El barbero esperará únicamente <strong>5 minutos</strong> después de la hora agendada. Si no llegas a tiempo, <strong>pierdes el turno</strong> para respetar el horario de los siguientes clientes.
+                      </p>
+                    </div>
+                  </div>
                 </div>
 
                 <div className="mt-6 lg:hidden">
@@ -2106,6 +2146,10 @@ export default function ClientBookingPortal() {
                   <span className="tabular-nums font-display text-3xl font-semibold text-[#9a7414]">
                     {selectedService ? formatCurrencyCOP(selectedService.price) : "$0 COP"}
                   </span>
+                </div>
+
+                <div className="mt-3 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-[11px] text-amber-900">
+                  <strong>⏱️ Nota importante:</strong> El barbero solo esperará <strong>5 minutos</strong> en tu hora agendada; pasado ese tiempo se pierde el turno.
                 </div>
 
                 {missingRequiredReceipt && (

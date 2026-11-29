@@ -396,6 +396,8 @@ export function buildClientConfirmedMessage(appt: Appointment, bookingUrl: strin
     `Barbero: ${appt.barber_name || "Jhonatan Mier"}`,
     `Fecha y hora: ${formatDateTimeSpanish(appt.start_datetime)}`,
     ``,
+    `⏱️ *Importante:* El barbero esperará únicamente *5 minutos* después de la hora agendada; si no llegas a tiempo, pierdes el turno.`,
+    ``,
     `Si necesitas reagendar o consultar tu cita, ingresa con tu código aquí: ${bookingUrl}`,
   ].join("\n");
 }
@@ -422,7 +424,9 @@ export function buildClientReminderMessage(appt: Appointment, bookingUrl: string
     `Fecha y hora: ${formatDateTimeSpanish(appt.start_datetime)}`,
     `Código: ${appt.booking_code}`,
     ``,
-    `Si necesitas cambiar la hora, puedes hacerlo aquí: ${bookingUrl}`,
+    `⏱️ *Advertencia de puntualidad:* El barbero solamente esperará *5 minutos* después de la hora agendada; si no llegas a tiempo, pierdes el turno.`,
+    ``,
+    `Si necesitas cambiar la hora (con mínimo 2h de anticipación), puedes hacerlo aquí: ${bookingUrl}`,
   ].join("\n");
 }
 

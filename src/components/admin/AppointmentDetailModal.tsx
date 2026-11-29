@@ -222,6 +222,7 @@ export default function AppointmentDetailModal({
       `Código: ${currentAppt.booking_code}`,
       `Servicio: ${currentAppt.service_name || "Corte"}`,
       `Fecha y hora: ${formatDateTimeSpanish(currentAppt.start_datetime)}`,
+      `⏱️ Importante: El barbero solamente esperará 5 minutos después de la hora agendada; si no llegas a tiempo, pierdes el turno.`,
       `Para consultar o reagendar tu cita ingresa a: ${origin}`,
     ].join("\n");
     const url = buildWhatsAppUrl(currentAppt.client_phone, msg);

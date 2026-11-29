@@ -464,6 +464,7 @@ export default function AdminDashboard() {
           `Código: ${appt.booking_code}`,
           `Servicio: ${appt.service_name || "Corte"}`,
           `Fecha y hora: ${formatDateTimeSpanish(appt.start_datetime)}`,
+          `⏱️ Importante: El barbero solamente esperará 5 minutos después de la hora agendada; si no llegas a tiempo, pierdes el turno.`,
           `Para consultar o reagendar tu cita ingresa a: ${origin}`,
         ].join("\n")
         : buildWhatsAppCancellationMessage(appt.client_name, origin);
