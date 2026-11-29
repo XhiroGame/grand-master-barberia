@@ -161,7 +161,7 @@ export async function connectWhatsApp(): Promise<WhatsAppBotStatus> {
       auth: state,
       version,
       logger: pino({ level: "silent" }),
-      browser: Browsers.ubuntu("Grand Master Barbería"),
+      browser: Browsers.ubuntu("GrandMaster Barbería"),
       syncFullHistory: false,
       markOnlineOnConnect: false,
     });
@@ -374,7 +374,7 @@ export function buildOwnerNewBookingMessage(appt: Appointment, adminUrl: string)
       : "Comprobante: Sin adjuntar";
 
   return [
-    `Nueva reserva en Grand Master Barbería`,
+    `Nueva reserva en GrandMaster Barbería`,
     ``,
     `Código: ${appt.booking_code}`,
     `Cliente: ${appt.client_name} (${appt.client_phone})`,
@@ -389,7 +389,7 @@ export function buildOwnerNewBookingMessage(appt: Appointment, adminUrl: string)
 export function buildClientConfirmedMessage(appt: Appointment, bookingUrl: string): string {
   return [
     `Hola, ${appt.client_name}.`,
-    `Tu cita en Grand Master Barbería quedó CONFIRMADA.`,
+    `Tu cita en GrandMaster Barbería quedó CONFIRMADA.`,
     ``,
     `Código: ${appt.booking_code}`,
     `Servicio: ${appt.service_name || "Corte"}`,
@@ -408,14 +408,14 @@ export function buildClientRejectedMessage(
   const motivo = reason?.trim() ? `Motivo: ${reason.trim()}.` : "";
   return [
     `Hola, ${appt.client_name}.`,
-    `Tu solicitud de cita (${appt.booking_code}) en Grand Master Barbería no pudo ser confirmada. ${motivo}`.trim(),
+    `Tu solicitud de cita (${appt.booking_code}) en GrandMaster Barbería no pudo ser confirmada. ${motivo}`.trim(),
     `Puedes agendar nuevamente en otro horario aquí: ${bookingUrl}`,
   ].join("\n");
 }
 
 export function buildClientReminderMessage(appt: Appointment, bookingUrl: string): string {
   return [
-    `Recordatorio de cita · Grand Master Barbería`,
+    `Recordatorio de cita · GrandMaster Barbería`,
     ``,
     `Hola, ${appt.client_name}. Te recordamos tu cita próxima:`,
     `Servicio: ${appt.service_name || "Corte"}`,
@@ -430,7 +430,7 @@ export function buildWhatsAppStatusShareText(
   freedStartDatetime: string,
   bookingUrl: string
 ): string {
-  return `✂️ Se acaba de liberar 1 cupo en Grand Master Barbería para ${formatDateTimeSpanish(freedStartDatetime)} · Separa tu silla aquí 👉 ${bookingUrl}`;
+  return `✂️ Se acaba de liberar 1 cupo en GrandMaster Barbería para ${formatDateTimeSpanish(freedStartDatetime)} · Separa tu silla aquí 👉 ${bookingUrl}`;
 }
 
 export function buildOwnerRescheduledMessage(
@@ -445,7 +445,7 @@ export function buildOwnerRescheduledMessage(
       : `Lista de espera: sin anotados para ese día.`;
 
   return [
-    `Cambio de turno · Grand Master Barbería`,
+    `Cambio de turno · GrandMaster Barbería`,
     ``,
     `Cliente: ${appt.client_name} (${appt.client_phone})`,
     `Dejó LIBRE: ${formatDateTimeSpanish(previousStartDatetime)}`,
@@ -485,7 +485,7 @@ export function buildWaitlistSlotFreedMessage(
   bookingUrl: string
 ): string {
   return [
-    `¡Cupo liberado en Grand Master Barbería!`,
+    `¡Cupo liberado en GrandMaster Barbería!`,
     ``,
     `Hola, ${clientName}. Estabas en la lista de espera y se acaba de liberar el turno de:`,
     `${formatDateTimeSpanish(freedStartDatetime)}`,

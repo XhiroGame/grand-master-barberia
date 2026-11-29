@@ -76,7 +76,7 @@ export function buildHaircutFollowUpMessage(
           : "hace unos días";
 
   return [
-    `Hola, ${clientName}. Te saluda Jhonatan Mier de Grand Master Barbería.`,
+    `Hola, ${clientName}. Te saluda Jhonatan Mier de GrandMaster Barbería.`,
     `Vimos que tu último servicio (${lastServiceName}) fue ${timeText} y queremos invitarte a renovar tu corte esta semana.`,
     ``,
     `Puedes elegir tu horario en segundos desde aquí: ${bookingUrl}`,
@@ -315,54 +315,54 @@ export default function AdminStatsTab({
     <div className="space-y-6">
       {/* Top Revenue & Performance KPI Cards */}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <div className="rounded-xl border border-[#d4af37]/30 bg-[#131316] p-4">
-          <div className="flex items-center justify-between text-xs text-[#9e9a90]">
+        <div className="rounded-xl border border-[#d4af37]/30 bg-white shadow-xs p-4">
+          <div className="flex items-center justify-between text-xs text-[#64625a]">
             <span>Ingresos hoy</span>
             <DollarSign className="h-4 w-4 text-[#d4af37]" />
           </div>
-          <p className="tabular-nums mt-1.5 text-xl font-bold text-[#e8c868] sm:text-2xl">
+          <p className="tabular-nums mt-1.5 text-xl font-bold text-[#9a7414] sm:text-2xl">
             {formatCurrencyCOP(stats.todayRevenue)}
           </p>
-          <p className="mt-1 text-[11px] text-[#9e9a90]">
+          <p className="mt-1 text-[11px] text-[#64625a]">
             {stats.todayCuts} {stats.todayCuts === 1 ? "corte hoy" : "cortes hoy"}
           </p>
         </div>
 
-        <div className="rounded-xl border border-emerald-500/25 bg-[#131316] p-4">
-          <div className="flex items-center justify-between text-xs text-[#9e9a90]">
+        <div className="rounded-xl border border-emerald-500/25 bg-white shadow-xs p-4">
+          <div className="flex items-center justify-between text-xs text-[#64625a]">
             <span>Esta semana</span>
-            <TrendingUp className="h-4 w-4 text-emerald-400" />
+            <TrendingUp className="h-4 w-4 text-emerald-700" />
           </div>
-          <p className="tabular-nums mt-1.5 text-xl font-bold text-emerald-400 sm:text-2xl">
+          <p className="tabular-nums mt-1.5 text-xl font-bold text-emerald-700 sm:text-2xl">
             {formatCurrencyCOP(stats.weekRevenue)}
           </p>
-          <p className="mt-1 text-[11px] text-[#9e9a90]">
+          <p className="mt-1 text-[11px] text-[#64625a]">
             {stats.weekCuts} {stats.weekCuts === 1 ? "corte confirmado" : "cortes confirmados"}
           </p>
         </div>
 
-        <div className="rounded-xl border border-sky-500/25 bg-[#131316] p-4">
-          <div className="flex items-center justify-between text-xs text-[#9e9a90]">
+        <div className="rounded-xl border border-sky-500/25 bg-white shadow-xs p-4">
+          <div className="flex items-center justify-between text-xs text-[#64625a]">
             <span>Este mes</span>
             <Calendar className="h-4 w-4 text-sky-400" />
           </div>
           <p className="tabular-nums mt-1.5 text-xl font-bold text-sky-300 sm:text-2xl">
             {formatCurrencyCOP(stats.monthRevenue)}
           </p>
-          <p className="mt-1 text-[11px] text-[#9e9a90]">
+          <p className="mt-1 text-[11px] text-[#64625a]">
             {stats.monthCuts} {stats.monthCuts === 1 ? "corte este mes" : "cortes este mes"}
           </p>
         </div>
 
-        <div className="rounded-xl border border-white/10 bg-[#131316] p-4">
-          <div className="flex items-center justify-between text-xs text-[#9e9a90]">
+        <div className="rounded-xl border border-stone-200 bg-white shadow-xs p-4">
+          <div className="flex items-center justify-between text-xs text-[#64625a]">
             <span>Total acumulado</span>
-            <BarChart3 className="h-4 w-4 text-[#e8c868]" />
+            <BarChart3 className="h-4 w-4 text-[#9a7414]" />
           </div>
-          <p className="tabular-nums mt-1.5 text-xl font-bold text-[#f5f2eb] sm:text-2xl">
+          <p className="tabular-nums mt-1.5 text-xl font-bold text-[#18181b] sm:text-2xl">
             {formatCurrencyCOP(stats.totalRevenue)}
           </p>
-          <p className="mt-1 text-[11px] text-[#9e9a90]">
+          <p className="mt-1 text-[11px] text-[#64625a]">
             {stats.confirmedCount} confirmadas · {clients.length} clientes
           </p>
         </div>
@@ -370,15 +370,15 @@ export default function AdminStatsTab({
 
       {/* Service & Payment Breakdown */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <section className="rounded-xl border border-[#d4af37]/20 bg-[#131316] p-5">
-          <div className="flex items-center gap-2 border-b border-white/10 pb-3">
+        <section className="rounded-xl border border-[#d4af37]/20 bg-white shadow-xs p-5">
+          <div className="flex items-center gap-2 border-b border-stone-200 pb-3">
             <Scissors className="h-4 w-4 text-[#d4af37]" />
-            <h3 className="font-display text-xl font-semibold text-[#f5f2eb]">
+            <h3 className="font-display text-xl font-semibold text-[#18181b]">
               Cortes más pedidos
             </h3>
           </div>
           {stats.servicesList.length === 0 ? (
-            <p className="mt-4 text-xs text-[#9e9a90]">
+            <p className="mt-4 text-xs text-[#64625a]">
               Aún no hay citas confirmadas para calcular estadísticas por servicio.
             </p>
           ) : (
@@ -391,17 +391,17 @@ export default function AdminStatsTab({
                 return (
                   <div key={s.name} className="space-y-1 text-xs">
                     <div className="flex items-center justify-between">
-                      <span className="font-semibold text-[#f5f2eb]">
+                      <span className="font-semibold text-[#18181b]">
                         {s.name}{" "}
-                        <span className="font-normal text-[#9e9a90]">
+                        <span className="font-normal text-[#64625a]">
                           ({s.count} {s.count === 1 ? "cita" : "citas"})
                         </span>
                       </span>
-                      <span className="tabular-nums font-semibold text-[#e8c868]">
+                      <span className="tabular-nums font-semibold text-[#9a7414]">
                         {formatCurrencyCOP(s.revenue)} ({pct}%)
                       </span>
                     </div>
-                    <div className="h-2 w-full overflow-hidden rounded-full bg-[#0a0a0b]">
+                    <div className="h-2 w-full overflow-hidden rounded-full bg-[#f6f5f2]">
                       <div
                         className="h-full rounded-full bg-[#d4af37]"
                         style={{ width: `${Math.max(8, pct)}%` }}
@@ -414,15 +414,15 @@ export default function AdminStatsTab({
           )}
         </section>
 
-        <section className="rounded-xl border border-[#d4af37]/20 bg-[#131316] p-5">
-          <div className="flex items-center gap-2 border-b border-white/10 pb-3">
+        <section className="rounded-xl border border-[#d4af37]/20 bg-white shadow-xs p-5">
+          <div className="flex items-center gap-2 border-b border-stone-200 pb-3">
             <DollarSign className="h-4 w-4 text-[#d4af37]" />
-            <h3 className="font-display text-xl font-semibold text-[#f5f2eb]">
+            <h3 className="font-display text-xl font-semibold text-[#18181b]">
               Ingresos por método de pago
             </h3>
           </div>
           {stats.paymentsList.length === 0 ? (
-            <p className="mt-4 text-xs text-[#9e9a90]">
+            <p className="mt-4 text-xs text-[#64625a]">
               Aún no hay pagos confirmados registrados.
             </p>
           ) : (
@@ -435,17 +435,17 @@ export default function AdminStatsTab({
                 return (
                   <div key={p.method} className="space-y-1 text-xs">
                     <div className="flex items-center justify-between">
-                      <span className="font-semibold text-[#f5f2eb]">
+                      <span className="font-semibold text-[#18181b]">
                         {p.method}{" "}
-                        <span className="font-normal text-[#9e9a90]">
+                        <span className="font-normal text-[#64625a]">
                           ({p.count} {p.count === 1 ? "pago" : "pagos"})
                         </span>
                       </span>
-                      <span className="tabular-nums font-semibold text-emerald-400">
+                      <span className="tabular-nums font-semibold text-emerald-700">
                         {formatCurrencyCOP(p.revenue)} ({pct}%)
                       </span>
                     </div>
-                    <div className="h-2 w-full overflow-hidden rounded-full bg-[#0a0a0b]">
+                    <div className="h-2 w-full overflow-hidden rounded-full bg-[#f6f5f2]">
                       <div
                         className="h-full rounded-full bg-emerald-500"
                         style={{ width: `${Math.max(8, pct)}%` }}
@@ -460,30 +460,30 @@ export default function AdminStatsTab({
       </div>
 
       {/* Client Re-engagement & Haircut Reminder CRM */}
-      <section className="rounded-xl border border-[#d4af37]/25 bg-[#131316] p-5">
-        <div className="flex flex-wrap items-start justify-between gap-3 border-b border-white/10 pb-4">
+      <section className="rounded-xl border border-[#d4af37]/25 bg-white shadow-xs p-5">
+        <div className="flex flex-wrap items-start justify-between gap-3 border-b border-stone-200 pb-4">
           <div className="flex items-start gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[#d4af37]/40 bg-[#d4af37]/10 text-[#e8c868]">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[#d4af37]/40 bg-[#d4af37]/10 text-[#9a7414]">
               <Users className="h-5 w-5" />
             </div>
             <div>
-              <h2 className="font-display text-2xl font-semibold text-[#f5f2eb]">
+              <h2 className="font-display text-2xl font-semibold text-[#18181b]">
                 Clientes y recordatorio para nuevo corte
               </h2>
-              <p className="text-xs text-[#9e9a90]">
+              <p className="text-xs text-[#64625a]">
                 Detecta quién lleva semanas o meses sin cortarse el cabello y envíale una invitación por WhatsApp en 1 toque.
               </p>
             </div>
           </div>
 
           <div className="relative w-full sm:w-64">
-            <Search className="pointer-events-none absolute top-2.5 left-3 h-4 w-4 text-[#9e9a90]" />
+            <Search className="pointer-events-none absolute top-2.5 left-3 h-4 w-4 text-[#64625a]" />
             <input
               type="text"
               value={clientSearch}
               onChange={(e) => setClientSearch(e.target.value)}
               placeholder="Buscar cliente o celular..."
-              className="w-full rounded-lg border border-white/15 bg-[#0a0a0b] py-2 pr-3 pl-9 text-xs outline-none focus:border-[#d4af37]"
+              className="w-full rounded-lg border border-stone-300 bg-[#f6f5f2] py-2 pr-3 pl-9 text-xs outline-none focus:border-[#d4af37]"
             />
           </div>
         </div>
@@ -519,7 +519,7 @@ export default function AdminStatsTab({
                 className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-medium transition ${
                   active
                     ? "border-[#d4af37] bg-[#d4af37] text-[#0a0a0b]"
-                    : "border-white/15 bg-[#0f0f12] text-[#f5f2eb]/85 hover:border-[#d4af37]/45"
+                    : "border-stone-300 bg-[#f1f0ec] text-[#18181b]/85 hover:border-[#d4af37]/45"
                 }`}
               >
                 {pill.id !== "all" && <Sparkles className="h-3.5 w-3.5" />}
@@ -538,25 +538,25 @@ export default function AdminStatsTab({
             const notified = notifiedPhones.includes(client.phone);
 
             const badgeClass = isOverdue60
-              ? "border-rose-500/45 bg-rose-500/15 text-rose-200"
+              ? "border-rose-500/45 bg-rose-500/15 text-rose-800"
               : isOverdue30
-                ? "border-amber-500/45 bg-amber-500/15 text-amber-200"
+                ? "border-amber-500/45 bg-amber-500/15 text-amber-800"
                 : isOverdue15
-                  ? "border-[#d4af37]/45 bg-[#d4af37]/15 text-[#e8c868]"
-                  : "border-emerald-500/40 bg-emerald-500/12 text-emerald-300";
+                  ? "border-[#d4af37]/45 bg-[#d4af37]/15 text-[#9a7414]"
+                  : "border-emerald-500/40 bg-emerald-500/12 text-emerald-700";
 
             return (
               <div
                 key={client.phone}
-                className="flex flex-col justify-between rounded-xl border border-white/10 bg-[#0f0f12] p-4"
+                className="flex flex-col justify-between rounded-xl border border-stone-200 bg-[#f1f0ec] p-4"
               >
                 <div>
                   <div className="flex items-start justify-between gap-2">
                     <div>
-                      <h3 className="text-base font-semibold text-[#f5f2eb]">
+                      <h3 className="text-base font-semibold text-[#18181b]">
                         {client.name}
                       </h3>
-                      <p className="tabular-nums text-xs text-[#9e9a90]">
+                      <p className="tabular-nums text-xs text-[#64625a]">
                         WhatsApp: {client.phone}
                       </p>
                     </div>
@@ -568,22 +568,22 @@ export default function AdminStatsTab({
                     </span>
                   </div>
 
-                  <div className="mt-3 grid grid-cols-3 gap-2 rounded-lg border border-white/5 bg-[#131316] p-2.5 text-xs">
+                  <div className="mt-3 grid grid-cols-3 gap-2 rounded-lg border border-stone-200/80 bg-white shadow-xs p-2.5 text-xs">
                     <div>
-                      <span className="block text-[10px] text-[#9e9a90]">Último corte</span>
-                      <span className="font-medium text-[#f5f2eb]">
+                      <span className="block text-[10px] text-[#64625a]">Último corte</span>
+                      <span className="font-medium text-[#18181b]">
                         {formatDateShortSpanish(client.lastCutDate)}
                       </span>
                     </div>
                     <div>
-                      <span className="block text-[10px] text-[#9e9a90]">Servicio</span>
-                      <span className="truncate font-medium text-[#e8c868]">
+                      <span className="block text-[10px] text-[#64625a]">Servicio</span>
+                      <span className="truncate font-medium text-[#9a7414]">
                         {client.lastServiceName}
                       </span>
                     </div>
                     <div>
-                      <span className="block text-[10px] text-[#9e9a90]">Visitas / Total</span>
-                      <span className="tabular-nums font-medium text-emerald-300">
+                      <span className="block text-[10px] text-[#64625a]">Visitas / Total</span>
+                      <span className="tabular-nums font-medium text-emerald-700">
                         {client.confirmedCount} · {formatCurrencyCOP(client.totalSpent)}
                       </span>
                     </div>
@@ -596,7 +596,7 @@ export default function AdminStatsTab({
                     onClick={() => handleOpenWhatsAppFollowUp(client)}
                     className={`inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg px-3 py-2.5 text-xs font-semibold transition ${
                       notified
-                        ? "border border-emerald-500/40 bg-emerald-500/15 text-emerald-300"
+                        ? "border border-emerald-500/40 bg-emerald-500/15 text-emerald-700"
                         : "bg-emerald-600 text-white hover:bg-emerald-500"
                     }`}
                   >
@@ -617,7 +617,7 @@ export default function AdminStatsTab({
                     disabled={sendingPhone === client.phone}
                     onClick={() => handleAutoBotSendFollowUp(client)}
                     title="Enviar directo con el WhatsApp automático del negocio (si está conectado)"
-                    className="inline-flex items-center justify-center gap-1 rounded-lg border border-[#d4af37]/40 bg-[#d4af37]/12 px-3 py-2.5 text-xs font-semibold text-[#e8c868] hover:bg-[#d4af37]/20 disabled:opacity-50"
+                    className="inline-flex items-center justify-center gap-1 rounded-lg border border-[#d4af37]/40 bg-[#d4af37]/12 px-3 py-2.5 text-xs font-semibold text-[#9a7414] hover:bg-[#d4af37]/20 disabled:opacity-50"
                   >
                     <Send className="h-3.5 w-3.5" />
                     {sendingPhone === client.phone ? "Enviando..." : "Bot auto"}
@@ -629,7 +629,7 @@ export default function AdminStatsTab({
         </div>
 
         {filteredClients.length === 0 && (
-          <div className="mt-4 rounded-xl border border-dashed border-white/15 p-8 text-center text-xs text-[#9e9a90]">
+          <div className="mt-4 rounded-xl border border-dashed border-stone-300 p-8 text-center text-xs text-[#64625a]">
             No hay clientes que coincidan con este filtro todavía.
           </div>
         )}

@@ -303,17 +303,17 @@ export default function BlockFormModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/80 p-4 backdrop-blur-sm">
-      <div className="my-8 w-full max-w-xl rounded-2xl border border-[#d4af37]/35 bg-[#131316] p-6 shadow-2xl">
-        <div className="flex items-start justify-between border-b border-white/10 pb-4">
+      <div className="my-8 w-full max-w-xl rounded-2xl border border-[#d4af37]/35 bg-white shadow-xs p-6 shadow-2xl">
+        <div className="flex items-start justify-between border-b border-stone-200 pb-4">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-rose-400/40 bg-rose-500/15 text-rose-300">
+            <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-rose-400/40 bg-rose-500/15 text-rose-700">
               <Lock className="h-5 w-5" />
             </div>
             <div>
-              <h2 className="font-display text-2xl font-semibold text-[#f5f2eb]">
+              <h2 className="font-display text-2xl font-semibold text-[#18181b]">
                 {editingBlock ? "Editar bloqueo de agenda" : "Nuevo bloqueo de disponibilidad"}
               </h2>
-              <p className="text-xs text-[#9e9a90]">
+              <p className="text-xs text-[#64625a]">
                 Los clientes no podrán agendar en las franjas bloqueadas.
               </p>
             </div>
@@ -321,7 +321,7 @@ export default function BlockFormModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg p-1 text-[#9e9a90] hover:bg-white/5 hover:text-white"
+            className="rounded-lg p-1 text-[#64625a] hover:bg-stone-200/60 hover:text-[#18181b]"
           >
             <X className="h-5 w-5" />
           </button>
@@ -332,9 +332,9 @@ export default function BlockFormModal({
           <div className="mt-5 space-y-4">
             <div className="rounded-xl border border-emerald-500/40 bg-emerald-500/10 p-4">
               <div className="flex items-start gap-3">
-                <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-400" />
+                <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-700" />
                 <div>
-                  <h3 className="font-semibold text-emerald-200">
+                  <h3 className="font-semibold text-emerald-800">
                     Bloqueo aplicado y {batchNotifications.length}{" "}
                     {batchNotifications.length === 1
                       ? "cita cancelada"
@@ -355,16 +355,16 @@ export default function BlockFormModal({
                 return (
                   <li
                     key={item.appointment.id}
-                    className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/10 bg-[#0f0f12] p-3 text-xs"
+                    className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-stone-200 bg-[#f1f0ec] p-3 text-xs"
                   >
                     <div>
-                      <p className="font-semibold text-[#f5f2eb]">
+                      <p className="font-semibold text-[#18181b]">
                         {item.appointment.client_name}{" "}
-                        <span className="font-normal text-[#9e9a90]">
+                        <span className="font-normal text-[#64625a]">
                           ({item.appointment.booking_code})
                         </span>
                       </p>
-                      <p className="tabular-nums text-[#9e9a90]">
+                      <p className="tabular-nums text-[#64625a]">
                         {formatDateTimeSpanish(item.appointment.start_datetime)} ·{" "}
                         {item.appointment.client_phone}
                       </p>
@@ -373,11 +373,11 @@ export default function BlockFormModal({
                       <button
                         type="button"
                         onClick={() => handleCopyBatchMessage(item)}
-                        className="inline-flex items-center gap-1 rounded-lg border border-white/15 px-2.5 py-1.5 text-[11px] text-[#f5f2eb]/85 hover:bg-white/5"
+                        className="inline-flex items-center gap-1 rounded-lg border border-stone-300 px-2.5 py-1.5 text-[11px] text-[#18181b]/85 hover:bg-stone-200/60"
                       >
                         {copied ? (
                           <>
-                            <Check className="h-3.5 w-3.5 text-emerald-400" />
+                            <Check className="h-3.5 w-3.5 text-emerald-700" />
                             Copiado
                           </>
                         ) : (
@@ -392,7 +392,7 @@ export default function BlockFormModal({
                         onClick={() => handleOpenBatchWhatsApp(item)}
                         className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[11px] font-semibold transition ${
                           notified
-                            ? "border border-emerald-500/40 bg-emerald-500/15 text-emerald-300"
+                            ? "border border-emerald-500/40 bg-emerald-500/15 text-emerald-700"
                             : "bg-emerald-600 text-white hover:bg-emerald-500"
                         }`}
                       >
@@ -405,7 +405,7 @@ export default function BlockFormModal({
               })}
             </ul>
 
-            <div className="flex justify-end border-t border-white/10 pt-4">
+            <div className="flex justify-end border-t border-stone-200 pt-4">
               <button
                 type="button"
                 onClick={onClose}
@@ -419,13 +419,13 @@ export default function BlockFormModal({
           <div className="mt-5 space-y-4">
             <div className="rounded-xl border border-amber-500/50 bg-amber-500/12 p-4">
               <div className="flex items-start gap-3">
-                <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-400" />
+                <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-700" />
                 <div>
-                  <h3 className="font-semibold text-amber-200">
+                  <h3 className="font-semibold text-amber-800">
                     Advertencia: este bloqueo afecta {conflicts.totalAffected}{" "}
                     {conflicts.totalAffected === 1 ? "cita existente" : "citas existentes"}
                   </h3>
-                  <p className="mt-1 text-xs leading-relaxed text-amber-100/85">
+                  <p className="mt-1 text-xs leading-relaxed text-amber-900/85">
                     Puedes crear el bloqueo y cancelar automáticamente todas las citas afectadas en 1 solo paso (con lista de WhatsApp lista para enviar), o crear solo el bloqueo y gestionar cada cita después.
                   </p>
                 </div>
@@ -433,22 +433,22 @@ export default function BlockFormModal({
             </div>
 
             {conflicts.confirmedAppointments.length > 0 && (
-              <div className="rounded-xl border border-emerald-500/35 bg-[#0f0f12] p-3.5">
-                <p className="text-xs font-semibold text-emerald-300">
+              <div className="rounded-xl border border-emerald-500/35 bg-[#f1f0ec] p-3.5">
+                <p className="text-xs font-semibold text-emerald-700">
                   Citas confirmadas afectadas ({conflicts.confirmedAppointments.length})
                 </p>
                 <ul className="mt-2 space-y-2">
                   {conflicts.confirmedAppointments.map((a) => (
                     <li
                       key={a.id}
-                      className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-white/5 px-3 py-2 text-xs"
+                      className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-stone-200/60 px-3 py-2 text-xs"
                     >
                       <div>
-                        <span className="font-semibold text-[#f5f2eb]">{a.client_name}</span>
-                        <span className="ml-2 text-[#9e9a90]">({a.booking_code})</span>
-                        <p className="text-[#9e9a90]">{a.service_name}</p>
+                        <span className="font-semibold text-[#18181b]">{a.client_name}</span>
+                        <span className="ml-2 text-[#64625a]">({a.booking_code})</span>
+                        <p className="text-[#64625a]">{a.service_name}</p>
                       </div>
-                      <span className="tabular-nums font-medium text-emerald-300">
+                      <span className="tabular-nums font-medium text-emerald-700">
                         {formatDateTimeSpanish(a.start_datetime)}
                       </span>
                     </li>
@@ -458,24 +458,24 @@ export default function BlockFormModal({
             )}
 
             {conflicts.pendingPaymentAppointments.length > 0 && (
-              <div className="rounded-xl border border-amber-500/35 bg-[#0f0f12] p-3.5">
-                <p className="text-xs font-semibold text-amber-300">
+              <div className="rounded-xl border border-amber-500/35 bg-[#f1f0ec] p-3.5">
+                <p className="text-xs font-semibold text-amber-700">
                   Solicitudes pendientes de pago / revisión ({conflicts.pendingPaymentAppointments.length})
                 </p>
                 <ul className="mt-2 space-y-2">
                   {conflicts.pendingPaymentAppointments.map((a) => (
                     <li
                       key={a.id}
-                      className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-white/5 px-3 py-2 text-xs"
+                      className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-stone-200/60 px-3 py-2 text-xs"
                     >
                       <div>
-                        <span className="font-semibold text-[#f5f2eb]">{a.client_name}</span>
-                        <span className="ml-2 text-[#9e9a90]">({a.booking_code})</span>
-                        <p className="text-[#9e9a90]">
+                        <span className="font-semibold text-[#18181b]">{a.client_name}</span>
+                        <span className="ml-2 text-[#64625a]">({a.booking_code})</span>
+                        <p className="text-[#64625a]">
                           {a.service_name} · Pago: {a.payment_method}
                         </p>
                       </div>
-                      <span className="tabular-nums font-medium text-amber-300">
+                      <span className="tabular-nums font-medium text-amber-700">
                         {formatDateTimeSpanish(a.start_datetime)}
                       </span>
                     </li>
@@ -486,7 +486,7 @@ export default function BlockFormModal({
 
             {!editingBlock && (
               <div>
-                <label className="block text-xs font-medium text-[#9e9a90]">
+                <label className="block text-xs font-medium text-[#64625a]">
                   Motivo de cancelación (para el historial si cancelas en lote)
                 </label>
                 <input
@@ -494,16 +494,16 @@ export default function BlockFormModal({
                   value={batchCancelReason}
                   onChange={(e) => setBatchCancelReason(e.target.value)}
                   placeholder="Ej. Imprevisto de fuerza mayor"
-                  className="mt-1.5 w-full rounded-lg border border-white/15 bg-[#0a0a0b] px-3 py-2 text-xs outline-none focus:border-[#d4af37]"
+                  className="mt-1.5 w-full rounded-lg border border-stone-300 bg-[#f6f5f2] px-3 py-2 text-xs outline-none focus:border-[#d4af37]"
                 />
               </div>
             )}
 
-            <div className="flex flex-wrap justify-end gap-2 border-t border-white/10 pt-4">
+            <div className="flex flex-wrap justify-end gap-2 border-t border-stone-200 pt-4">
               <button
                 type="button"
                 onClick={() => setConflicts(null)}
-                className="rounded-lg border border-white/15 px-3.5 py-2 text-xs text-[#f5f2eb]/85 hover:bg-white/5"
+                className="rounded-lg border border-stone-300 px-3.5 py-2 text-xs text-[#18181b]/85 hover:bg-stone-200/60"
               >
                 Volver y ajustar
               </button>
@@ -511,7 +511,7 @@ export default function BlockFormModal({
                 type="button"
                 disabled={submitting}
                 onClick={() => submitBlock(true, false)}
-                className="rounded-lg border border-amber-500/50 bg-amber-500/15 px-3.5 py-2 text-xs font-semibold text-amber-200 transition hover:bg-amber-500/25 disabled:opacity-50"
+                className="rounded-lg border border-amber-500/50 bg-amber-500/15 px-3.5 py-2 text-xs font-semibold text-amber-800 transition hover:bg-amber-500/25 disabled:opacity-50"
               >
                 {submitting ? "Guardando..." : "Solo crear bloqueo"}
               </button>
@@ -532,7 +532,7 @@ export default function BlockFormModal({
         ) : (
           <form onSubmit={handleFormSubmit} className="mt-5 space-y-4">
             {error && (
-              <div className="rounded-lg border border-red-500/40 bg-red-500/10 px-3.5 py-2.5 text-sm text-red-300">
+              <div className="rounded-lg border border-red-500/40 bg-red-500/10 px-3.5 py-2.5 text-sm text-red-700">
                 {error}
               </div>
             )}
@@ -542,7 +542,7 @@ export default function BlockFormModal({
               <div className="rounded-xl border border-[#d4af37]/35 bg-[#d4af37]/8 p-3.5 text-xs">
                 {preset.restOfDayContext.upcomingAppointments.length > 0 ? (
                   <div className="space-y-2.5">
-                    <p className="font-semibold text-[#e8c868]">
+                    <p className="font-semibold text-[#9a7414]">
                       Tienes {preset.restOfDayContext.upcomingAppointments.length}{" "}
                       {preset.restOfDayContext.upcomingAppointments.length === 1
                         ? "cita activa por delante hoy"
@@ -554,14 +554,14 @@ export default function BlockFormModal({
                       )}
                       ):
                     </p>
-                    <ul className="space-y-1 text-[11px] text-[#f5f2eb]/85">
+                    <ul className="space-y-1 text-[11px] text-[#18181b]/85">
                       {preset.restOfDayContext.upcomingAppointments.map((a) => (
                         <li
                           key={a.id}
-                          className="flex items-center justify-between rounded bg-[#0a0a0b]/70 px-2.5 py-1"
+                          className="flex items-center justify-between rounded bg-[#f6f5f2]/70 px-2.5 py-1"
                         >
                           <span className="font-medium">{a.client_name}</span>
-                          <span className="tabular-nums text-[#e8c868]">
+                          <span className="tabular-nums text-[#9a7414]">
                             {formatTime12h(a.start_datetime.slice(11, 16))} –{" "}
                             {formatTime12h(a.end_datetime.slice(11, 16))}
                           </span>
@@ -586,7 +586,7 @@ export default function BlockFormModal({
                           className={`rounded-lg border px-2.5 py-1.5 text-[11px] font-semibold transition ${
                             startTime === preset.restOfDayContext.lastAppointmentEndTime
                               ? "border-[#d4af37] bg-[#d4af37] text-[#0a0a0b]"
-                              : "border-[#d4af37]/40 bg-[#0a0a0b] text-[#e8c868] hover:bg-[#d4af37]/15"
+                              : "border-[#d4af37]/40 bg-[#f6f5f2] text-[#9a7414] hover:bg-[#d4af37]/15"
                           }`}
                         >
                           Atenderlos y bloquear desde{" "}
@@ -605,7 +605,7 @@ export default function BlockFormModal({
                         className={`rounded-lg border px-2.5 py-1.5 text-[11px] font-semibold transition ${
                           startTime === preset.restOfDayContext.nowTime
                             ? "border-rose-400 bg-rose-500 text-white"
-                            : "border-rose-500/40 bg-rose-500/10 text-rose-200 hover:bg-rose-500/20"
+                            : "border-rose-500/40 bg-rose-500/10 text-rose-800 hover:bg-rose-500/20"
                         }`}
                       >
                         Bloquear ya mismo desde {formatTime12h(preset.restOfDayContext.nowTime)} (cancelar citas)
@@ -613,11 +613,11 @@ export default function BlockFormModal({
                     </div>
                   </div>
                 ) : (
-                  <div className="space-y-1 text-[#f5f2eb]/90">
-                    <p className="font-semibold text-[#e8c868]">
+                  <div className="space-y-1 text-[#18181b]/90">
+                    <p className="font-semibold text-[#9a7414]">
                       No tienes clientes agendados por delante hoy.
                     </p>
-                    <p className="text-[11px] text-[#9e9a90]">
+                    <p className="text-[11px] text-[#64625a]">
                       Bloqueando a partir de ahora ({formatTime12h(preset.restOfDayContext.nowTime)}) hasta las{" "}
                       {formatTime12h(preset.restOfDayContext.effectiveCloseTime)}.
                       {preset.restOfDayContext.alreadyPastConfiguredClose &&
@@ -631,11 +631,11 @@ export default function BlockFormModal({
             {/* Barber selector (only shown if multiple barbers exist) */}
             {barbers.length > 1 && (
               <div>
-                <label className="block text-xs font-medium text-[#9e9a90]">Barbero</label>
+                <label className="block text-xs font-medium text-[#64625a]">Barbero</label>
                 <select
                   value={barberId}
                   onChange={(e) => setBarberId(Number(e.target.value))}
-                  className="mt-1.5 w-full rounded-lg border border-white/15 bg-[#0a0a0b] px-3.5 py-2.5 text-sm outline-none focus:border-[#d4af37]"
+                  className="mt-1.5 w-full rounded-lg border border-stone-300 bg-[#f6f5f2] px-3.5 py-2.5 text-sm outline-none focus:border-[#d4af37]"
                 >
                   {barbers.map((b) => (
                     <option key={b.id} value={b.id}>
@@ -648,8 +648,8 @@ export default function BlockFormModal({
 
             {/* 1-Tap Fast Presets inside Modal */}
             {!editingBlock && (
-              <div className="rounded-xl border border-[#d4af37]/25 bg-[#0f0f12] p-3">
-                <span className="block text-[11px] font-semibold text-[#e8c868]">
+              <div className="rounded-xl border border-[#d4af37]/25 bg-[#f1f0ec] p-3">
+                <span className="block text-[11px] font-semibold text-[#9a7414]">
                   Atajos rápidos en 1 toque:
                 </span>
                 <div className="mt-2 flex flex-wrap gap-1.5">
@@ -727,7 +727,7 @@ export default function BlockFormModal({
                       key={item.label}
                       type="button"
                       onClick={item.apply}
-                      className="rounded-full border border-white/15 bg-[#16161b] px-2.5 py-1 text-[11px] font-medium text-[#f5f2eb] transition hover:border-[#d4af37]/60 hover:text-[#e8c868]"
+                      className="rounded-full border border-stone-300 bg-[#eae8e1] px-2.5 py-1 text-[11px] font-medium text-[#18181b] transition hover:border-[#d4af37]/60 hover:text-[#9a7414]"
                     >
                       {item.label}
                     </button>
@@ -739,17 +739,17 @@ export default function BlockFormModal({
             {/* Scope & Type Toggles */}
             <div className="grid grid-cols-2 gap-2.5">
               <div>
-                <label className="block text-xs font-medium text-[#9e9a90]">
+                <label className="block text-xs font-medium text-[#64625a]">
                   Alcance
                 </label>
-                <div className="mt-1 grid grid-cols-2 gap-1 rounded-lg bg-[#0a0a0b] p-1">
+                <div className="mt-1 grid grid-cols-2 gap-1 rounded-lg bg-[#f6f5f2] p-1">
                   <button
                     type="button"
                     onClick={() => setBlockScope("time_range")}
                     className={`flex items-center justify-center gap-1 rounded-md py-2 text-xs font-medium transition ${
                       blockScope === "time_range"
                         ? "bg-[#d4af37] text-[#0a0a0b]"
-                        : "text-[#9e9a90] hover:text-white"
+                        : "text-[#64625a] hover:text-[#18181b]"
                     }`}
                   >
                     <Clock className="h-3.5 w-3.5" />
@@ -761,7 +761,7 @@ export default function BlockFormModal({
                     className={`flex items-center justify-center gap-1 rounded-md py-2 text-xs font-medium transition ${
                       blockScope === "full_day"
                         ? "bg-[#d4af37] text-[#0a0a0b]"
-                        : "text-[#9e9a90] hover:text-white"
+                        : "text-[#64625a] hover:text-[#18181b]"
                     }`}
                   >
                     <Calendar className="h-3.5 w-3.5" />
@@ -771,17 +771,17 @@ export default function BlockFormModal({
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-[#9e9a90]">
+                <label className="block text-xs font-medium text-[#64625a]">
                   Frecuencia
                 </label>
-                <div className="mt-1 grid grid-cols-2 gap-1 rounded-lg bg-[#0a0a0b] p-1">
+                <div className="mt-1 grid grid-cols-2 gap-1 rounded-lg bg-[#f6f5f2] p-1">
                   <button
                     type="button"
                     onClick={() => setBlockType("one_time")}
                     className={`rounded-md py-2 text-xs font-medium transition ${
                       blockType === "one_time"
                         ? "bg-[#d4af37] text-[#0a0a0b]"
-                        : "text-[#9e9a90] hover:text-white"
+                        : "text-[#64625a] hover:text-[#18181b]"
                     }`}
                   >
                     Único
@@ -792,7 +792,7 @@ export default function BlockFormModal({
                     className={`flex items-center justify-center gap-1 rounded-md py-2 text-xs font-medium transition ${
                       blockType === "recurring"
                         ? "bg-[#d4af37] text-[#0a0a0b]"
-                        : "text-[#9e9a90] hover:text-white"
+                        : "text-[#64625a] hover:text-[#18181b]"
                     }`}
                   >
                     <Repeat className="h-3.5 w-3.5" />
@@ -805,7 +805,7 @@ export default function BlockFormModal({
             {/* Easy Day Strip + Optional Calendar Picker */}
             <div>
               <div className="flex items-center justify-between gap-2">
-                <label className="text-xs font-medium text-[#9e9a90]">
+                <label className="text-xs font-medium text-[#64625a]">
                   {blockType === "recurring" ? "Desde el día" : "Día a bloquear"}
                 </label>
                 <input
@@ -817,7 +817,7 @@ export default function BlockFormModal({
                     setStartDate(e.target.value);
                     if (endDate < e.target.value) setEndDate(e.target.value);
                   }}
-                  className="rounded-lg border border-white/15 bg-[#0a0a0b] px-2.5 py-1 text-xs text-[#f5f2eb] outline-none focus:border-[#d4af37]"
+                  className="rounded-lg border border-stone-300 bg-[#f6f5f2] px-2.5 py-1 text-xs text-[#18181b] outline-none focus:border-[#d4af37]"
                 />
               </div>
 
@@ -838,7 +838,7 @@ export default function BlockFormModal({
                       className={`flex flex-col items-center rounded-lg border py-1.5 text-xs transition ${
                         active
                           ? "border-[#d4af37] bg-[#d4af37] font-bold text-[#0a0a0b]"
-                          : "border-white/10 bg-[#0a0a0b] text-[#f5f2eb] hover:border-[#d4af37]/45"
+                          : "border-stone-200 bg-[#f6f5f2] text-[#18181b] hover:border-[#d4af37]/45"
                       }`}
                     >
                       <span className="text-[10px] opacity-80">
@@ -851,28 +851,28 @@ export default function BlockFormModal({
               </div>
 
               {blockType === "one_time" && blockScope === "full_day" && (
-                <div className="mt-2.5 flex items-center justify-between gap-2 rounded-lg border border-white/10 bg-[#0f0f12] px-3 py-2 text-xs">
-                  <span className="text-[#9e9a90]">Hasta el día (si son varios días):</span>
+                <div className="mt-2.5 flex items-center justify-between gap-2 rounded-lg border border-stone-200 bg-[#f1f0ec] px-3 py-2 text-xs">
+                  <span className="text-[#64625a]">Hasta el día (si son varios días):</span>
                   <input
                     type="date"
                     required
                     min={startDate}
                     value={endDate}
                     onChange={(e) => setEndDate(e.target.value)}
-                    className="rounded border border-white/15 bg-[#0a0a0b] px-2 py-1 text-xs outline-none focus:border-[#d4af37]"
+                    className="rounded border border-stone-300 bg-[#f6f5f2] px-2 py-1 text-xs outline-none focus:border-[#d4af37]"
                   />
                 </div>
               )}
 
               {blockType === "recurring" && (
-                <div className="mt-2.5 flex items-center justify-between gap-2 rounded-lg border border-white/10 bg-[#0f0f12] px-3 py-2 text-xs">
-                  <span className="text-[#9e9a90]">Repetir hasta (opcional):</span>
+                <div className="mt-2.5 flex items-center justify-between gap-2 rounded-lg border border-stone-200 bg-[#f1f0ec] px-3 py-2 text-xs">
+                  <span className="text-[#64625a]">Repetir hasta (opcional):</span>
                   <input
                     type="date"
                     min={startDate}
                     value={recurrenceUntil}
                     onChange={(e) => setRecurrenceUntil(e.target.value)}
-                    className="rounded border border-white/15 bg-[#0a0a0b] px-2 py-1 text-xs outline-none focus:border-[#d4af37]"
+                    className="rounded border border-stone-300 bg-[#f6f5f2] px-2 py-1 text-xs outline-none focus:border-[#d4af37]"
                   />
                 </div>
               )}
@@ -880,10 +880,10 @@ export default function BlockFormModal({
 
             {/* Clean 12h Time Dropdowns + Duration Chips */}
             {blockScope === "time_range" && (
-              <div className="rounded-xl border border-white/10 bg-[#0f0f12] p-3.5">
+              <div className="rounded-xl border border-stone-200 bg-[#f1f0ec] p-3.5">
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs font-medium text-[#9e9a90]">
+                    <label className="block text-xs font-medium text-[#64625a]">
                       Desde las
                     </label>
                     <select
@@ -899,7 +899,7 @@ export default function BlockFormModal({
                           setEndTime(minutesToTime(bumped));
                         }
                       }}
-                      className="mt-1.5 w-full rounded-lg border border-white/15 bg-[#0a0a0b] px-3 py-2.5 text-xs font-medium text-[#f5f2eb] outline-none focus:border-[#d4af37]"
+                      className="mt-1.5 w-full rounded-lg border border-stone-300 bg-[#f6f5f2] px-3 py-2.5 text-xs font-medium text-[#18181b] outline-none focus:border-[#d4af37]"
                     >
                       {buildBlockTimeOptions(startTime)
                         .filter((t) => t < "23:59")
@@ -912,13 +912,13 @@ export default function BlockFormModal({
                   </div>
 
                   <div>
-                    <label className="block text-xs font-medium text-[#9e9a90]">
+                    <label className="block text-xs font-medium text-[#64625a]">
                       Hasta las
                     </label>
                     <select
                       value={endTime}
                       onChange={(e) => setEndTime(e.target.value)}
-                      className="mt-1.5 w-full rounded-lg border border-white/15 bg-[#0a0a0b] px-3 py-2.5 text-xs font-medium text-[#f5f2eb] outline-none focus:border-[#d4af37]"
+                      className="mt-1.5 w-full rounded-lg border border-stone-300 bg-[#f6f5f2] px-3 py-2.5 text-xs font-medium text-[#18181b] outline-none focus:border-[#d4af37]"
                     >
                       {buildBlockTimeOptions(endTime)
                         .filter((t) => t > startTime)
@@ -933,7 +933,7 @@ export default function BlockFormModal({
 
                 {/* Quick duration pills */}
                 <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
-                  <span className="text-[11px] text-[#9e9a90]">Duración rápida:</span>
+                  <span className="text-[11px] text-[#64625a]">Duración rápida:</span>
                   {[
                     { label: "+30 min", mins: 30 },
                     { label: "+1 hora", mins: 60 },
@@ -951,7 +951,7 @@ export default function BlockFormModal({
                         className={`rounded-full border px-2.5 py-0.5 text-[11px] transition ${
                           active
                             ? "border-[#d4af37] bg-[#d4af37] font-semibold text-[#0a0a0b]"
-                            : "border-white/15 bg-[#0a0a0b] text-[#f5f2eb]/85 hover:border-[#d4af37]/50"
+                            : "border-stone-300 bg-[#f6f5f2] text-[#18181b]/85 hover:border-[#d4af37]/50"
                         }`}
                       >
                         {d.label}
@@ -965,7 +965,7 @@ export default function BlockFormModal({
                       className={`rounded-full border px-2.5 py-0.5 text-[11px] transition ${
                         endTime === "18:00"
                           ? "border-[#d4af37] bg-[#d4af37] font-semibold text-[#0a0a0b]"
-                          : "border-white/15 bg-[#0a0a0b] text-[#f5f2eb]/85 hover:border-[#d4af37]/50"
+                          : "border-stone-300 bg-[#f6f5f2] text-[#18181b]/85 hover:border-[#d4af37]/50"
                       }`}
                     >
                       Hasta 6:00 p. m.
@@ -977,9 +977,9 @@ export default function BlockFormModal({
 
             {/* Recurrence Rules */}
             {blockType === "recurring" && (
-              <div className="space-y-3 rounded-xl border border-[#d4af37]/25 bg-[#0f0f12] p-3.5">
+              <div className="space-y-3 rounded-xl border border-[#d4af37]/25 bg-[#f1f0ec] p-3.5">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-medium text-[#e8c868]">
+                  <span className="text-xs font-medium text-[#9a7414]">
                     Patrón de repetición
                   </span>
                   <div className="flex gap-1.5">
@@ -989,7 +989,7 @@ export default function BlockFormModal({
                       className={`rounded px-2.5 py-1 text-xs font-medium ${
                         recurrencePattern === "weekly"
                           ? "bg-[#d4af37] text-[#0a0a0b]"
-                          : "bg-white/5 text-[#9e9a90]"
+                          : "bg-stone-200/60 text-[#64625a]"
                       }`}
                     >
                       Semanal
@@ -1000,7 +1000,7 @@ export default function BlockFormModal({
                       className={`rounded px-2.5 py-1 text-xs font-medium ${
                         recurrencePattern === "daily"
                           ? "bg-[#d4af37] text-[#0a0a0b]"
-                          : "bg-white/5 text-[#9e9a90]"
+                          : "bg-stone-200/60 text-[#64625a]"
                       }`}
                     >
                       Diario
@@ -1010,7 +1010,7 @@ export default function BlockFormModal({
 
                 {recurrencePattern === "weekly" && (
                   <div>
-                    <p className="mb-2 text-xs text-[#9e9a90]">
+                    <p className="mb-2 text-xs text-[#64625a]">
                       Días de la semana bloqueados:
                     </p>
                     <div className="grid grid-cols-7 gap-1.5">
@@ -1024,7 +1024,7 @@ export default function BlockFormModal({
                             className={`rounded-lg border py-1.5 text-xs font-medium transition ${
                               selected
                                 ? "border-[#d4af37] bg-[#d4af37] text-[#0a0a0b]"
-                                : "border-white/10 bg-[#0a0a0b] text-[#9e9a90] hover:border-[#d4af37]/40"
+                                : "border-stone-200 bg-[#f6f5f2] text-[#64625a] hover:border-[#d4af37]/40"
                             }`}
                           >
                             {label}
@@ -1039,7 +1039,7 @@ export default function BlockFormModal({
 
             {/* Optional Reason with 1-Tap Quick Pills */}
             <div>
-              <label className="block text-xs font-medium text-[#9e9a90]">
+              <label className="block text-xs font-medium text-[#64625a]">
                 Motivo del bloqueo (opcional)
               </label>
               <div className="mt-1.5 flex flex-wrap gap-1.5">
@@ -1050,8 +1050,8 @@ export default function BlockFormModal({
                     onClick={() => setReason(presetReason)}
                     className={`rounded-full border px-2.5 py-1 text-[11px] transition ${
                       reason === presetReason
-                        ? "border-[#d4af37] bg-[#d4af37]/20 text-[#e8c868]"
-                        : "border-white/10 bg-[#0a0a0b] text-[#9e9a90] hover:border-[#d4af37]/40"
+                        ? "border-[#d4af37] bg-[#d4af37]/20 text-[#9a7414]"
+                        : "border-stone-200 bg-[#f6f5f2] text-[#64625a] hover:border-[#d4af37]/40"
                     }`}
                   >
                     {presetReason}
@@ -1063,15 +1063,15 @@ export default function BlockFormModal({
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
                 placeholder="O escribe otro motivo..."
-                className="mt-2 w-full rounded-lg border border-white/15 bg-[#0a0a0b] px-3.5 py-2 text-xs outline-none focus:border-[#d4af37]"
+                className="mt-2 w-full rounded-lg border border-stone-300 bg-[#f6f5f2] px-3.5 py-2 text-xs outline-none focus:border-[#d4af37]"
               />
             </div>
 
-            <div className="flex justify-end gap-2 border-t border-white/10 pt-4">
+            <div className="flex justify-end gap-2 border-t border-stone-200 pt-4">
               <button
                 type="button"
                 onClick={onClose}
-                className="rounded-lg border border-white/15 px-4 py-2 text-sm text-[#f5f2eb]/80 hover:bg-white/5"
+                className="rounded-lg border border-stone-300 px-4 py-2 text-sm text-[#18181b]/80 hover:bg-stone-200/60"
               >
                 Cancelar
               </button>

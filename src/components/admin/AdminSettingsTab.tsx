@@ -175,11 +175,11 @@ export default function AdminSettingsTab({
   const statusMeta = {
     connected: {
       label: "Conectado y enviando automático",
-      badge: "border-emerald-500/45 bg-emerald-500/15 text-emerald-300",
+      badge: "border-emerald-500/45 bg-emerald-500/15 text-emerald-700",
     },
     qr: {
       label: "Esperando escaneo de QR",
-      badge: "border-amber-500/45 bg-amber-500/15 text-amber-300",
+      badge: "border-amber-500/45 bg-amber-500/15 text-amber-700",
     },
     connecting: {
       label: "Conectando con WhatsApp...",
@@ -187,25 +187,25 @@ export default function AdminSettingsTab({
     },
     disconnected: {
       label: "Desconectado (modo respaldo manual)",
-      badge: "border-white/15 bg-white/5 text-[#9e9a90]",
+      badge: "border-stone-300 bg-stone-200/60 text-[#64625a]",
     },
   }[bot?.status || "disconnected"];
 
   return (
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
       {/* Left Column: WhatsApp Automático (Baileys) */}
-      <section className="rounded-xl border border-[#d4af37]/25 bg-[#131316] p-5 lg:col-span-7">
-        <div className="flex flex-wrap items-start justify-between gap-3 border-b border-white/10 pb-4">
+      <section className="rounded-xl border border-[#d4af37]/25 bg-white shadow-xs p-5 lg:col-span-7">
+        <div className="flex flex-wrap items-start justify-between gap-3 border-b border-stone-200 pb-4">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-emerald-500/40 bg-emerald-500/15 text-emerald-300">
+            <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-emerald-500/40 bg-emerald-500/15 text-emerald-700">
               <MessageCircle className="h-5 w-5" />
             </div>
             <div>
-              <h2 className="font-display text-2xl font-semibold text-[#f5f2eb]">
+              <h2 className="font-display text-2xl font-semibold text-[#18181b]">
                 WhatsApp Automático (Número del negocio)
               </h2>
-              <p className="text-xs text-[#9e9a90]">
-                Vincula la línea dedicada de Grand Master escaneando el QR una sola vez (\$0 en mensajes).
+              <p className="text-xs text-[#64625a]">
+                Vincula la línea dedicada de GrandMaster escaneando el QR una sola vez (\$0 en mensajes).
               </p>
             </div>
           </div>
@@ -226,7 +226,7 @@ export default function AdminSettingsTab({
         </div>
 
         {/* Status / QR Box */}
-        <div className="mt-4 rounded-xl border border-white/10 bg-[#0f0f12] p-4">
+        <div className="mt-4 rounded-xl border border-stone-200 bg-[#f1f0ec] p-4">
           {bot?.status === "qr" && bot.qrDataUrl ? (
             <div className="flex flex-col items-center gap-4 sm:flex-row">
               <div className="shrink-0 rounded-xl bg-white p-2.5 shadow-lg">
@@ -237,8 +237,8 @@ export default function AdminSettingsTab({
                   className="h-52 w-52"
                 />
               </div>
-              <div className="space-y-2 text-xs text-[#9e9a90]">
-                <p className="text-sm font-semibold text-[#e8c868]">
+              <div className="space-y-2 text-xs text-[#64625a]">
+                <p className="text-sm font-semibold text-[#9a7414]">
                   Escanea este QR con el celular del negocio:
                 </p>
                 <ol className="list-decimal space-y-1.5 pl-4">
@@ -246,7 +246,7 @@ export default function AdminSettingsTab({
                   <li>Ve a <strong>Menú (⋮) → Dispositivos vinculados</strong>.</li>
                   <li>Toca <strong>Vincular un dispositivo</strong> y apunta la cámara al QR.</li>
                 </ol>
-                <p className="pt-1 text-[11px] text-[#9e9a90]/80">
+                <p className="pt-1 text-[11px] text-[#64625a]/80">
                   El estado cambiará a &ldquo;Conectado&rdquo; automáticamente al escanear.
                 </p>
               </div>
@@ -254,14 +254,14 @@ export default function AdminSettingsTab({
           ) : bot?.status === "connected" ? (
             <div className="flex flex-wrap items-center justify-between gap-3 text-xs">
               <div className="space-y-1">
-                <p className="flex items-center gap-1.5 text-sm font-semibold text-emerald-300">
+                <p className="flex items-center gap-1.5 text-sm font-semibold text-emerald-700">
                   <Smartphone className="h-4 w-4" />
                   Línea conectada: +{bot.phone || "WhatsApp vinculado"}
                 </p>
-                <p className="text-[#9e9a90]">
+                <p className="text-[#64625a]">
                   Mensajes enviados en esta sesión:{" "}
-                  <strong className="text-[#f5f2eb]">{bot.sentCount}</strong> · En cola:{" "}
-                  <strong className="text-[#f5f2eb]">{bot.queueLength}</strong>
+                  <strong className="text-[#18181b]">{bot.sentCount}</strong> · En cola:{" "}
+                  <strong className="text-[#18181b]">{bot.queueLength}</strong>
                 </p>
               </div>
               <div className="flex flex-wrap gap-2">
@@ -278,7 +278,7 @@ export default function AdminSettingsTab({
                   type="button"
                   disabled={botLoading}
                   onClick={() => runBotAction("run_reminders")}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#d4af37]/40 bg-[#d4af37]/10 px-3 py-2 text-xs font-medium text-[#e8c868] hover:bg-[#d4af37]/20 disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#d4af37]/40 bg-[#d4af37]/10 px-3 py-2 text-xs font-medium text-[#9a7414] hover:bg-[#d4af37]/20 disabled:opacity-50"
                 >
                   <Bell className="h-3.5 w-3.5" />
                   Revisar recordatorios
@@ -288,14 +288,14 @@ export default function AdminSettingsTab({
           ) : (
             <div className="flex flex-wrap items-center justify-between gap-3 text-xs">
               <div className="space-y-1">
-                <p className="font-semibold text-[#f5f2eb]">
+                <p className="font-semibold text-[#18181b]">
                   {bot?.status === "connecting"
                     ? "Generando código QR de vinculación..."
                     : hasSavedSession
                       ? "Hay una sesión guardada lista para reconectar."
                       : "WhatsApp automático aún no está vinculado."}
                 </p>
-                <p className="text-[#9e9a90]">
+                <p className="text-[#64625a]">
                   Mientras esté desconectado, la app sigue funcionando al 100% con los botones manuales de WhatsApp en 1 toque.
                 </p>
               </div>
@@ -315,13 +315,13 @@ export default function AdminSettingsTab({
           {((bot?.status && bot.status !== "disconnected") ||
             hasSavedSession ||
             bot?.status === "connected") && (
-            <div className="mt-4 flex flex-wrap items-center justify-end gap-2 border-t border-white/10 pt-3">
+            <div className="mt-4 flex flex-wrap items-center justify-end gap-2 border-t border-stone-200 pt-3">
               {bot?.status && bot.status !== "disconnected" && (
                 <button
                   type="button"
                   disabled={botLoading}
                   onClick={() => runBotAction("disconnect")}
-                  className="inline-flex items-center gap-1 rounded-lg border border-white/15 px-2.5 py-1.5 text-[11px] text-[#f5f2eb]/85 hover:bg-white/5"
+                  className="inline-flex items-center gap-1 rounded-lg border border-stone-300 px-2.5 py-1.5 text-[11px] text-[#18181b]/85 hover:bg-stone-200/60"
                 >
                   <Power className="h-3.5 w-3.5" />
                   Pausar
@@ -332,7 +332,7 @@ export default function AdminSettingsTab({
                   type="button"
                   disabled={botLoading}
                   onClick={() => runBotAction("reset")}
-                  className="inline-flex items-center gap-1 rounded-lg border border-red-500/35 bg-red-500/10 px-2.5 py-1.5 text-[11px] text-red-300 hover:bg-red-500/20"
+                  className="inline-flex items-center gap-1 rounded-lg border border-red-500/35 bg-red-500/10 px-2.5 py-1.5 text-[11px] text-red-700 hover:bg-red-500/20"
                 >
                   <Unplug className="h-3.5 w-3.5" />
                   Desvincular línea
@@ -342,19 +342,19 @@ export default function AdminSettingsTab({
           )}
 
           {botError && (
-            <p className="mt-3 flex items-center gap-1.5 text-xs text-red-400">
+            <p className="mt-3 flex items-center gap-1.5 text-xs text-red-600">
               <AlertCircle className="h-4 w-4 shrink-0" />
               {botError}
             </p>
           )}
           {bot?.lastError && !botError && (
-            <p className="mt-3 flex items-center gap-1.5 text-xs text-amber-300">
+            <p className="mt-3 flex items-center gap-1.5 text-xs text-amber-700">
               <AlertCircle className="h-4 w-4 shrink-0" />
               {bot.lastError}
             </p>
           )}
           {botFeedback && (
-            <p className="mt-3 flex items-center gap-1.5 text-xs text-emerald-400">
+            <p className="mt-3 flex items-center gap-1.5 text-xs text-emerald-700">
               <CheckCircle2 className="h-4 w-4 shrink-0" />
               {botFeedback}
             </p>
@@ -363,12 +363,12 @@ export default function AdminSettingsTab({
 
         {/* Automatic Triggers Config */}
         <div className="mt-5 space-y-3 text-xs">
-          <h3 className="font-semibold text-[#e8c868]">
+          <h3 className="font-semibold text-[#9a7414]">
             Mensajes automáticos activos (al estar conectado)
           </h3>
 
           <div>
-            <label className="block font-medium text-[#f5f2eb]">
+            <label className="block font-medium text-[#18181b]">
               WhatsApp personal del barbero (celular Colombia · 10 dígitos)
             </label>
             <input
@@ -384,17 +384,17 @@ export default function AdminSettingsTab({
                 })
               }
               placeholder="Ej. 3001234567"
-              className="mt-1.5 w-full rounded-lg border border-white/15 bg-[#0a0a0b] px-3 py-2 text-xs outline-none focus:border-[#d4af37]"
+              className="mt-1.5 w-full rounded-lg border border-stone-300 bg-[#f6f5f2] px-3 py-2 text-xs outline-none focus:border-[#d4af37]"
             />
           </div>
 
           <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-            <label className="flex cursor-pointer items-start justify-between gap-2 rounded-lg border border-white/10 bg-[#0f0f12] p-3">
+            <label className="flex cursor-pointer items-start justify-between gap-2 rounded-lg border border-stone-200 bg-[#f1f0ec] p-3">
               <div>
-                <span className="block font-medium text-[#f5f2eb]">
+                <span className="block font-medium text-[#18181b]">
                   Aviso al barbero por nueva cita
                 </span>
-                <span className="text-[11px] text-[#9e9a90]">
+                <span className="text-[11px] text-[#64625a]">
                   Te avisa apenas un cliente reserva.
                 </span>
               </div>
@@ -411,12 +411,12 @@ export default function AdminSettingsTab({
               />
             </label>
 
-            <label className="flex cursor-pointer items-start justify-between gap-2 rounded-lg border border-white/10 bg-[#0f0f12] p-3">
+            <label className="flex cursor-pointer items-start justify-between gap-2 rounded-lg border border-stone-200 bg-[#f1f0ec] p-3">
               <div>
-                <span className="block font-medium text-[#f5f2eb]">
+                <span className="block font-medium text-[#18181b]">
                   Confirmación automática al cliente
                 </span>
-                <span className="text-[11px] text-[#9e9a90]">
+                <span className="text-[11px] text-[#64625a]">
                   Se envía al instante cuando apruebas el pago.
                 </span>
               </div>
@@ -433,12 +433,12 @@ export default function AdminSettingsTab({
               />
             </label>
 
-            <label className="flex cursor-pointer items-start justify-between gap-2 rounded-lg border border-white/10 bg-[#0f0f12] p-3">
+            <label className="flex cursor-pointer items-start justify-between gap-2 rounded-lg border border-stone-200 bg-[#f1f0ec] p-3">
               <div>
-                <span className="block font-medium text-[#f5f2eb]">
+                <span className="block font-medium text-[#18181b]">
                   Cancelación / bloqueo en lote
                 </span>
-                <span className="text-[11px] text-[#9e9a90]">
+                <span className="text-[11px] text-[#64625a]">
                   Avisa al cliente con enlace para reagendar.
                 </span>
               </div>
@@ -455,13 +455,13 @@ export default function AdminSettingsTab({
               />
             </label>
 
-            <div className="rounded-lg border border-white/10 bg-[#0f0f12] p-3">
+            <div className="rounded-lg border border-stone-200 bg-[#f1f0ec] p-3">
               <label className="flex cursor-pointer items-start justify-between gap-2">
                 <div>
-                  <span className="block font-medium text-[#f5f2eb]">
+                  <span className="block font-medium text-[#18181b]">
                     Recordatorio automático
                   </span>
-                  <span className="text-[11px] text-[#9e9a90]">
+                  <span className="text-[11px] text-[#64625a]">
                     Reduce clientes que olvidan su cita.
                   </span>
                 </div>
@@ -486,7 +486,7 @@ export default function AdminSettingsTab({
                       reminder_hours_before: Number(e.target.value),
                     })
                   }
-                  className="mt-2 w-full rounded border border-white/15 bg-[#0a0a0b] px-2 py-1 text-[11px] outline-none focus:border-[#d4af37]"
+                  className="mt-2 w-full rounded border border-stone-300 bg-[#f6f5f2] px-2 py-1 text-[11px] outline-none focus:border-[#d4af37]"
                 >
                   <option value={1}>1 hora antes</option>
                   <option value={2}>2 horas antes (recomendado)</option>
@@ -503,14 +503,14 @@ export default function AdminSettingsTab({
       {/* Right Column: Editable Payment Accounts + Admin Security */}
       <div className="space-y-6 lg:col-span-5">
         {/* Editable Payment Accounts */}
-        <section className="rounded-xl border border-[#d4af37]/25 bg-[#131316] p-5">
-          <div className="flex items-center gap-2 border-b border-white/10 pb-4">
+        <section className="rounded-xl border border-[#d4af37]/25 bg-white shadow-xs p-5">
+          <div className="flex items-center gap-2 border-b border-stone-200 pb-4">
             <CreditCard className="h-5 w-5 text-[#d4af37]" />
             <div>
-              <h2 className="font-display text-2xl font-semibold text-[#f5f2eb]">
+              <h2 className="font-display text-2xl font-semibold text-[#18181b]">
                 Cuentas de pago visibles
               </h2>
-              <p className="text-xs text-[#9e9a90]">
+              <p className="text-xs text-[#64625a]">
                 Los clientes verán estos datos al momento de transferir.
               </p>
             </div>
@@ -518,7 +518,7 @@ export default function AdminSettingsTab({
 
           <div className="mt-4 space-y-3 text-xs">
             <div>
-              <label className="block font-medium text-[#f5f2eb]">Titular de las cuentas</label>
+              <label className="block font-medium text-[#18181b]">Titular de las cuentas</label>
               <input
                 type="text"
                 value={settings.account_holder_name}
@@ -526,12 +526,12 @@ export default function AdminSettingsTab({
                   onSettingsChange({ ...settings, account_holder_name: e.target.value })
                 }
                 placeholder="Ej. Jhonatan Mier"
-                className="mt-1 w-full rounded-lg border border-white/15 bg-[#0a0a0b] px-3 py-2 text-xs outline-none focus:border-[#d4af37]"
+                className="mt-1 w-full rounded-lg border border-stone-300 bg-[#f6f5f2] px-3 py-2 text-xs outline-none focus:border-[#d4af37]"
               />
             </div>
 
             <div>
-              <label className="block font-medium text-[#f5f2eb]">Nequi</label>
+              <label className="block font-medium text-[#18181b]">Nequi</label>
               <input
                 type="text"
                 value={settings.nequi_account}
@@ -539,12 +539,12 @@ export default function AdminSettingsTab({
                   onSettingsChange({ ...settings, nequi_account: e.target.value })
                 }
                 placeholder="Ej. 300 123 4567 (deja vacío para ocultar)"
-                className="mt-1 w-full rounded-lg border border-white/15 bg-[#0a0a0b] px-3 py-2 text-xs outline-none focus:border-[#d4af37]"
+                className="mt-1 w-full rounded-lg border border-stone-300 bg-[#f6f5f2] px-3 py-2 text-xs outline-none focus:border-[#d4af37]"
               />
             </div>
 
             <div>
-              <label className="block font-medium text-[#f5f2eb]">Bancolombia</label>
+              <label className="block font-medium text-[#18181b]">Bancolombia</label>
               <input
                 type="text"
                 value={settings.bancolombia_account}
@@ -552,12 +552,12 @@ export default function AdminSettingsTab({
                   onSettingsChange({ ...settings, bancolombia_account: e.target.value })
                 }
                 placeholder="Ej. Ahorros · 000-123456-78 (deja vacío para ocultar)"
-                className="mt-1 w-full rounded-lg border border-white/15 bg-[#0a0a0b] px-3 py-2 text-xs outline-none focus:border-[#d4af37]"
+                className="mt-1 w-full rounded-lg border border-stone-300 bg-[#f6f5f2] px-3 py-2 text-xs outline-none focus:border-[#d4af37]"
               />
             </div>
 
             <div>
-              <label className="block font-medium text-[#f5f2eb]">Daviplata</label>
+              <label className="block font-medium text-[#18181b]">Daviplata</label>
               <input
                 type="text"
                 value={settings.daviplata_account}
@@ -565,16 +565,16 @@ export default function AdminSettingsTab({
                   onSettingsChange({ ...settings, daviplata_account: e.target.value })
                 }
                 placeholder="Ej. 300 123 4567 (deja vacío para ocultar)"
-                className="mt-1 w-full rounded-lg border border-white/15 bg-[#0a0a0b] px-3 py-2 text-xs outline-none focus:border-[#d4af37]"
+                className="mt-1 w-full rounded-lg border border-stone-300 bg-[#f6f5f2] px-3 py-2 text-xs outline-none focus:border-[#d4af37]"
               />
             </div>
           </div>
 
           <div className="mt-5 flex items-center justify-between gap-2">
             {settingsSavedMsg ? (
-              <span className="text-xs text-emerald-400">{settingsSavedMsg}</span>
+              <span className="text-xs text-emerald-700">{settingsSavedMsg}</span>
             ) : (
-              <span className="text-[11px] text-[#9e9a90]">
+              <span className="text-[11px] text-[#64625a]">
                 Guarda WhatsApp + cuentas juntas
               </span>
             )}
@@ -591,14 +591,14 @@ export default function AdminSettingsTab({
         </section>
 
         {/* Admin Credentials Security */}
-        <section className="rounded-xl border border-white/10 bg-[#131316] p-5">
-          <div className="flex items-center gap-2 border-b border-white/10 pb-4">
+        <section className="rounded-xl border border-stone-200 bg-white shadow-xs p-5">
+          <div className="flex items-center gap-2 border-b border-stone-200 pb-4">
             <KeyRound className="h-5 w-5 text-[#d4af37]" />
             <div>
-              <h2 className="font-display text-2xl font-semibold text-[#f5f2eb]">
+              <h2 className="font-display text-2xl font-semibold text-[#18181b]">
                 Acceso y contraseña del panel
               </h2>
-              <p className="text-xs text-[#9e9a90]">
+              <p className="text-xs text-[#64625a]">
                 Cambia el correo o contraseña antes de publicar en internet.
               </p>
             </div>
@@ -606,17 +606,17 @@ export default function AdminSettingsTab({
 
           <form onSubmit={handleSaveCredentials} className="mt-4 space-y-3 text-xs">
             <div>
-              <label className="block font-medium text-[#f5f2eb]">Correo de ingreso</label>
+              <label className="block font-medium text-[#18181b]">Correo de ingreso</label>
               <input
                 type="email"
                 required
                 value={newEmail}
                 onChange={(e) => setNewEmail(e.target.value)}
-                className="mt-1 w-full rounded-lg border border-white/15 bg-[#0a0a0b] px-3 py-2 text-xs outline-none focus:border-[#d4af37]"
+                className="mt-1 w-full rounded-lg border border-stone-300 bg-[#f6f5f2] px-3 py-2 text-xs outline-none focus:border-[#d4af37]"
               />
             </div>
             <div>
-              <label className="block font-medium text-[#f5f2eb]">
+              <label className="block font-medium text-[#18181b]">
                 Nueva contraseña (mín. 6 caracteres)
               </label>
               <input
@@ -624,11 +624,11 @@ export default function AdminSettingsTab({
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
                 placeholder="Déjalo vacío si solo cambias el correo"
-                className="mt-1 w-full rounded-lg border border-white/15 bg-[#0a0a0b] px-3 py-2 text-xs outline-none focus:border-[#d4af37]"
+                className="mt-1 w-full rounded-lg border border-stone-300 bg-[#f6f5f2] px-3 py-2 text-xs outline-none focus:border-[#d4af37]"
               />
             </div>
             <div>
-              <label className="block font-medium text-[#f5f2eb]">
+              <label className="block font-medium text-[#18181b]">
                 Contraseña actual *
               </label>
               <input
@@ -637,18 +637,18 @@ export default function AdminSettingsTab({
                 value={currentPassword}
                 onChange={(e) => setCurrentPassword(e.target.value)}
                 placeholder="Confirma tu contraseña actual"
-                className="mt-1 w-full rounded-lg border border-white/15 bg-[#0a0a0b] px-3 py-2 text-xs outline-none focus:border-[#d4af37]"
+                className="mt-1 w-full rounded-lg border border-stone-300 bg-[#f6f5f2] px-3 py-2 text-xs outline-none focus:border-[#d4af37]"
               />
             </div>
 
-            {credsErr && <p className="text-xs text-red-400">{credsErr}</p>}
-            {credsMsg && <p className="text-xs text-emerald-400">{credsMsg}</p>}
+            {credsErr && <p className="text-xs text-red-600">{credsErr}</p>}
+            {credsMsg && <p className="text-xs text-emerald-700">{credsMsg}</p>}
 
             <div className="flex justify-end pt-1">
               <button
                 type="submit"
                 disabled={savingCreds || !currentPassword}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-[#d4af37]/45 bg-[#d4af37]/15 px-4 py-2 text-xs font-semibold text-[#e8c868] hover:bg-[#d4af37]/25 disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[#d4af37]/45 bg-[#d4af37]/15 px-4 py-2 text-xs font-semibold text-[#9a7414] hover:bg-[#d4af37]/25 disabled:opacity-50"
               >
                 <KeyRound className="h-3.5 w-3.5" />
                 {savingCreds ? "Actualizando..." : "Actualizar acceso"}

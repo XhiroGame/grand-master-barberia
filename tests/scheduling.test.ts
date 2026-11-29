@@ -543,7 +543,7 @@ describe("Módulo de Disponibilidad, Bloqueos y Cancelación de Citas", () => {
     expect(cal.appointments.some((a) => a.status === "cancelled_by_client")).toBe(true);
   });
 
-  it("configura Grand Master con Jhonatan Mier, corte mínimo $25.000 COP y comprobante de pago adjunto", () => {
+  it("configura GrandMaster con Jhonatan Mier, corte mínimo $25.000 COP y comprobante de pago adjunto", () => {
     const barbers = listBarbers();
     expect(barbers).toHaveLength(1);
     expect(barbers[0].name).toBe("Jhonatan Mier");

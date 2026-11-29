@@ -47,12 +47,12 @@ export default function QrPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#0a0a0b] px-4 py-8 text-[#f5f2eb]">
+    <div className="min-h-screen bg-[#f6f5f2] px-4 py-8 text-[#18181b]">
       <div className="mx-auto max-w-lg">
         <div className="no-print mb-6 flex items-center justify-between">
           <Link
             href="/"
-            className="inline-flex items-center gap-2 text-sm text-[#9e9a90] hover:text-[#e8c868]"
+            className="inline-flex items-center gap-2 text-sm text-[#64625a] hover:text-[#9a7414]"
           >
             <ArrowLeft className="h-4 w-4" />
             Volver al agendamiento
@@ -61,7 +61,7 @@ export default function QrPage() {
             <button
               type="button"
               onClick={handleCopy}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#d4af37]/35 px-3 py-2 text-xs font-medium text-[#e8c868] hover:bg-[#1a1a1f]"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#d4af37]/35 px-3 py-2 text-xs font-medium text-[#9a7414] hover:bg-[#e6e4dc]"
             >
               {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
               {copied ? "Copiado" : "Copiar enlace"}
@@ -77,15 +77,23 @@ export default function QrPage() {
           </div>
         </div>
 
-        <div className="rounded-2xl border border-[#d4af37]/45 bg-[#131316] p-8 text-center shadow-2xl">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl border border-[#d4af37]/50 bg-[#0a0a0b] text-[#d4af37]">
-            <Scissors className="h-6 w-6" />
+        <div className="rounded-2xl border border-[#d4af37]/45 bg-white p-8 text-center shadow-xl">
+          <div className="mx-auto h-32 w-48 overflow-hidden rounded-2xl border border-[#d4af37]/45 bg-[#141417] shadow-md">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/grandmaster-logo.jpg"
+              alt="GrandMaster Logo"
+              className="h-full w-full object-cover"
+            />
           </div>
-          <h1 className="font-display mt-4 text-4xl font-semibold text-[#f5f2eb]">
-            Grand Master
+          <h1 className="font-display mt-4 text-4xl font-bold text-[#18181b]">
+            GrandMaster
           </h1>
-          <p className="mt-0.5 text-xs text-[#9e9a90]">Barbería · Jhonatan Mier</p>
-          <p className="mt-2 text-sm text-[#e8c868]">
+          <p className="mt-0.5 text-[11px] font-semibold tracking-[0.2em] text-[#9a7414] uppercase">
+            Calidad · Estilo · Elegancia
+          </p>
+          <p className="mt-1 text-xs text-[#64625a]">Barbería · Jhonatan Mier</p>
+          <p className="mt-2 text-sm font-medium text-[#9a7414]">
             Escanea el código QR para agendar tu cita
           </p>
 
@@ -102,14 +110,14 @@ export default function QrPage() {
             )}
           </div>
 
-          <p className="mt-5 text-xs text-[#9e9a90]">
+          <p className="mt-5 text-xs text-[#64625a]">
             {hoursSummary}
           </p>
-          <p className="mt-1 text-xs font-medium text-[#e8c868]/90">
+          <p className="mt-1 text-xs font-medium text-[#9a7414]">
             Apunta la cámara de tu celular al código QR para reservar
           </p>
           {bookingUrl && (
-            <p className="no-print mt-3 break-all text-[11px] text-[#9e9a90]/70">
+            <p className="no-print mt-3 break-all text-[11px] text-[#64625a]/75">
               Enlace activo: {bookingUrl}
             </p>
           )}

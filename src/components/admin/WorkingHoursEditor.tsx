@@ -146,15 +146,15 @@ export default function WorkingHoursEditor({
   }
 
   return (
-    <section className="rounded-xl border border-[#d4af37]/20 bg-[#131316] p-5">
-      <div className="flex items-center justify-between gap-2 border-b border-white/10 pb-4">
+    <section className="rounded-xl border border-[#d4af37]/20 bg-white shadow-xs p-5">
+      <div className="flex items-center justify-between gap-2 border-b border-stone-200 pb-4">
         <div className="flex items-center gap-2">
           <Clock className="h-5 w-5 text-[#d4af37]" />
           <div>
-            <h2 className="font-display text-2xl font-semibold text-[#f5f2eb]">
+            <h2 className="font-display text-2xl font-semibold text-[#18181b]">
               Horario laboral base
             </h2>
-            <p className="text-xs text-[#9e9a90]">
+            <p className="text-xs text-[#64625a]">
               Cambia varios días a la vez o ajusta cada día en 1 toque.
             </p>
           </div>
@@ -162,8 +162,8 @@ export default function WorkingHoursEditor({
       </div>
 
       {/* Bulk Quick Editor */}
-      <div className="mt-4 rounded-xl border border-[#d4af37]/25 bg-[#0f0f12] p-3.5 text-xs">
-        <div className="flex items-center gap-1.5 font-semibold text-[#e8c868]">
+      <div className="mt-4 rounded-xl border border-[#d4af37]/25 bg-[#f1f0ec] p-3.5 text-xs">
+        <div className="flex items-center gap-1.5 font-semibold text-[#9a7414]">
           <Sparkles className="h-3.5 w-3.5" />
           Cambio rápido (varios días a la vez)
         </div>
@@ -175,7 +175,7 @@ export default function WorkingHoursEditor({
               key={p.label}
               type="button"
               onClick={() => applyBulkToMonSat(p.start, p.end)}
-              className="rounded-full border border-white/15 bg-[#16161b] px-2.5 py-1 text-[11px] text-[#f5f2eb]/90 transition hover:border-[#d4af37]/60 hover:text-[#e8c868]"
+              className="rounded-full border border-stone-300 bg-[#eae8e1] px-2.5 py-1 text-[11px] text-[#18181b]/90 transition hover:border-[#d4af37]/60 hover:text-[#9a7414]"
             >
               Lun–Sáb · {p.label}
             </button>
@@ -192,7 +192,7 @@ export default function WorkingHoursEditor({
               setBulkStart(pair.start);
               setBulkEnd(pair.end);
             }}
-            className="rounded-lg border border-white/15 bg-[#0a0a0b] px-2.5 py-1.5 text-xs text-[#f5f2eb] outline-none focus:border-[#d4af37]"
+            className="rounded-lg border border-stone-300 bg-[#f6f5f2] px-2.5 py-1.5 text-xs text-[#18181b] outline-none focus:border-[#d4af37]"
           >
             {buildTimeOptions(bulkStart).map((t) => (
               <option key={t} value={t}>
@@ -200,7 +200,7 @@ export default function WorkingHoursEditor({
               </option>
             ))}
           </select>
-          <span className="text-[#9e9a90]">a</span>
+          <span className="text-[#64625a]">a</span>
           <select
             aria-label="Hora de cierre general"
             value={bulkEnd}
@@ -209,7 +209,7 @@ export default function WorkingHoursEditor({
               setBulkStart(pair.start);
               setBulkEnd(pair.end);
             }}
-            className="rounded-lg border border-white/15 bg-[#0a0a0b] px-2.5 py-1.5 text-xs text-[#f5f2eb] outline-none focus:border-[#d4af37]"
+            className="rounded-lg border border-stone-300 bg-[#f6f5f2] px-2.5 py-1.5 text-xs text-[#18181b] outline-none focus:border-[#d4af37]"
           >
             {buildTimeOptions(bulkEnd)
               .filter((t) => t > bulkStart)
@@ -230,14 +230,14 @@ export default function WorkingHoursEditor({
           <button
             type="button"
             onClick={() => applyBulkToMonSat()}
-            className="rounded-lg border border-[#d4af37]/45 bg-[#d4af37]/15 px-2.5 py-1.5 text-[11px] font-semibold text-[#e8c868] hover:bg-[#d4af37]/25"
+            className="rounded-lg border border-[#d4af37]/45 bg-[#d4af37]/15 px-2.5 py-1.5 text-[11px] font-semibold text-[#9a7414] hover:bg-[#d4af37]/25"
           >
             Aplicar a Lun–Sáb
           </button>
           <button
             type="button"
             onClick={() => applyBulkToActive()}
-            className="rounded-lg border border-white/15 bg-white/5 px-2.5 py-1.5 text-[11px] text-[#f5f2eb]/85 hover:border-[#d4af37]/40 hover:text-[#e8c868]"
+            className="rounded-lg border border-stone-300 bg-stone-200/60 px-2.5 py-1.5 text-[11px] text-[#18181b]/85 hover:border-[#d4af37]/40 hover:text-[#9a7414]"
           >
             Solo días abiertos
           </button>
@@ -253,8 +253,8 @@ export default function WorkingHoursEditor({
               key={wh.day_of_week}
               className={`flex flex-wrap items-center justify-between gap-2 rounded-lg border px-3 py-2 text-xs transition ${
                 isOpen
-                  ? "border-white/10 bg-[#0f0f12]"
-                  : "border-white/5 bg-[#0c0c0f] opacity-75"
+                  ? "border-stone-200 bg-[#f1f0ec]"
+                  : "border-stone-200/80 bg-[#efeee8] opacity-75"
               }`}
             >
               <div className="flex items-center gap-2.5">
@@ -263,13 +263,13 @@ export default function WorkingHoursEditor({
                   onClick={() => handleDayToggle(wh.day_of_week)}
                   className={`rounded-full border px-2.5 py-0.5 text-[10px] font-semibold transition ${
                     isOpen
-                      ? "border-emerald-500/45 bg-emerald-500/15 text-emerald-300"
-                      : "border-white/15 bg-white/5 text-[#9e9a90] hover:border-white/30"
+                      ? "border-emerald-500/45 bg-emerald-500/15 text-emerald-700"
+                      : "border-stone-300 bg-stone-200/60 text-[#64625a] hover:border-stone-400"
                   }`}
                 >
                   {isOpen ? "Abierto" : "Cerrado"}
                 </button>
-                <span className="min-w-[78px] font-medium text-[#f5f2eb]">
+                <span className="min-w-[78px] font-medium text-[#18181b]">
                   {DAY_NAMES_ES[wh.day_of_week]}
                 </span>
               </div>
@@ -282,7 +282,7 @@ export default function WorkingHoursEditor({
                     onChange={(e) =>
                       handleDayTimeChange(wh.day_of_week, "start_time", e.target.value)
                     }
-                    className="rounded-md border border-white/15 bg-[#0a0a0b] px-2 py-1 text-xs text-[#f5f2eb] outline-none focus:border-[#d4af37]"
+                    className="rounded-md border border-stone-300 bg-[#f6f5f2] px-2 py-1 text-xs text-[#18181b] outline-none focus:border-[#d4af37]"
                   >
                     {buildTimeOptions(wh.start_time).map((t) => (
                       <option key={t} value={t}>
@@ -290,14 +290,14 @@ export default function WorkingHoursEditor({
                       </option>
                     ))}
                   </select>
-                  <span className="text-[#9e9a90]">a</span>
+                  <span className="text-[#64625a]">a</span>
                   <select
                     aria-label={`Cierre ${DAY_NAMES_ES[wh.day_of_week]}`}
                     value={wh.end_time}
                     onChange={(e) =>
                       handleDayTimeChange(wh.day_of_week, "end_time", e.target.value)
                     }
-                    className="rounded-md border border-white/15 bg-[#0a0a0b] px-2 py-1 text-xs text-[#f5f2eb] outline-none focus:border-[#d4af37]"
+                    className="rounded-md border border-stone-300 bg-[#f6f5f2] px-2 py-1 text-xs text-[#18181b] outline-none focus:border-[#d4af37]"
                   >
                     {buildTimeOptions(wh.end_time)
                       .filter((t) => t > wh.start_time)
@@ -311,13 +311,13 @@ export default function WorkingHoursEditor({
                     type="button"
                     title="Copiar este horario a todos los días abiertos"
                     onClick={() => applyBulkToActive(wh.start_time, wh.end_time)}
-                    className="rounded-md border border-white/10 p-1 text-[#9e9a90] transition hover:border-[#d4af37]/50 hover:text-[#e8c868]"
+                    className="rounded-md border border-stone-200 p-1 text-[#64625a] transition hover:border-[#d4af37]/50 hover:text-[#9a7414]"
                   >
                     <Copy className="h-3.5 w-3.5" />
                   </button>
                 </div>
               ) : (
-                <span className="text-[11px] text-[#9e9a90]/70">No labora</span>
+                <span className="text-[11px] text-[#64625a]/75">No labora</span>
               )}
             </div>
           );
@@ -326,11 +326,11 @@ export default function WorkingHoursEditor({
 
       <div className="mt-5 flex items-center justify-between gap-2">
         {dirty ? (
-          <span className="text-xs font-medium text-amber-300">
+          <span className="text-xs font-medium text-amber-700">
             Tienes cambios sin guardar
           </span>
         ) : savedMsg ? (
-          <span className="text-xs text-emerald-400">{savedMsg}</span>
+          <span className="text-xs text-emerald-700">{savedMsg}</span>
         ) : (
           <span />
         )}

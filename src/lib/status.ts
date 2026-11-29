@@ -14,46 +14,46 @@ export const APPOINTMENT_STATUS_META: Record<AppointmentStatus, StatusStyle> = {
     label: "Confirmada",
     shortLabel: "Confirmada",
     badgeClass:
-      "bg-emerald-500/15 text-emerald-300 border border-emerald-500/40",
+      "bg-emerald-500/15 text-emerald-800 border border-emerald-600/35",
     calendarClass:
-      "bg-emerald-500/18 border-l-4 border-emerald-400 text-emerald-100 hover:bg-emerald-500/28",
-    dotColor: "#10B981",
+      "bg-emerald-50 border-l-4 border-emerald-600 text-emerald-950 hover:bg-emerald-100/80 shadow-xs",
+    dotColor: "#059669",
     description: "Cita aprobada con pago verificado y horario reservado.",
   },
   pending_review: {
     label: "Pendiente de revisión",
     shortLabel: "Pendiente",
-    badgeClass: "bg-amber-500/15 text-amber-300 border border-amber-500/40",
+    badgeClass: "bg-amber-500/15 text-amber-800 border border-amber-600/35",
     calendarClass:
-      "bg-amber-500/18 border-l-4 border-amber-400 text-amber-100 hover:bg-amber-500/28",
-    dotColor: "#F59E0B",
+      "bg-amber-50 border-l-4 border-amber-500 text-amber-950 hover:bg-amber-100/80 shadow-xs",
+    dotColor: "#D97706",
     description: "Solicitud recibida esperando verificación de pago.",
   },
   rejected: {
     label: "Rechazada",
     shortLabel: "Rechazada",
-    badgeClass: "bg-red-500/15 text-red-300 border border-red-500/40",
+    badgeClass: "bg-red-500/12 text-red-800 border border-red-600/35",
     calendarClass:
-      "bg-red-500/15 border-l-4 border-red-400 text-red-200/90 hover:bg-red-500/25 opacity-80",
-    dotColor: "#EF4444",
+      "bg-red-50 border-l-4 border-red-500 text-red-900 hover:bg-red-100/70 opacity-85",
+    dotColor: "#DC2626",
     description: "Solicitud rechazada; el horario quedó liberado.",
   },
   cancelled_by_client: {
     label: "Cancelada por el cliente",
     shortLabel: "Canc. cliente",
-    badgeClass: "bg-sky-500/15 text-sky-300 border border-sky-500/40",
+    badgeClass: "bg-sky-500/15 text-sky-800 border border-sky-600/35",
     calendarClass:
-      "bg-sky-500/15 border-l-4 border-sky-400 text-sky-200/90 hover:bg-sky-500/25 opacity-85",
-    dotColor: "#38BDF8",
+      "bg-sky-50 border-l-4 border-sky-500 text-sky-950 hover:bg-sky-100/70 opacity-90",
+    dotColor: "#0284C7",
     description: "El cliente canceló la reserva; el horario quedó liberado.",
   },
   cancelled_by_barber: {
     label: "Cancelada por barbero",
     shortLabel: "Canc. barbero",
-    badgeClass: "bg-purple-500/15 text-purple-300 border border-purple-500/40",
+    badgeClass: "bg-purple-500/15 text-purple-800 border border-purple-600/35",
     calendarClass:
-      "bg-purple-500/18 border-l-4 border-purple-400 text-purple-100 hover:bg-purple-500/28",
-    dotColor: "#A855F7",
+      "bg-purple-50 border-l-4 border-purple-600 text-purple-950 hover:bg-purple-100/80",
+    dotColor: "#7E22CE",
     description:
       "Cancelada por el barbero/administrador. Permite notificar al cliente por WhatsApp.",
   },
@@ -62,9 +62,9 @@ export const APPOINTMENT_STATUS_META: Record<AppointmentStatus, StatusStyle> = {
 export const BLOCKED_STATUS_META: StatusStyle = {
   label: "Horario bloqueado",
   shortLabel: "Bloqueado",
-  badgeClass: "bg-rose-500/15 text-rose-300 border border-rose-400/50",
-  calendarClass: "blocked-stripe border-l-4 border-rose-400 text-rose-100",
-  dotColor: "#FB7185",
+  badgeClass: "bg-rose-500/15 text-rose-800 border border-rose-500/45",
+  calendarClass: "blocked-stripe border-l-4 border-rose-500 text-rose-950",
+  dotColor: "#E11D48",
   description: "Franja bloqueada por el barbero. No disponible para clientes.",
 };
 

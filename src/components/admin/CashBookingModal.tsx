@@ -128,17 +128,17 @@ export default function CashBookingModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/80 p-4 backdrop-blur-sm">
-      <div className="my-6 w-full max-w-lg rounded-2xl border border-[#d4af37]/35 bg-[#131316] p-5 shadow-2xl sm:p-6">
-        <div className="flex items-start justify-between border-b border-white/10 pb-3.5">
+      <div className="my-6 w-full max-w-lg rounded-2xl border border-[#d4af37]/35 bg-white shadow-xs p-5 shadow-2xl sm:p-6">
+        <div className="flex items-start justify-between border-b border-stone-200 pb-3.5">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-emerald-500/40 bg-emerald-500/15 text-emerald-300">
+            <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-emerald-500/40 bg-emerald-500/15 text-emerald-700">
               <Banknote className="h-5 w-5" />
             </div>
             <div>
-              <h2 className="font-display text-2xl font-semibold text-[#f5f2eb]">
+              <h2 className="font-display text-2xl font-semibold text-[#18181b]">
                 Nueva cita pagada en persona
               </h2>
-              <p className="text-xs text-[#9e9a90]">
+              <p className="text-xs text-[#64625a]">
                 Separa y confirma al instante cuando el cliente te paga en efectivo.
               </p>
             </div>
@@ -146,7 +146,7 @@ export default function CashBookingModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg p-1 text-[#9e9a90] hover:text-white"
+            className="rounded-lg p-1 text-[#64625a] hover:text-[#18181b]"
           >
             <X className="h-5 w-5" />
           </button>
@@ -154,7 +154,7 @@ export default function CashBookingModal({
 
         <form onSubmit={handleSubmit} className="mt-4 space-y-4 text-xs">
           {error && (
-            <div className="flex items-start gap-2 rounded-lg border border-red-500/40 bg-red-500/10 p-3 text-red-300">
+            <div className="flex items-start gap-2 rounded-lg border border-red-500/40 bg-red-500/10 p-3 text-red-700">
               <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
               <span>{error}</span>
             </div>
@@ -174,12 +174,12 @@ export default function CashBookingModal({
                   }}
                   className={`rounded-xl border p-3 text-left transition ${
                     active
-                      ? "border-[#d4af37] bg-[#d4af37]/15 text-[#f5f2eb]"
-                      : "border-white/10 bg-[#0a0a0b] text-[#9e9a90]"
+                      ? "border-[#d4af37] bg-[#d4af37]/15 text-[#18181b]"
+                      : "border-stone-200 bg-[#f6f5f2] text-[#64625a]"
                   }`}
                 >
-                  <span className="block font-semibold text-[#f5f2eb]">{s.name}</span>
-                  <span className="tabular-nums text-[#e8c868]">
+                  <span className="block font-semibold text-[#18181b]">{s.name}</span>
+                  <span className="tabular-nums text-[#9a7414]">
                     {formatCurrencyCOP(s.price)}
                   </span>
                 </button>
@@ -190,7 +190,7 @@ export default function CashBookingModal({
           {/* Day */}
           <div>
             <div className="flex items-center justify-between">
-              <label className="font-medium text-[#9e9a90]">Día ({formatDateSpanish(date)})</label>
+              <label className="font-medium text-[#64625a]">Día ({formatDateSpanish(date)})</label>
               <input
                 type="date"
                 min={formatDateYMD(new Date())}
@@ -200,7 +200,7 @@ export default function CashBookingModal({
                   setDate(e.target.value);
                   loadSlots(serviceId, e.target.value);
                 }}
-                className="rounded border border-white/15 bg-[#0a0a0b] px-2 py-1 text-xs outline-none focus:border-[#d4af37]"
+                className="rounded border border-stone-300 bg-[#f6f5f2] px-2 py-1 text-xs outline-none focus:border-[#d4af37]"
               />
             </div>
             <div className="mt-2 grid grid-cols-7 gap-1.5">
@@ -218,7 +218,7 @@ export default function CashBookingModal({
                     className={`flex flex-col items-center rounded-lg border py-1.5 transition ${
                       active
                         ? "border-[#d4af37] bg-[#d4af37] font-bold text-[#0a0a0b]"
-                        : "border-white/10 bg-[#0a0a0b] text-[#f5f2eb]"
+                        : "border-stone-200 bg-[#f6f5f2] text-[#18181b]"
                     }`}
                   >
                     <span className="text-[10px] opacity-80">
@@ -233,11 +233,11 @@ export default function CashBookingModal({
 
           {/* Time Slot */}
           <div>
-            <label className="block font-medium text-[#9e9a90]">Hora disponible</label>
+            <label className="block font-medium text-[#64625a]">Hora disponible</label>
             {loadingSlots ? (
-              <p className="mt-2 text-[#9e9a90]">Cargando horarios...</p>
+              <p className="mt-2 text-[#64625a]">Cargando horarios...</p>
             ) : slots.length === 0 ? (
-              <p className="mt-2 rounded-lg border border-white/10 bg-[#0a0a0b] p-3 text-[#9e9a90]">
+              <p className="mt-2 rounded-lg border border-stone-200 bg-[#f6f5f2] p-3 text-[#64625a]">
                 No hay cupos disponibles en esta fecha.
               </p>
             ) : (
@@ -252,7 +252,7 @@ export default function CashBookingModal({
                       className={`tabular-nums rounded-lg border py-2 font-medium transition ${
                         active
                           ? "border-[#d4af37] bg-[#d4af37] font-bold text-[#0a0a0b]"
-                          : "border-white/10 bg-[#0a0a0b] text-[#f5f2eb]"
+                          : "border-stone-200 bg-[#f6f5f2] text-[#18181b]"
                       }`}
                     >
                       {formatTime12h(slot.start_time)}
@@ -266,18 +266,18 @@ export default function CashBookingModal({
           {/* Client Name & Phone */}
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
-              <label className="block font-medium text-[#f5f2eb]">Nombre del cliente *</label>
+              <label className="block font-medium text-[#18181b]">Nombre del cliente *</label>
               <input
                 type="text"
                 required
                 value={clientName}
                 onChange={(e) => setClientName(e.target.value)}
                 placeholder="Ej. Carlos Gómez"
-                className="mt-1 w-full rounded-lg border border-white/15 bg-[#0a0a0b] px-3 py-2 text-xs outline-none focus:border-[#d4af37]"
+                className="mt-1 w-full rounded-lg border border-stone-300 bg-[#f6f5f2] px-3 py-2 text-xs outline-none focus:border-[#d4af37]"
               />
             </div>
             <div>
-              <label className="block font-medium text-[#f5f2eb]">
+              <label className="block font-medium text-[#18181b]">
                 WhatsApp (10 dígitos) *
               </label>
               <input
@@ -291,16 +291,16 @@ export default function CashBookingModal({
                   setClientPhone(e.target.value.replace(/\D/g, "").slice(0, 10))
                 }
                 placeholder="Ej. 3114567890"
-                className="mt-1 w-full rounded-lg border border-white/15 bg-[#0a0a0b] px-3 py-2 text-xs outline-none focus:border-[#d4af37]"
+                className="mt-1 w-full rounded-lg border border-stone-300 bg-[#f6f5f2] px-3 py-2 text-xs outline-none focus:border-[#d4af37]"
               />
             </div>
           </div>
 
-          <div className="flex justify-end gap-2 border-t border-white/10 pt-4">
+          <div className="flex justify-end gap-2 border-t border-stone-200 pt-4">
             <button
               type="button"
               onClick={onClose}
-              className="rounded-lg border border-white/15 px-4 py-2 text-xs text-[#f5f2eb]"
+              className="rounded-lg border border-stone-300 px-4 py-2 text-xs text-[#18181b]"
             >
               Cancelar
             </button>

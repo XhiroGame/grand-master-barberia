@@ -172,7 +172,7 @@ export default function AdminCalendarView({
   return (
     <div className="space-y-4">
       {/* Calendar Controls Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#d4af37]/20 bg-[#131316] p-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#d4af37]/20 bg-white shadow-xs p-4">
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
@@ -184,7 +184,7 @@ export default function AdminCalendarView({
                 jumpToDate(prev);
               }
             }}
-            className="rounded-lg border border-white/15 bg-[#0a0a0b] p-2 text-[#f5f2eb] hover:border-[#d4af37]/50"
+            className="rounded-lg border border-stone-300 bg-[#f6f5f2] p-2 text-[#18181b] hover:border-[#d4af37]/50"
             aria-label="Periodo anterior"
           >
             <ChevronLeft className="h-4 w-4" />
@@ -192,7 +192,7 @@ export default function AdminCalendarView({
           <button
             type="button"
             onClick={() => jumpToDate(formatDateYMD(new Date()))}
-            className="rounded-lg border border-[#d4af37]/35 bg-[#0a0a0b] px-3 py-2 text-xs font-medium text-[#e8c868] hover:bg-[#1a1a1f]"
+            className="rounded-lg border border-[#d4af37]/35 bg-[#f6f5f2] px-3 py-2 text-xs font-medium text-[#9a7414] hover:bg-[#e6e4dc]"
           >
             Hoy
           </button>
@@ -206,13 +206,13 @@ export default function AdminCalendarView({
                 jumpToDate(next);
               }
             }}
-            className="rounded-lg border border-white/15 bg-[#0a0a0b] p-2 text-[#f5f2eb] hover:border-[#d4af37]/50"
+            className="rounded-lg border border-stone-300 bg-[#f6f5f2] p-2 text-[#18181b] hover:border-[#d4af37]/50"
             aria-label="Periodo siguiente"
           >
             <ChevronRight className="h-4 w-4" />
           </button>
 
-          <label className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-[#0a0a0b] px-2.5 py-1.5 text-xs text-[#9e9a90] focus-within:border-[#d4af37]">
+          <label className="inline-flex items-center gap-1.5 rounded-lg border border-stone-300 bg-[#f6f5f2] px-2.5 py-1.5 text-xs text-[#64625a] focus-within:border-[#d4af37]">
             <Calendar className="h-3.5 w-3.5 text-[#d4af37]" />
             <span className="hidden sm:inline">Ir a:</span>
             <input
@@ -220,11 +220,11 @@ export default function AdminCalendarView({
               value={focusedDate}
               onChange={(e) => jumpToDate(e.target.value)}
               aria-label="Buscar fecha en el calendario"
-              className="bg-transparent text-xs text-[#f5f2eb] outline-none [color-scheme:dark]"
+              className="bg-transparent text-xs text-[#18181b] outline-none [color-scheme:light]"
             />
           </label>
 
-          <h2 className="font-display ml-2 text-xl font-semibold text-[#f5f2eb] sm:text-2xl">
+          <h2 className="font-display ml-2 text-xl font-semibold text-[#18181b] sm:text-2xl">
             {viewMode === "week"
               ? `${formatDateShortSpanish(weekStart)} – ${formatDateShortSpanish(addDaysYMD(weekStart, 6))}`
               : formatDateSpanish(focusedDate)}
@@ -232,14 +232,14 @@ export default function AdminCalendarView({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <div className="flex rounded-lg border border-white/10 bg-[#0a0a0b] p-1">
+          <div className="flex rounded-lg border border-stone-200 bg-[#f6f5f2] p-1">
             <button
               type="button"
               onClick={() => setViewMode("week")}
               className={`rounded-md px-3 py-1.5 text-xs font-medium transition ${
                 viewMode === "week"
                   ? "bg-[#d4af37] text-[#0a0a0b]"
-                  : "text-[#9e9a90] hover:text-white"
+                  : "text-[#64625a] hover:text-[#18181b]"
               }`}
             >
               Semana
@@ -250,7 +250,7 @@ export default function AdminCalendarView({
               className={`rounded-md px-3 py-1.5 text-xs font-medium transition ${
                 viewMode === "day"
                   ? "bg-[#d4af37] text-[#0a0a0b]"
-                  : "text-[#9e9a90] hover:text-white"
+                  : "text-[#64625a] hover:text-[#18181b]"
               }`}
             >
               Día
@@ -269,8 +269,8 @@ export default function AdminCalendarView({
       </div>
 
       {/* 6-State Color Legend & Interactive Filters */}
-      <div className="flex flex-wrap items-center gap-2 rounded-xl border border-white/10 bg-[#131316] px-4 py-3">
-        <span className="mr-1 text-xs font-medium text-[#9e9a90]">Estados:</span>
+      <div className="flex flex-wrap items-center gap-2 rounded-xl border border-stone-200 bg-white shadow-xs px-4 py-3">
+        <span className="mr-1 text-xs font-medium text-[#64625a]">Estados:</span>
         {ALL_STATUSES.map((st) => {
           const meta = APPOINTMENT_STATUS_META[st];
           const active = visibleStatuses[st];
@@ -282,7 +282,7 @@ export default function AdminCalendarView({
               className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs transition ${
                 active
                   ? meta.badgeClass
-                  : "border-white/10 bg-transparent text-[#9e9a90]/50 line-through"
+                  : "border-stone-200 bg-transparent text-[#64625a]/60 line-through"
               }`}
             >
               <span
@@ -300,7 +300,7 @@ export default function AdminCalendarView({
           className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs transition ${
             visibleStatuses.blocked
               ? BLOCKED_STATUS_META.badgeClass
-              : "border-white/10 bg-transparent text-[#9e9a90]/50 line-through"
+              : "border-stone-200 bg-transparent text-[#64625a]/60 line-through"
           }`}
         >
           <Lock className="h-3 w-3" />
@@ -309,12 +309,12 @@ export default function AdminCalendarView({
       </div>
 
       {/* Mobile & Day-View Quick 7-Day Touch Strip + Multi-Week/Date Jump */}
-      <div className="space-y-2 rounded-xl border border-[#d4af37]/20 bg-[#131316] p-2.5 sm:hidden">
+      <div className="space-y-2 rounded-xl border border-[#d4af37]/20 bg-white shadow-xs p-2.5 sm:hidden">
         <div className="flex items-center justify-between gap-1.5">
           <button
             type="button"
             onClick={() => shiftWeek(-7)}
-            className="inline-flex items-center gap-1 rounded-lg border border-white/15 bg-[#0a0a0b] px-2.5 py-1.5 text-[11px] font-medium text-[#f5f2eb] active:scale-[0.98]"
+            className="inline-flex items-center gap-1 rounded-lg border border-stone-300 bg-[#f6f5f2] px-2.5 py-1.5 text-[11px] font-medium text-[#18181b] active:scale-[0.98]"
           >
             <ChevronLeft className="h-3.5 w-3.5 text-[#d4af37]" />
             Sem. ant.
@@ -327,12 +327,12 @@ export default function AdminCalendarView({
               setViewMode("day");
             }}
             aria-label="Elegir cualquier fecha"
-            className="min-w-0 flex-1 rounded-lg border border-[#d4af37]/35 bg-[#0a0a0b] px-2 py-1.5 text-center text-[11px] font-medium text-[#e8c868] outline-none [color-scheme:dark]"
+            className="min-w-0 flex-1 rounded-lg border border-[#d4af37]/35 bg-[#f6f5f2] px-2 py-1.5 text-center text-[11px] font-medium text-[#9a7414] outline-none [color-scheme:light]"
           />
           <button
             type="button"
             onClick={() => shiftWeek(7)}
-            className="inline-flex items-center gap-1 rounded-lg border border-white/15 bg-[#0a0a0b] px-2.5 py-1.5 text-[11px] font-medium text-[#f5f2eb] active:scale-[0.98]"
+            className="inline-flex items-center gap-1 rounded-lg border border-stone-300 bg-[#f6f5f2] px-2.5 py-1.5 text-[11px] font-medium text-[#18181b] active:scale-[0.98]"
           >
             Sem. sig.
             <ChevronRight className="h-3.5 w-3.5 text-[#d4af37]" />
@@ -361,8 +361,8 @@ export default function AdminCalendarView({
                   active
                     ? "border-[#d4af37] bg-[#d4af37] font-bold text-[#0a0a0b]"
                     : isToday
-                      ? "border-[#d4af37]/50 bg-[#d4af37]/10 text-[#e8c868]"
-                      : "border-white/10 bg-[#0f0f12] text-[#f5f2eb]"
+                      ? "border-[#d4af37]/50 bg-[#d4af37]/10 text-[#9a7414]"
+                      : "border-stone-200 bg-[#f1f0ec] text-[#18181b]"
                 }`}
               >
                 <span className="text-[10px] opacity-80">{DAY_SHORT_ES[wd]}</span>
@@ -370,7 +370,7 @@ export default function AdminCalendarView({
                 {count > 0 && (
                   <span
                     className={`mt-0.5 rounded-full px-1.5 text-[9px] font-bold ${
-                      active ? "bg-[#0a0a0b] text-[#e8c868]" : "bg-[#d4af37]/20 text-[#e8c868]"
+                      active ? "bg-[#f6f5f2] text-[#9a7414]" : "bg-[#d4af37]/20 text-[#9a7414]"
                     }`}
                   >
                     {count}
@@ -383,16 +383,16 @@ export default function AdminCalendarView({
       </div>
 
       {/* Calendar Grid */}
-      <div className="overflow-x-auto rounded-xl border border-[#d4af37]/20 bg-[#131316]">
+      <div className="overflow-x-auto rounded-xl border border-[#d4af37]/20 bg-white shadow-xs">
         <div className={viewMode === "week" ? "min-w-[820px]" : "min-w-full"}>
           {/* Column Headers */}
           <div
-            className="grid border-b border-white/10 bg-[#0f0f12]"
+            className="grid border-b border-stone-200 bg-[#f1f0ec]"
             style={{
               gridTemplateColumns: `72px repeat(${visibleDays.length}, minmax(0, 1fr))`,
             }}
           >
-            <div className="border-r border-white/10 p-3 text-center text-[11px] font-medium text-[#9e9a90]">
+            <div className="border-r border-stone-200 p-3 text-center text-[11px] font-medium text-[#64625a]">
               Hora
             </div>
             {visibleDays.map((date) => {
@@ -415,25 +415,25 @@ export default function AdminCalendarView({
                     setFocusedDate(date);
                     if (viewMode === "week") setViewMode("day");
                   }}
-                  className={`border-r border-white/10 p-3 text-left transition last:border-r-0 hover:bg-white/5 ${
+                  className={`border-r border-stone-200 p-3 text-left transition last:border-r-0 hover:bg-stone-200/60 ${
                     isToday ? "bg-[#d4af37]/10" : ""
                   }`}
                 >
                   <div className="flex items-center justify-between gap-1">
-                    <span className="text-xs font-medium text-[#9e9a90]">
+                    <span className="text-xs font-medium text-[#64625a]">
                       {DAY_SHORT_ES[wd]}
                     </span>
                     {isClosed ? (
-                      <span className="rounded bg-white/10 px-1.5 py-0.5 text-[10px] text-[#9e9a90]">
+                      <span className="rounded bg-stone-300/70 px-1.5 py-0.5 text-[10px] text-[#64625a]">
                         Cerrado
                       </span>
                     ) : hasFullDayBlock ? (
-                      <span className="inline-flex items-center gap-0.5 rounded bg-rose-500/20 px-1.5 py-0.5 text-[10px] font-medium text-rose-300">
+                      <span className="inline-flex items-center gap-0.5 rounded bg-rose-500/20 px-1.5 py-0.5 text-[10px] font-medium text-rose-700">
                         <Lock className="h-2.5 w-2.5" />
                         Bloq.
                       </span>
                     ) : dayBlockCount > 0 ? (
-                      <span className="inline-flex items-center gap-0.5 rounded bg-rose-500/15 px-1.5 py-0.5 text-[10px] text-rose-300">
+                      <span className="inline-flex items-center gap-0.5 rounded bg-rose-500/15 px-1.5 py-0.5 text-[10px] text-rose-700">
                         <Lock className="h-2.5 w-2.5" />
                         {dayBlockCount}
                       </span>
@@ -442,13 +442,13 @@ export default function AdminCalendarView({
                   <div className="mt-0.5 flex items-baseline justify-between">
                     <p
                       className={`tabular-nums text-base font-semibold ${
-                        isToday ? "text-[#e8c868]" : "text-[#f5f2eb]"
+                        isToday ? "text-[#9a7414]" : "text-[#18181b]"
                       }`}
                     >
                       {date.slice(8, 10)} / {date.slice(5, 7)}
                     </p>
                     {dayApptCount > 0 && (
-                      <span className="tabular-nums text-[10px] text-[#9e9a90]">
+                      <span className="tabular-nums text-[10px] text-[#64625a]">
                         {dayApptCount} {dayApptCount === 1 ? "cita" : "citas"}
                       </span>
                     )}
@@ -466,12 +466,12 @@ export default function AdminCalendarView({
             }}
           >
             {/* Hours Ruler */}
-            <div className="relative border-r border-white/10 bg-[#0f0f12]" style={{ height: gridHeightPx }}>
+            <div className="relative border-r border-stone-200 bg-[#f1f0ec]" style={{ height: gridHeightPx }}>
               {hours.map((h, idx) => (
                 <div
                   key={h}
                   style={{ top: idx * HOUR_HEIGHT_PX, height: HOUR_HEIGHT_PX }}
-                  className="tabular-nums absolute inset-x-0 border-b border-white/5 pr-2 pt-1 text-right text-[11px] text-[#9e9a90]"
+                  className="tabular-nums absolute inset-x-0 border-b border-stone-200/80 pr-2 pt-1 text-right text-[11px] text-[#64625a]"
                 >
                   {formatTime12h(`${String(h).padStart(2, "0")}:00`)}
                 </div>
@@ -495,8 +495,8 @@ export default function AdminCalendarView({
                 <div
                   key={date}
                   style={{ height: gridHeightPx }}
-                  className={`relative border-r border-white/10 last:border-r-0 ${
-                    isClosed ? "bg-[#0c0c0e]/90" : "bg-[#131316]"
+                  className={`relative border-r border-stone-200 last:border-r-0 ${
+                    isClosed ? "bg-[#0c0c0e]/90" : "bg-white shadow-xs"
                   }`}
                 >
                   {/* Hour horizontal guide lines */}
@@ -504,7 +504,7 @@ export default function AdminCalendarView({
                     <div
                       key={h}
                       style={{ top: idx * HOUR_HEIGHT_PX, height: HOUR_HEIGHT_PX }}
-                      className="pointer-events-none absolute inset-x-0 border-b border-white/5"
+                      className="pointer-events-none absolute inset-x-0 border-b border-stone-200/80"
                     />
                   ))}
 
@@ -525,7 +525,7 @@ export default function AdminCalendarView({
                         style={{ top: top + 1, height: Math.max(28, height - 2) }}
                         className="blocked-stripe absolute inset-x-1 z-10 overflow-hidden rounded-lg border-l-4 px-2 py-1 text-left transition hover:brightness-115"
                       >
-                        <div className="flex items-center gap-1 text-[11px] font-semibold text-rose-200">
+                        <div className="flex items-center gap-1 text-[11px] font-semibold text-rose-800">
                           <Lock className="h-3 w-3 shrink-0" />
                           <span className="truncate">
                             {occ.block_scope === "full_day" ? "Día bloqueado" : "Bloqueado"}
@@ -535,7 +535,7 @@ export default function AdminCalendarView({
                           )}
                         </div>
                         {height >= 44 && (
-                          <p className="truncate text-[10px] text-rose-100/85">
+                          <p className="truncate text-[10px] text-rose-900/85">
                             {occ.reason || "Sin motivo especificado"}
                           </p>
                         )}
@@ -598,17 +598,17 @@ export default function AdminCalendarView({
       {/* Block Detail & Administration Modal */}
       {selectedBlockOcc && selectedRawBlock && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
-          <div className="w-full max-w-md rounded-2xl border border-rose-400/40 bg-[#131316] p-6 shadow-2xl">
-            <div className="flex items-start justify-between border-b border-white/10 pb-4">
+          <div className="w-full max-w-md rounded-2xl border border-rose-400/40 bg-white shadow-xs p-6 shadow-2xl">
+            <div className="flex items-start justify-between border-b border-stone-200 pb-4">
               <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-rose-400/40 bg-rose-500/15 text-rose-300">
+                <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-rose-400/40 bg-rose-500/15 text-rose-700">
                   <Lock className="h-5 w-5" />
                 </div>
                 <div>
-                  <h3 className="font-display text-2xl font-semibold text-[#f5f2eb]">
+                  <h3 className="font-display text-2xl font-semibold text-[#18181b]">
                     Horario bloqueado
                   </h3>
-                  <p className="text-xs text-rose-300">
+                  <p className="text-xs text-rose-700">
                     {selectedRawBlock.block_type === "recurring"
                       ? "Bloqueo recurrente"
                       : "Bloqueo único"}{" "}
@@ -622,7 +622,7 @@ export default function AdminCalendarView({
               <button
                 type="button"
                 onClick={() => setSelectedBlockOcc(null)}
-                className="text-[#9e9a90] hover:text-white"
+                className="text-[#64625a] hover:text-[#18181b]"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -630,12 +630,12 @@ export default function AdminCalendarView({
 
             <dl className="mt-4 space-y-2.5 text-sm">
               <div>
-                <dt className="text-xs text-[#9e9a90]">Barbero</dt>
+                <dt className="text-xs text-[#64625a]">Barbero</dt>
                 <dd className="font-medium">{selectedRawBlock.barber_name}</dd>
               </div>
               <div>
-                <dt className="text-xs text-[#9e9a90]">Franja afectada</dt>
-                <dd className="tabular-nums font-medium text-[#e8c868]">
+                <dt className="text-xs text-[#64625a]">Franja afectada</dt>
+                <dd className="tabular-nums font-medium text-[#9a7414]">
                   {formatDateSpanish(selectedBlockOcc.date)}
                   {selectedRawBlock.block_scope === "time_range" &&
                     ` · ${formatTime12h(selectedBlockOcc.start_datetime.slice(11, 16))} – ${formatTime12h(selectedBlockOcc.end_datetime.slice(11, 16))}`}
@@ -643,8 +643,8 @@ export default function AdminCalendarView({
               </div>
               {selectedRawBlock.block_type === "recurring" && (
                 <div>
-                  <dt className="text-xs text-[#9e9a90]">Recurrencia</dt>
-                  <dd className="text-xs text-[#f5f2eb]">
+                  <dt className="text-xs text-[#64625a]">Recurrencia</dt>
+                  <dd className="text-xs text-[#18181b]">
                     {selectedRawBlock.recurrence_pattern === "daily"
                       ? "Todos los días"
                       : `Semanal: ${(selectedRawBlock.recurrence_days || [])
@@ -657,12 +657,12 @@ export default function AdminCalendarView({
                 </div>
               )}
               <div>
-                <dt className="text-xs text-[#9e9a90]">Motivo del bloqueo</dt>
-                <dd className="mt-1 rounded-lg border border-white/10 bg-[#0a0a0b] p-3 text-xs text-[#f5f2eb]">
+                <dt className="text-xs text-[#64625a]">Motivo del bloqueo</dt>
+                <dd className="mt-1 rounded-lg border border-stone-200 bg-[#f6f5f2] p-3 text-xs text-[#18181b]">
                   {selectedRawBlock.reason || "Sin motivo registrado"}
                 </dd>
               </div>
-              <div className="text-xs text-[#9e9a90]">
+              <div className="text-xs text-[#64625a]">
                 Creado por <strong>{selectedRawBlock.created_by_name}</strong> · Última modificación:{" "}
                 {new Date(selectedRawBlock.updated_at).toLocaleString("es-CO")}
               </div>
@@ -670,14 +670,14 @@ export default function AdminCalendarView({
 
             {confirmDeleteBlock ? (
               <div className="mt-5 rounded-xl border border-red-500/40 bg-red-500/10 p-3.5">
-                <p className="text-xs font-medium text-red-200">
+                <p className="text-xs font-medium text-red-800">
                   ¿Eliminar este bloqueo? El horario volverá a quedar disponible para los clientes.
                 </p>
                 <div className="mt-3 flex justify-end gap-2">
                   <button
                     type="button"
                     onClick={() => setConfirmDeleteBlock(false)}
-                    className="rounded-lg border border-white/15 px-3 py-1.5 text-xs text-[#f5f2eb]"
+                    className="rounded-lg border border-stone-300 px-3 py-1.5 text-xs text-[#18181b]"
                   >
                     Cancelar
                   </button>
@@ -692,11 +692,11 @@ export default function AdminCalendarView({
                 </div>
               </div>
             ) : (
-              <div className="mt-5 flex flex-wrap justify-end gap-2 border-t border-white/10 pt-4">
+              <div className="mt-5 flex flex-wrap justify-end gap-2 border-t border-stone-200 pt-4">
                 <button
                   type="button"
                   onClick={() => setConfirmDeleteBlock(true)}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-red-500/40 bg-red-500/10 px-3.5 py-2 text-xs font-semibold text-red-300 hover:bg-red-500/20"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-red-500/40 bg-red-500/10 px-3.5 py-2 text-xs font-semibold text-red-700 hover:bg-red-500/20"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                   Eliminar bloqueo

@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { GrandMasterCrest } from "../GrandMasterLogo";
 import {
   Banknote,
   BarChart3,
@@ -459,7 +460,7 @@ export default function AdminDashboard() {
       appt.status === "confirmed"
         ? [
           `Hola, ${appt.client_name}.`,
-          `Tu cita en Grand Master Barbería quedó CONFIRMADA.`,
+          `Tu cita en GrandMaster Barbería quedó CONFIRMADA.`,
           `Código: ${appt.booking_code}`,
           `Servicio: ${appt.service_name || "Corte"}`,
           `Fecha y hora: ${formatDateTimeSpanish(appt.start_datetime)}`,
@@ -503,7 +504,7 @@ export default function AdminDashboard() {
     const origin = `${window.location.origin}/`;
     const msg = [
       `Hola ${entry.client_name} ✂️`,
-      `Se acaba de liberar un turno en *Grand Master Barbería* para el *${formatDateSpanish(entry.desired_date)}*.`,
+      `Se acaba de liberar un turno en *GrandMaster Barbería* para el *${formatDateSpanish(entry.desired_date)}*.`,
       entry.preferred_time_note ? `(Tu preferencia anotada: ${entry.preferred_time_note})` : "",
       `Sepáralo antes de que se ocupe aquí: ${origin}`,
     ]
@@ -523,7 +524,7 @@ export default function AdminDashboard() {
 
   if (!authChecked) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#0a0a0b] text-[#9e9a90]">
+      <div className="flex min-h-screen items-center justify-center bg-[#f6f5f2] text-[#64625a]">
         Cargando panel administrativo...
       </div>
     );
@@ -531,30 +532,36 @@ export default function AdminDashboard() {
 
   if (!user) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#0a0a0b] px-4 py-12">
-        <div className="w-full max-w-md rounded-2xl border border-[#d4af37]/35 bg-[#131316] p-8 shadow-2xl">
-          <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#d4af37]/50 bg-[#0a0a0b] text-[#d4af37]">
-              <Scissors className="h-5 w-5" />
+      <div className="flex min-h-screen items-center justify-center bg-[#f6f5f2] px-4 py-12">
+        <div className="w-full max-w-md rounded-2xl border border-[#d4af37]/35 bg-white p-8 shadow-xl">
+          <div className="flex flex-col items-center text-center">
+            <div className="h-28 w-44 overflow-hidden rounded-2xl border border-[#d4af37]/45 bg-[#141417] shadow-md">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/grandmaster-logo.jpg"
+                alt="GrandMaster Logo"
+                className="h-full w-full object-cover"
+              />
             </div>
-            <div>
-              <h1 className="font-display text-3xl font-semibold text-[#f5f2eb]">
-                Grand Master · Admin
-              </h1>
-              <p className="text-xs text-[#9e9a90]">
-                Jhonatan Mier · Gestión de agenda y bloqueos
-              </p>
-            </div>
+            <h1 className="font-display mt-4 text-3xl font-bold text-[#18181b]">
+              GrandMaster · Admin
+            </h1>
+            <p className="mt-0.5 text-[11px] font-semibold tracking-[0.18em] text-[#9a7414] uppercase">
+              Calidad · Estilo · Elegancia
+            </p>
+            <p className="mt-1 text-xs text-[#64625a]">
+              Jhonatan Mier · Gestión de agenda y bloqueos
+            </p>
           </div>
 
           <form onSubmit={handleLogin} className="mt-6 space-y-4">
             {loginError && (
-              <div className="rounded-lg border border-red-500/40 bg-red-500/10 px-3.5 py-2.5 text-xs text-red-300">
+              <div className="rounded-lg border border-red-500/40 bg-red-500/10 px-3.5 py-2.5 text-xs text-red-700">
                 {loginError}
               </div>
             )}
             <div>
-              <label className="block text-xs font-medium text-[#9e9a90]">
+              <label className="block text-xs font-medium text-[#64625a]">
                 Correo del administrador / barbero
               </label>
               <input
@@ -564,11 +571,11 @@ export default function AdminDashboard() {
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="jhonatan@grandmaster.com"
                 autoComplete="email"
-                className="mt-1.5 w-full rounded-lg border border-white/15 bg-[#0a0a0b] px-3.5 py-2.5 text-sm outline-none focus:border-[#d4af37]"
+                className="mt-1.5 w-full rounded-lg border border-stone-300 bg-[#f6f5f2] px-3.5 py-2.5 text-sm outline-none focus:border-[#d4af37]"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-[#9e9a90]">
+              <label className="block text-xs font-medium text-[#64625a]">
                 Contraseña
               </label>
               <input
@@ -578,7 +585,7 @@ export default function AdminDashboard() {
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Ingresa tu contraseña"
                 autoComplete="current-password"
-                className="mt-1.5 w-full rounded-lg border border-white/15 bg-[#0a0a0b] px-3.5 py-2.5 text-sm outline-none focus:border-[#d4af37]"
+                className="mt-1.5 w-full rounded-lg border border-stone-300 bg-[#f6f5f2] px-3.5 py-2.5 text-sm outline-none focus:border-[#d4af37]"
               />
             </div>
             <button
@@ -591,7 +598,7 @@ export default function AdminDashboard() {
           </form>
 
           <div className="mt-5 text-center">
-            <Link href="/" className="text-xs text-[#9e9a90] hover:text-[#e8c868]">
+            <Link href="/" className="text-xs text-[#64625a] hover:text-[#9a7414]">
               ← Volver al portal de clientes
             </Link>
           </div>
@@ -632,28 +639,26 @@ export default function AdminDashboard() {
     .sort((a, b) => b.created_at.localeCompare(a.created_at));
 
   return (
-    <div className="min-h-screen bg-[#0a0a0b] pb-20 text-[#f5f2eb] sm:pb-8">
+    <div className="min-h-screen bg-[#f6f5f2] pb-20 text-[#18181b] sm:pb-8">
       {/* Toast Notification */}
       {toast && (
-        <div className="fixed right-4 bottom-20 z-50 flex items-center gap-2 rounded-xl border border-[#d4af37]/50 bg-[#131316] px-4 py-3 text-sm text-[#e8c868] shadow-2xl sm:bottom-4">
-          <CheckCircle2 className="h-4 w-4 text-emerald-400" />
+        <div className="fixed right-4 bottom-20 z-50 flex items-center gap-2 rounded-xl border border-[#d4af37]/50 bg-white shadow-xs px-4 py-3 text-sm text-[#9a7414] shadow-2xl sm:bottom-4">
+          <CheckCircle2 className="h-4 w-4 text-emerald-700" />
           {toast}
         </div>
       )}
 
       {/* Admin Header */}
-      <header className="sticky top-0 z-30 border-b border-[#d4af37]/20 bg-[#0a0a0b]/95 backdrop-blur-md">
+      <header className="sticky top-0 z-30 border-b border-[#d4af37]/20 bg-white/95 backdrop-blur-md">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-6">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-[#d4af37]/50 bg-[#131316] text-[#d4af37]">
-              <Scissors className="h-5 w-5" />
-            </div>
+            <GrandMasterCrest size="sm" />
             <div>
-              <h1 className="font-display text-2xl font-semibold leading-none text-[#f5f2eb]">
-                Grand Master · Panel Administrativo
+              <h1 className="font-display text-2xl font-bold leading-none text-[#18181b]">
+                GrandMaster · Panel Administrativo
               </h1>
-              <p className="text-xs text-[#9e9a90]">
-                Propietario: <span className="text-[#e8c868]">{user.name}</span>
+              <p className="text-xs text-[#64625a]">
+                Propietario: <span className="font-medium text-[#9a7414]">{user.name}</span>
               </p>
             </div>
           </div>
@@ -664,7 +669,7 @@ export default function AdminDashboard() {
                 value={selectedBarberId}
                 onChange={(e) => setSelectedBarberId(Number(e.target.value))}
                 aria-label="Seleccionar barbero"
-                className="rounded-lg border border-[#d4af37]/30 bg-[#131316] px-3 py-2 text-xs font-medium text-[#f5f2eb] outline-none focus:border-[#d4af37]"
+                className="rounded-lg border border-[#d4af37]/30 bg-white shadow-xs px-3 py-2 text-xs font-medium text-[#18181b] outline-none focus:border-[#d4af37]"
               >
                 {barbers.map((b) => (
                   <option key={b.id} value={b.id}>
@@ -676,14 +681,14 @@ export default function AdminDashboard() {
 
             <Link
               href="/"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 px-3 py-2 text-xs text-[#f5f2eb]/85 hover:border-[#d4af37]/50 hover:text-[#e8c868]"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-stone-300 px-3 py-2 text-xs text-[#18181b]/85 hover:border-[#d4af37]/50 hover:text-[#9a7414]"
             >
               <ExternalLink className="h-3.5 w-3.5" />
               Vista cliente
             </Link>
             <Link
               href="/qr"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 px-3 py-2 text-xs text-[#f5f2eb]/85 hover:border-[#d4af37]/50 hover:text-[#e8c868]"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-stone-300 px-3 py-2 text-xs text-[#18181b]/85 hover:border-[#d4af37]/50 hover:text-[#9a7414]"
             >
               <QrCode className="h-3.5 w-3.5" />
               QR
@@ -691,7 +696,7 @@ export default function AdminDashboard() {
             <button
               type="button"
               onClick={handleLogout}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs text-red-300 hover:bg-red-500/20"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs text-red-700 hover:bg-red-500/20"
             >
               <LogOut className="h-3.5 w-3.5" />
               Salir
@@ -730,8 +735,8 @@ export default function AdminDashboard() {
                 type="button"
                 onClick={() => setActiveTab(tab.id)}
                 className={`inline-flex shrink-0 items-center gap-2 border-b-2 px-4 py-3 text-sm font-medium transition ${active
-                  ? "border-[#d4af37] text-[#e8c868]"
-                  : "border-transparent text-[#9e9a90] hover:text-[#f5f2eb]"
+                  ? "border-[#d4af37] text-[#9a7414]"
+                  : "border-transparent text-[#64625a] hover:text-[#18181b]"
                   }`}
               >
                 <Icon className="h-4 w-4" />
@@ -748,38 +753,38 @@ export default function AdminDashboard() {
           <div className="space-y-4">
             {/* Compact KPI Strip (Agenda only) */}
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-              <div className="rounded-xl border border-emerald-500/25 bg-[#131316] p-4">
-                <p className="text-xs text-[#9e9a90]">Citas confirmadas</p>
-                <p className="tabular-nums mt-1 text-2xl font-bold text-emerald-400">
+              <div className="rounded-xl border border-emerald-500/25 bg-white shadow-xs p-4">
+                <p className="text-xs text-[#64625a]">Citas confirmadas</p>
+                <p className="tabular-nums mt-1 text-2xl font-bold text-emerald-700">
                   {confirmedCount}
                 </p>
               </div>
-              <div className="rounded-xl border border-amber-500/25 bg-[#131316] p-4">
-                <p className="text-xs text-[#9e9a90]">Pendientes de pago</p>
-                <p className="tabular-nums mt-1 text-2xl font-bold text-amber-400">
+              <div className="rounded-xl border border-amber-500/25 bg-white shadow-xs p-4">
+                <p className="text-xs text-[#64625a]">Pendientes de pago</p>
+                <p className="tabular-nums mt-1 text-2xl font-bold text-amber-700">
                   {pendingCount}
                 </p>
               </div>
-              <div className="rounded-xl border border-rose-500/25 bg-[#131316] p-4">
-                <p className="text-xs text-[#9e9a90]">Bloqueos activos</p>
-                <p className="tabular-nums mt-1 text-2xl font-bold text-rose-400">
+              <div className="rounded-xl border border-rose-500/25 bg-white shadow-xs p-4">
+                <p className="text-xs text-[#64625a]">Bloqueos activos</p>
+                <p className="tabular-nums mt-1 text-2xl font-bold text-rose-600">
                   {blocks.length}
                 </p>
               </div>
-              <div className="rounded-xl border border-purple-500/25 bg-[#131316] p-4">
-                <p className="text-xs text-[#9e9a90]">Canceladas por barbero</p>
-                <p className="tabular-nums mt-1 text-2xl font-bold text-purple-400">
+              <div className="rounded-xl border border-purple-500/25 bg-white shadow-xs p-4">
+                <p className="text-xs text-[#64625a]">Canceladas por barbero</p>
+                <p className="tabular-nums mt-1 text-2xl font-bold text-purple-700">
                   {barberCancelledCount}
                 </p>
               </div>
             </div>
 
             {/* 1-Tap Emergency Actions */}
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#d4af37]/20 bg-[#131316] px-4 py-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#d4af37]/20 bg-white shadow-xs px-4 py-3">
               <div className="flex items-center gap-2 text-xs">
                 <Zap className="h-4 w-4 text-[#d4af37]" />
-                <span className="font-semibold text-[#f5f2eb]">Acciones rápidas (1 toque):</span>
-                <span className="hidden text-[#9e9a90] sm:inline">
+                <span className="font-semibold text-[#18181b]">Acciones rápidas (1 toque):</span>
+                <span className="hidden text-[#64625a] sm:inline">
                   Si surge un imprevisto, bloquea y cancela citas en lote con avisos listos de WhatsApp.
                 </span>
               </div>
@@ -795,7 +800,7 @@ export default function AdminDashboard() {
                 <button
                   type="button"
                   onClick={openRestOfTodayBlock}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-rose-500/40 bg-rose-500/12 px-3 py-1.5 text-xs font-medium text-rose-200 transition hover:bg-rose-500/20"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-rose-500/40 bg-rose-500/12 px-3 py-1.5 text-xs font-medium text-rose-800 transition hover:bg-rose-500/20"
                 >
                   <Clock className="h-3.5 w-3.5" />
                   Bloquear resto de hoy
@@ -803,7 +808,7 @@ export default function AdminDashboard() {
                 <button
                   type="button"
                   onClick={openFullDayTodayBlock}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-amber-500/40 bg-amber-500/12 px-3 py-1.5 text-xs font-medium text-amber-200 transition hover:bg-amber-500/20"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-amber-500/40 bg-amber-500/12 px-3 py-1.5 text-xs font-medium text-amber-800 transition hover:bg-amber-500/20"
                 >
                   <CalendarOff className="h-3.5 w-3.5" />
                   Cerrar hoy completo
@@ -812,15 +817,15 @@ export default function AdminDashboard() {
             </div>
 
             {pendingOrOutsideWeek.length > 0 && (
-              <div className="rounded-xl border border-[#d4af37]/30 bg-[#131316] p-4">
+              <div className="rounded-xl border border-[#d4af37]/30 bg-white shadow-xs p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <p className="text-xs font-semibold text-[#e8c868]">
+                  <p className="text-xs font-semibold text-[#9a7414]">
                     Reservas activas — pendientes y confirmadas ({pendingOrOutsideWeek.length})
                   </p>
                   <button
                     type="button"
                     onClick={() => setActiveTab("appointments")}
-                    className="text-xs font-medium text-[#e8c868] hover:underline"
+                    className="text-xs font-medium text-[#9a7414] hover:underline"
                   >
                     Ver todas en Citas y pagos →
                   </button>
@@ -832,15 +837,15 @@ export default function AdminDashboard() {
                     return (
                       <div
                         key={appt.id}
-                        className="flex items-center gap-2 rounded-lg border border-white/10 bg-[#131316] px-3 py-2 text-xs"
+                        className="flex items-center gap-2 rounded-lg border border-stone-200 bg-white shadow-xs px-3 py-2 text-xs"
                       >
                         <button
                           type="button"
                           onClick={() => setSelectedAppt(appt)}
-                          className="text-left hover:text-[#e8c868]"
+                          className="text-left hover:text-[#9a7414]"
                         >
-                          <span className="font-semibold text-[#f5f2eb]">{appt.client_name}</span>
-                          <span className="ml-1.5 tabular-nums text-[#9e9a90]">
+                          <span className="font-semibold text-[#18181b]">{appt.client_name}</span>
+                          <span className="ml-1.5 tabular-nums text-[#64625a]">
                             {formatDateTimeSpanish(appt.start_datetime)}
                           </span>
                           <span
@@ -854,7 +859,7 @@ export default function AdminDashboard() {
                           <button
                             type="button"
                             onClick={() => setWeekStart(getWeekStartMonday(apptDate))}
-                            className="rounded border border-[#d4af37]/40 px-2 py-0.5 text-[10px] font-medium text-[#e8c868] hover:bg-[#d4af37]/15"
+                            className="rounded border border-[#d4af37]/40 px-2 py-0.5 text-[10px] font-medium text-[#9a7414] hover:bg-[#d4af37]/15"
                           >
                             Ir a semana
                           </button>
@@ -895,13 +900,13 @@ export default function AdminDashboard() {
         {activeTab === "blocks" && (
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
             {/* Active Blocks List */}
-            <section className="rounded-xl border border-[#d4af37]/20 bg-[#131316] p-5 lg:col-span-7">
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4">
+            <section className="rounded-xl border border-[#d4af37]/20 bg-white shadow-xs p-5 lg:col-span-7">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-stone-200 pb-4">
                 <div>
-                  <h2 className="font-display text-2xl font-semibold text-[#f5f2eb]">
+                  <h2 className="font-display text-2xl font-semibold text-[#18181b]">
                     Bloqueos de disponibilidad
                   </h2>
-                  <p className="text-xs text-[#9e9a90]">
+                  <p className="text-xs text-[#64625a]">
                     Bloquea días completos o franjas horarias únicas o recurrentes.
                   </p>
                 </div>
@@ -925,7 +930,7 @@ export default function AdminDashboard() {
                 <button
                   type="button"
                   onClick={openRestOfTodayBlock}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-rose-500/35 bg-rose-500/10 px-3 py-1.5 text-xs font-medium text-rose-200 hover:bg-rose-500/20"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-rose-500/35 bg-rose-500/10 px-3 py-1.5 text-xs font-medium text-rose-800 hover:bg-rose-500/20"
                 >
                   <Zap className="h-3.5 w-3.5" />
                   Bloquear resto de hoy
@@ -933,7 +938,7 @@ export default function AdminDashboard() {
                 <button
                   type="button"
                   onClick={openFullDayTodayBlock}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-amber-500/35 bg-amber-500/10 px-3 py-1.5 text-xs font-medium text-amber-200 hover:bg-amber-500/20"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-amber-500/35 bg-amber-500/10 px-3 py-1.5 text-xs font-medium text-amber-800 hover:bg-amber-500/20"
                 >
                   <CalendarOff className="h-3.5 w-3.5" />
                   Bloquear hoy completo
@@ -941,7 +946,7 @@ export default function AdminDashboard() {
                 <button
                   type="button"
                   onClick={openDailyLunchPreset}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#d4af37]/35 bg-[#d4af37]/10 px-3 py-1.5 text-xs font-medium text-[#e8c868] hover:bg-[#d4af37]/20"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#d4af37]/35 bg-[#d4af37]/10 px-3 py-1.5 text-xs font-medium text-[#9a7414] hover:bg-[#d4af37]/20"
                 >
                   <Coffee className="h-3.5 w-3.5" />
                   Almuerzo diario (12–2 p. m.)
@@ -949,7 +954,7 @@ export default function AdminDashboard() {
                 <button
                   type="button"
                   onClick={openWeeklyDayOffPreset}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-[#0f0f12] px-3 py-1.5 text-xs font-medium text-[#f5f2eb]/85 hover:border-[#d4af37]/40 hover:text-[#e8c868]"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-stone-300 bg-[#f1f0ec] px-3 py-1.5 text-xs font-medium text-[#18181b]/85 hover:border-[#d4af37]/40 hover:text-[#9a7414]"
                 >
                   <Repeat className="h-3.5 w-3.5" />
                   Día libre semanal
@@ -957,7 +962,7 @@ export default function AdminDashboard() {
               </div>
 
               {blocks.length === 0 ? (
-                <div className="mt-6 rounded-xl border border-dashed border-white/15 p-8 text-center text-sm text-[#9e9a90]">
+                <div className="mt-6 rounded-xl border border-dashed border-stone-300 p-8 text-center text-sm text-[#64625a]">
                   No tienes bloqueos activos para este barbero. Crea uno cuando necesites ausentarte.
                 </div>
               ) : (
@@ -965,18 +970,18 @@ export default function AdminDashboard() {
                   {blocks.map((block) => (
                     <div
                       key={block.id}
-                      className="rounded-xl border border-rose-500/30 bg-[#0f0f12] p-4"
+                      className="rounded-xl border border-rose-500/30 bg-[#f1f0ec] p-4"
                     >
                       <div className="flex flex-wrap items-start justify-between gap-3">
                         <div className="space-y-1">
                           <div className="flex flex-wrap items-center gap-2">
-                            <span className="inline-flex items-center gap-1 rounded-full border border-rose-400/40 bg-rose-500/15 px-2.5 py-0.5 text-[11px] font-medium text-rose-200">
+                            <span className="inline-flex items-center gap-1 rounded-full border border-rose-400/40 bg-rose-500/15 px-2.5 py-0.5 text-[11px] font-medium text-rose-800">
                               <Lock className="h-3 w-3" />
                               {block.block_scope === "full_day"
                                 ? "Día completo"
                                 : "Rango horario"}
                             </span>
-                            <span className="inline-flex items-center gap-1 rounded-full border border-[#d4af37]/30 bg-[#d4af37]/10 px-2.5 py-0.5 text-[11px] font-medium text-[#e8c868]">
+                            <span className="inline-flex items-center gap-1 rounded-full border border-[#d4af37]/30 bg-[#d4af37]/10 px-2.5 py-0.5 text-[11px] font-medium text-[#9a7414]">
                               {block.block_type === "recurring" && (
                                 <Repeat className="h-3 w-3" />
                               )}
@@ -984,7 +989,7 @@ export default function AdminDashboard() {
                             </span>
                           </div>
 
-                          <p className="tabular-nums text-sm font-semibold text-[#f5f2eb]">
+                          <p className="tabular-nums text-sm font-semibold text-[#18181b]">
                             {block.block_scope === "full_day"
                               ? block.start_datetime.slice(0, 10) ===
                                 block.end_datetime.slice(0, 10)
@@ -996,7 +1001,7 @@ export default function AdminDashboard() {
                           </p>
 
                           {block.block_type === "recurring" && (
-                            <p className="text-xs text-[#e8c868]/90">
+                            <p className="text-xs text-[#9a7414]">
                               {block.recurrence_pattern === "daily"
                                 ? "Se repite todos los días"
                                 : `Cada ${(block.recurrence_days || [])
@@ -1008,10 +1013,10 @@ export default function AdminDashboard() {
                             </p>
                           )}
 
-                          <p className="text-xs text-[#9e9a90]">
+                          <p className="text-xs text-[#64625a]">
                             Motivo: {block.reason || "Sin motivo registrado"}
                           </p>
-                          <p className="text-[11px] text-[#9e9a90]/75">
+                          <p className="text-[11px] text-[#64625a]/80">
                             Registrado por {block.created_by_name} · Actualizado:{" "}
                             {new Date(block.updated_at).toLocaleString("es-CO")}
                           </p>
@@ -1037,7 +1042,7 @@ export default function AdminDashboard() {
                               <button
                                 type="button"
                                 onClick={() => setActiveTab("appointments")}
-                                className="mt-1.5 inline-flex items-center gap-1 rounded-md border border-amber-500/40 bg-amber-500/12 px-2 py-0.5 text-[11px] font-medium text-amber-300 hover:bg-amber-500/20"
+                                className="mt-1.5 inline-flex items-center gap-1 rounded-md border border-amber-500/40 bg-amber-500/12 px-2 py-0.5 text-[11px] font-medium text-amber-700 hover:bg-amber-500/20"
                               >
                                 {activeAppts.length}{" "}
                                 {activeAppts.length === 1
@@ -1057,7 +1062,7 @@ export default function AdminDashboard() {
                               setBlockPreset(null);
                               setBlockModalOpen(true);
                             }}
-                            className="inline-flex items-center gap-1 rounded-lg border border-white/15 px-3 py-1.5 text-xs text-[#f5f2eb] hover:border-[#d4af37]/50 hover:text-[#e8c868]"
+                            className="inline-flex items-center gap-1 rounded-lg border border-stone-300 px-3 py-1.5 text-xs text-[#18181b] hover:border-[#d4af37]/50 hover:text-[#9a7414]"
                           >
                             <Edit3 className="h-3.5 w-3.5" />
                             Editar
@@ -1065,7 +1070,7 @@ export default function AdminDashboard() {
                           <button
                             type="button"
                             onClick={() => setBlockPendingDelete(block)}
-                            className="inline-flex items-center gap-1 rounded-lg border border-red-500/35 bg-red-500/10 px-3 py-1.5 text-xs text-red-300 hover:bg-red-500/20"
+                            className="inline-flex items-center gap-1 rounded-lg border border-red-500/35 bg-red-500/10 px-3 py-1.5 text-xs text-red-700 hover:bg-red-500/20"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
                             Eliminar
@@ -1090,14 +1095,14 @@ export default function AdminDashboard() {
 
               {/* Nivel 1 Automation Settings */}
               {settings && (
-                <section className="rounded-xl border border-[#d4af37]/25 bg-[#131316] p-5">
-                  <div className="flex items-center gap-2 border-b border-white/10 pb-4">
+                <section className="rounded-xl border border-[#d4af37]/25 bg-white shadow-xs p-5">
+                  <div className="flex items-center gap-2 border-b border-stone-200 pb-4">
                     <SlidersHorizontal className="h-5 w-5 text-[#d4af37]" />
                     <div>
-                      <h2 className="font-display text-2xl font-semibold text-[#f5f2eb]">
+                      <h2 className="font-display text-2xl font-semibold text-[#18181b]">
                         Automatización (Nivel 1)
                       </h2>
-                      <p className="text-xs text-[#9e9a90]">
+                      <p className="text-xs text-[#64625a]">
                         Reduce trabajo manual manteniendo el control de los pagos.
                       </p>
                     </div>
@@ -1105,7 +1110,7 @@ export default function AdminDashboard() {
 
                   <div className="mt-4 space-y-4 text-xs">
                     <div>
-                      <label className="block font-medium text-[#f5f2eb]">
+                      <label className="block font-medium text-[#18181b]">
                         Liberar reservas sin comprobante automáticamente
                       </label>
                       <select
@@ -1116,20 +1121,20 @@ export default function AdminDashboard() {
                             auto_expire_unpaid_minutes: Number(e.target.value),
                           })
                         }
-                        className="mt-1.5 w-full rounded-lg border border-white/15 bg-[#0a0a0b] px-3 py-2 text-xs outline-none focus:border-[#d4af37]"
+                        className="mt-1.5 w-full rounded-lg border border-stone-300 bg-[#f6f5f2] px-3 py-2 text-xs outline-none focus:border-[#d4af37]"
                       >
                         <option value={0}>Desactivado (no expiran)</option>
                         <option value={15}>15 minutos (recomendado)</option>
                         <option value={30}>30 minutos</option>
                         <option value={60}>60 minutos</option>
                       </select>
-                      <p className="mt-1 text-[11px] text-[#9e9a90]">
+                      <p className="mt-1 text-[11px] text-[#64625a]">
                         Aplica solo a transferencias sin comprobante adjunto. Las citas con comprobante o pago en barbería no expiran.
                       </p>
                     </div>
 
                     <div>
-                      <label className="block font-medium text-[#f5f2eb]">
+                      <label className="block font-medium text-[#18181b]">
                         Antelación mínima para que el cliente reagende solo
                       </label>
                       <select
@@ -1140,25 +1145,25 @@ export default function AdminDashboard() {
                             reschedule_min_hours: Number(e.target.value),
                           })
                         }
-                        className="mt-1.5 w-full rounded-lg border border-white/15 bg-[#0a0a0b] px-3 py-2 text-xs outline-none focus:border-[#d4af37]"
+                        className="mt-1.5 w-full rounded-lg border border-stone-300 bg-[#f6f5f2] px-3 py-2 text-xs outline-none focus:border-[#d4af37]"
                       >
                         <option value={0}>Sin límite (en cualquier momento)</option>
                         <option value={1}>Hasta 1 hora antes</option>
                         <option value={2}>Hasta 2 horas antes (recomendado)</option>
                         <option value={4}>Hasta 4 horas antes</option>
                       </select>
-                      <p className="mt-1 text-[11px] text-[#9e9a90]">
+                      <p className="mt-1 text-[11px] text-[#64625a]">
                         El cliente cambia su horario desde &ldquo;Mi reserva&rdquo; conservando su pago y comprobante.
                       </p>
                     </div>
 
-                    <div className="rounded-lg border border-white/10 bg-[#0f0f12] p-3">
+                    <div className="rounded-lg border border-stone-200 bg-[#f1f0ec] p-3">
                       <label className="flex cursor-pointer items-start justify-between gap-3">
                         <div>
-                          <span className="block font-medium text-[#f5f2eb]">
+                          <span className="block font-medium text-[#18181b]">
                             Confirmación automática de citas nuevas
                           </span>
-                          <span className="mt-0.5 block text-[11px] text-[#9e9a90]">
+                          <span className="mt-0.5 block text-[11px] text-[#64625a]">
                             {settings.auto_confirm_bookings === 1
                               ? "Activada: las citas se confirman al instante sin espera."
                               : "Desactivada (actual): Jhonatan revisa y confirma cada pago manualmente."}
@@ -1181,7 +1186,7 @@ export default function AdminDashboard() {
 
                   <div className="mt-5 flex items-center justify-between gap-2">
                     {settingsSavedMsg ? (
-                      <span className="text-xs text-emerald-400">{settingsSavedMsg}</span>
+                      <span className="text-xs text-emerald-700">{settingsSavedMsg}</span>
                     ) : (
                       <span />
                     )}
@@ -1203,13 +1208,13 @@ export default function AdminDashboard() {
 
         {/* TAB 3: APPOINTMENTS & PAYMENTS */}
         {activeTab === "appointments" && (
-          <section className="rounded-xl border border-[#d4af37]/20 bg-[#131316] p-5">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4">
+          <section className="rounded-xl border border-[#d4af37]/20 bg-white shadow-xs p-5">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-stone-200 pb-4">
               <div>
-                <h2 className="font-display text-2xl font-semibold text-[#f5f2eb]">
+                <h2 className="font-display text-2xl font-semibold text-[#18181b]">
                   Gestión de citas y pagos
                 </h2>
-                <p className="text-xs text-[#9e9a90]">
+                <p className="text-xs text-[#64625a]">
                   Aprueba pagos pendientes, cancela citas con registro histórico y notifica por WhatsApp. Ningún registro histórico se elimina.
                 </p>
               </div>
@@ -1223,19 +1228,19 @@ export default function AdminDashboard() {
                   + Cita en efectivo
                 </button>
                 <div className="relative flex-1 sm:flex-initial">
-                  <Search className="pointer-events-none absolute top-2.5 left-3 h-4 w-4 text-[#9e9a90]" />
+                  <Search className="pointer-events-none absolute top-2.5 left-3 h-4 w-4 text-[#64625a]" />
                   <input
                     type="text"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Buscar cliente, teléfono o código..."
-                    className="w-full rounded-lg border border-white/15 bg-[#0a0a0b] py-2 pr-3 pl-9 text-xs outline-none focus:border-[#d4af37] sm:w-64"
+                    className="w-full rounded-lg border border-stone-300 bg-[#f6f5f2] py-2 pr-3 pl-9 text-xs outline-none focus:border-[#d4af37] sm:w-64"
                   />
                 </div>
                 <select
                   value={statusFilter}
                   onChange={(e) => setStatusFilter(e.target.value)}
-                  className="hidden rounded-lg border border-white/15 bg-[#0a0a0b] px-3 py-2 text-xs outline-none focus:border-[#d4af37] sm:block"
+                  className="hidden rounded-lg border border-stone-300 bg-[#f6f5f2] px-3 py-2 text-xs outline-none focus:border-[#d4af37] sm:block"
                 >
                   <option value="all">Todos los estados</option>
                   <option value="confirmed">Confirmadas</option>
@@ -1262,7 +1267,7 @@ export default function AdminDashboard() {
                   onClick={() => setStatusFilter(pill.id)}
                   className={`shrink-0 rounded-full border px-3 py-1.5 text-xs font-medium transition ${statusFilter === pill.id
                     ? "border-[#d4af37] bg-[#d4af37] text-[#0a0a0b]"
-                    : "border-white/15 bg-[#0a0a0b] text-[#9e9a90]"
+                    : "border-stone-300 bg-[#f6f5f2] text-[#64625a]"
                     }`}
                 >
                   {pill.label}
@@ -1271,15 +1276,15 @@ export default function AdminDashboard() {
             </div>
 
             {waitlistEntries.length > 0 && (
-              <div className="mt-4 rounded-xl border border-[#d4af37]/35 bg-[#0f0f12] p-4">
+              <div className="mt-4 rounded-xl border border-[#d4af37]/35 bg-[#f1f0ec] p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
                     <Bell className="h-4 w-4 text-[#d4af37]" />
-                    <h3 className="text-xs font-semibold text-[#e8c868]">
+                    <h3 className="text-xs font-semibold text-[#9a7414]">
                       Lista de espera activa ({waitlistEntries.length})
                     </h3>
                   </div>
-                  <span className="text-[11px] text-[#9e9a90]">
+                  <span className="text-[11px] text-[#64625a]">
                     Reciben aviso automático por WhatsApp si se libera un cupo ese día
                   </span>
                 </div>
@@ -1287,21 +1292,21 @@ export default function AdminDashboard() {
                   {waitlistEntries.map((entry) => (
                     <div
                       key={entry.id}
-                      className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-white/10 bg-[#131316] px-3 py-2.5 text-xs"
+                      className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-stone-200 bg-white shadow-xs px-3 py-2.5 text-xs"
                     >
                       <div className="min-w-0">
-                        <p className="font-semibold text-[#f5f2eb]">
+                        <p className="font-semibold text-[#18181b]">
                           {entry.client_name}{" "}
-                          <span className="tabular-nums font-normal text-[#9e9a90]">
+                          <span className="tabular-nums font-normal text-[#64625a]">
                             · {entry.client_phone}
                           </span>
                         </p>
-                        <p className="text-[11px] text-[#e8c868]">
+                        <p className="text-[11px] text-[#9a7414]">
                           Busca cupo: {formatDateSpanish(entry.desired_date)}
                           {entry.preferred_time_note ? ` (${entry.preferred_time_note})` : ""}
                         </p>
                         {entry.status === "notified" && (
-                          <span className="mt-0.5 inline-block text-[10px] text-emerald-400">
+                          <span className="mt-0.5 inline-block text-[10px] text-emerald-700">
                             Ya notificado ✓
                           </span>
                         )}
@@ -1318,7 +1323,7 @@ export default function AdminDashboard() {
                         <button
                           type="button"
                           onClick={() => handleRemoveWaitlistEntry(entry.id)}
-                          className="rounded-lg border border-white/15 px-2 py-1.5 text-[11px] text-[#9e9a90] hover:text-red-300"
+                          className="rounded-lg border border-stone-300 px-2 py-1.5 text-[11px] text-[#64625a] hover:text-red-700"
                           title="Quitar de lista de espera"
                         >
                           Quitar
@@ -1332,7 +1337,7 @@ export default function AdminDashboard() {
 
             {blocks.length > 0 && (
               <div className="mt-4 flex flex-wrap items-center gap-2 rounded-xl border border-rose-500/30 bg-rose-500/8 px-3.5 py-2.5 text-xs">
-                <span className="inline-flex items-center gap-1.5 font-semibold text-rose-300">
+                <span className="inline-flex items-center gap-1.5 font-semibold text-rose-700">
                   <Lock className="h-3.5 w-3.5" />
                   Bloqueos activos ({blocks.length}):
                 </span>
@@ -1341,7 +1346,7 @@ export default function AdminDashboard() {
                     key={b.id}
                     type="button"
                     onClick={() => setActiveTab("blocks")}
-                    className="rounded-full border border-rose-400/35 bg-[#0f0f12] px-2.5 py-0.5 text-[11px] text-rose-200 hover:border-rose-300"
+                    className="rounded-full border border-rose-400/35 bg-[#f1f0ec] px-2.5 py-0.5 text-[11px] text-rose-800 hover:border-rose-300"
                   >
                     {b.block_scope === "full_day"
                       ? `Día ${b.start_datetime.slice(0, 10)}`
@@ -1361,17 +1366,17 @@ export default function AdminDashboard() {
                 return (
                   <div
                     key={appt.id}
-                    className="rounded-xl border border-white/10 bg-[#0f0f12] p-4"
+                    className="rounded-xl border border-stone-200 bg-[#f1f0ec] p-4"
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div>
-                        <span className="tabular-nums text-xs font-bold text-[#e8c868]">
+                        <span className="tabular-nums text-xs font-bold text-[#9a7414]">
                           {appt.booking_code}
                         </span>
-                        <h3 className="text-base font-semibold text-[#f5f2eb]">
+                        <h3 className="text-base font-semibold text-[#18181b]">
                           {appt.client_name}
                         </h3>
-                        <p className="text-xs text-[#9e9a90]">{appt.service_name}</p>
+                        <p className="text-xs text-[#64625a]">{appt.service_name}</p>
                       </div>
                       <span
                         className={`rounded-full px-2.5 py-1 text-[11px] font-medium ${meta.badgeClass}`}
@@ -1380,19 +1385,19 @@ export default function AdminDashboard() {
                       </span>
                     </div>
 
-                    <div className="mt-3 grid grid-cols-2 gap-2 rounded-lg border border-white/5 bg-[#131316] p-2.5 text-xs">
+                    <div className="mt-3 grid grid-cols-2 gap-2 rounded-lg border border-stone-200/80 bg-white shadow-xs p-2.5 text-xs">
                       <div>
-                        <span className="block text-[10px] text-[#9e9a90]">Fecha y hora</span>
-                        <span className="tabular-nums font-semibold text-[#e8c868]">
+                        <span className="block text-[10px] text-[#64625a]">Fecha y hora</span>
+                        <span className="tabular-nums font-semibold text-[#9a7414]">
                           {formatDateTimeSpanish(appt.start_datetime)}
                         </span>
                       </div>
                       <div>
-                        <span className="block text-[10px] text-[#9e9a90]">Pago</span>
-                        <span className="tabular-nums font-semibold text-[#f5f2eb]">
+                        <span className="block text-[10px] text-[#64625a]">Pago</span>
+                        <span className="tabular-nums font-semibold text-[#18181b]">
                           {formatCurrencyCOP(appt.payment_amount)}
                         </span>
-                        <span className="block text-[11px] text-[#9e9a90]">
+                        <span className="block text-[11px] text-[#64625a]">
                           {appt.payment_method}
                         </span>
                       </div>
@@ -1402,7 +1407,7 @@ export default function AdminDashboard() {
                       <button
                         type="button"
                         onClick={() => setReceiptPreviewAppt(appt)}
-                        className="mt-2.5 inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-[#d4af37]/35 bg-[#d4af37]/10 py-2 text-xs font-medium text-[#e8c868] hover:bg-[#d4af37]/20"
+                        className="mt-2.5 inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-[#d4af37]/35 bg-[#d4af37]/10 py-2 text-xs font-medium text-[#9a7414] hover:bg-[#d4af37]/20"
                       >
                         <ExternalLink className="h-3.5 w-3.5" />
                         Ver comprobante de pago adjunto
@@ -1433,7 +1438,7 @@ export default function AdminDashboard() {
                         )}
                       <a
                         href={`tel:${appt.client_phone}`}
-                        className="inline-flex items-center justify-center gap-1 rounded-lg border border-white/15 bg-[#131316] px-3 py-2.5 text-xs text-[#f5f2eb]"
+                        className="inline-flex items-center justify-center gap-1 rounded-lg border border-stone-300 bg-white shadow-xs px-3 py-2.5 text-xs text-[#18181b]"
                         aria-label="Llamar al cliente"
                       >
                         <Phone className="h-3.5 w-3.5 text-[#d4af37]" />
@@ -1441,7 +1446,7 @@ export default function AdminDashboard() {
                       <button
                         type="button"
                         onClick={() => setSelectedAppt(appt)}
-                        className="inline-flex flex-1 items-center justify-center rounded-lg border border-white/15 bg-[#131316] px-3 py-2.5 text-xs font-medium text-[#f5f2eb]"
+                        className="inline-flex flex-1 items-center justify-center rounded-lg border border-stone-300 bg-white shadow-xs px-3 py-2.5 text-xs font-medium text-[#18181b]"
                       >
                         {canCancel ? "Gestionar / Cancelar" : "Detalle"}
                       </button>
@@ -1450,7 +1455,7 @@ export default function AdminDashboard() {
                 );
               })}
               {filteredAppointments.length === 0 && (
-                <div className="rounded-xl border border-white/10 p-6 text-center text-xs text-[#9e9a90]">
+                <div className="rounded-xl border border-stone-200 p-6 text-center text-xs text-[#64625a]">
                   No hay citas que coincidan con este filtro.
                 </div>
               )}
@@ -1460,7 +1465,7 @@ export default function AdminDashboard() {
             <div className="mt-4 hidden overflow-x-auto md:block">
               <table className="w-full min-w-[760px] text-left text-xs">
                 <thead>
-                  <tr className="border-b border-white/10 text-[#9e9a90]">
+                  <tr className="border-b border-stone-200 text-[#64625a]">
                     <th className="py-3 pr-3">Código</th>
                     <th className="py-3 pr-3">Cliente</th>
                     <th className="py-3 pr-3">Servicio</th>
@@ -1470,19 +1475,19 @@ export default function AdminDashboard() {
                     <th className="py-3 text-right">Acciones</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-white/5">
+                <tbody className="divide-y divide-stone-200/80">
                   {filteredAppointments.map((appt) => {
                     const meta = APPOINTMENT_STATUS_META[appt.status];
                     const canCancel =
                       appt.status === "confirmed" || appt.status === "pending_review";
                     return (
-                      <tr key={appt.id} className="hover:bg-white/[0.03]">
-                        <td className="tabular-nums py-3 pr-3 font-semibold text-[#e8c868]">
+                      <tr key={appt.id} className="hover:bg-stone-100/80">
+                        <td className="tabular-nums py-3 pr-3 font-semibold text-[#9a7414]">
                           {appt.booking_code}
                         </td>
                         <td className="py-3 pr-3">
-                          <p className="font-medium text-[#f5f2eb]">{appt.client_name}</p>
-                          <p className="tabular-nums text-[11px] text-[#9e9a90]">
+                          <p className="font-medium text-[#18181b]">{appt.client_name}</p>
+                          <p className="tabular-nums text-[11px] text-[#64625a]">
                             {appt.client_phone}
                           </p>
                         </td>
@@ -1494,7 +1499,7 @@ export default function AdminDashboard() {
                           <p className="tabular-nums font-medium">
                             {formatCurrencyCOP(appt.payment_amount)}
                           </p>
-                          <p className="text-[11px] text-[#9e9a90]">
+                          <p className="text-[11px] text-[#64625a]">
                             {appt.payment_method}
                             {appt.payment_receipt_url && (
                               <>
@@ -1502,7 +1507,7 @@ export default function AdminDashboard() {
                                 <button
                                   type="button"
                                   onClick={() => setReceiptPreviewAppt(appt)}
-                                  className="font-medium text-[#e8c868] underline hover:text-[#f5f2eb]"
+                                  className="font-medium text-[#9a7414] underline hover:text-[#18181b]"
                                 >
                                   Ver comprobante
                                 </button>
@@ -1529,7 +1534,7 @@ export default function AdminDashboard() {
                                 occ.end_datetime
                               )
                             ) && (
-                              <span className="mt-1 inline-flex items-center gap-1 rounded-full border border-rose-400/45 bg-rose-500/15 px-2 py-0.5 text-[10px] font-medium text-rose-200">
+                              <span className="mt-1 inline-flex items-center gap-1 rounded-full border border-rose-400/45 bg-rose-500/15 px-2 py-0.5 text-[10px] font-medium text-rose-800">
                                 <Lock className="h-2.5 w-2.5" />
                                 En horario bloqueado
                               </span>
@@ -1550,7 +1555,7 @@ export default function AdminDashboard() {
                             <button
                               type="button"
                               onClick={() => setSelectedAppt(appt)}
-                              className="rounded-lg border border-white/15 px-2.5 py-1.5 text-[11px] font-medium text-[#f5f2eb] hover:border-[#d4af37]/50 hover:text-[#e8c868]"
+                              className="rounded-lg border border-stone-300 px-2.5 py-1.5 text-[11px] font-medium text-[#18181b] hover:border-[#d4af37]/50 hover:text-[#9a7414]"
                             >
                               {canCancel ? "Gestionar / Cancelar cita" : "Ver detalle"}
                             </button>
@@ -1572,7 +1577,7 @@ export default function AdminDashboard() {
                   })}
                   {filteredAppointments.length === 0 && (
                     <tr>
-                      <td colSpan={7} className="py-8 text-center text-[#9e9a90]">
+                      <td colSpan={7} className="py-8 text-center text-[#64625a]">
                         No hay citas que coincidan con los filtros actuales.
                       </td>
                     </tr>
@@ -1610,7 +1615,7 @@ export default function AdminDashboard() {
       </main>
 
             {/* Bottom Fixed Mobile Navigation Bar for Barber */}
-            <nav className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-[#d4af37]/25 bg-[#0a0a0b]/95 px-1 py-1.5 backdrop-blur-md sm:hidden">
+            <nav className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-[#d4af37]/25 bg-white/95 px-1 py-1.5 backdrop-blur-md sm:hidden">
               {(
                 [
                   { id: "calendar", label: "Agenda", icon: Calendar, badge: 0 },
@@ -1633,7 +1638,7 @@ export default function AdminDashboard() {
                     type="button"
                     onClick={() => setActiveTab(item.id)}
                     className={`relative flex flex-col items-center justify-center rounded-lg py-1.5 text-[10px] font-medium transition ${
-                      active ? "text-[#e8c868]" : "text-[#9e9a90]"
+                      active ? "text-[#9a7414]" : "text-[#64625a]"
                     }`}
                   >
                     <Icon className={`h-4 w-4 ${active ? "text-[#d4af37]" : ""}`} />
@@ -1705,18 +1710,18 @@ export default function AdminDashboard() {
       {/* Delete Block Confirmation Dialog (from Blocks Tab) */}
       {blockPendingDelete && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
-          <div className="w-full max-w-md rounded-2xl border border-red-500/35 bg-[#131316] p-6 shadow-2xl">
-            <h3 className="font-display text-2xl font-semibold text-[#f5f2eb]">
+          <div className="w-full max-w-md rounded-2xl border border-red-500/35 bg-white shadow-xs p-6 shadow-2xl">
+            <h3 className="font-display text-2xl font-semibold text-[#18181b]">
               Confirmar eliminación de bloqueo
             </h3>
-            <p className="mt-2 text-sm text-[#9e9a90]">
+            <p className="mt-2 text-sm text-[#64625a]">
               ¿Deseas eliminar este bloqueo? El horario quedará inmediatamente habilitado para que los clientes puedan agendar citas.
             </p>
-            <div className="mt-3 rounded-lg border border-white/10 bg-[#0a0a0b] p-3 text-xs text-[#f5f2eb]">
-              <p className="font-semibold text-[#e8c868]">
+            <div className="mt-3 rounded-lg border border-stone-200 bg-[#f6f5f2] p-3 text-xs text-[#18181b]">
+              <p className="font-semibold text-[#9a7414]">
                 {blockPendingDelete.start_datetime} – {blockPendingDelete.end_datetime}
               </p>
-              <p className="mt-1 text-[#9e9a90]">
+              <p className="mt-1 text-[#64625a]">
                 {blockPendingDelete.reason || "Sin motivo registrado"}
               </p>
             </div>
@@ -1724,7 +1729,7 @@ export default function AdminDashboard() {
               <button
                 type="button"
                 onClick={() => setBlockPendingDelete(null)}
-                className="rounded-lg border border-white/15 px-4 py-2 text-xs text-[#f5f2eb] hover:bg-white/5"
+                className="rounded-lg border border-stone-300 px-4 py-2 text-xs text-[#18181b] hover:bg-stone-200/60"
               >
                 Cancelar
               </button>

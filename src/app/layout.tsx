@@ -15,20 +15,20 @@ const jakarta = Plus_Jakarta_Sans({
 });
 
 export const viewport: Viewport = {
-  themeColor: "#0a0a0b",
+  themeColor: "#f6f5f2",
   width: "device-width",
   initialScale: 1,
   maximumScale: 1,
 };
 
 export const metadata: Metadata = {
-  title: "Grand Master · Barbería · Agendamiento de Citas",
+  title: "GrandMaster · Barbería · Calidad, Estilo y Elegancia",
   description:
-    "Sistema profesional de agendamiento QR, disponibilidad, bloqueos de horario y gestión de citas de Grand Master Barbería.",
+    "Sistema profesional de agendamiento QR, disponibilidad, bloqueos de horario y gestión de citas de GrandMaster Barbería.",
   appleWebApp: {
     capable: true,
-    statusBarStyle: "black-translucent",
-    title: "Grand Master",
+    statusBarStyle: "default",
+    title: "GrandMaster",
   },
 };
 
@@ -39,10 +39,9 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="es" className={`${cormorant.variable} ${jakarta.variable}`}>
-      <body className="min-h-screen bg-[#0a0a0b] text-[#f5f2eb] antialiased selection:bg-[#d4af37]/30 selection:text-[#f5f2eb]">
+      <body className="min-h-screen bg-[#f6f5f2] text-[#18181b] antialiased selection:bg-[#d4af37]/30 selection:text-[#18181b]">
         {children}
       </body>
     </html>
   );
 }
-

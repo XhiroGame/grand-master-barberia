@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { GrandMasterCrest } from "./GrandMasterLogo";
 import {
   AlertCircle,
   Bell,
@@ -762,20 +763,18 @@ export default function ClientBookingPortal() {
   const isPdfReceipt = receiptUrl?.toLowerCase().endsWith(".pdf");
 
   return (
-    <div className="min-h-screen bg-[#0a0a0b] text-[#f5f2eb]">
+    <div className="min-h-screen bg-[#f6f5f2] text-[#18181b]">
       {/* Top Navigation */}
-      <header className="sticky top-0 z-30 border-b border-[#d4af37]/20 bg-[#0a0a0b]/92 backdrop-blur-md">
+      <header className="sticky top-0 z-30 border-b border-[#d4af37]/20 bg-white/92 backdrop-blur-md">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-3 py-3 sm:px-6 sm:py-4">
-          <div className="flex min-w-0 items-center gap-2 sm:gap-3">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#d4af37]/50 bg-[#131316] text-[#d4af37] sm:h-10 sm:w-10">
-              <Scissors className="h-4 w-4 sm:h-5 sm:w-5" />
-            </div>
+          <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
+            <GrandMasterCrest size="sm" />
             <div className="min-w-0">
-              <span className="font-display block truncate text-xl font-semibold leading-none tracking-wide whitespace-nowrap text-[#f5f2eb] sm:text-2xl">
-                Grand Master
+              <span className="font-display block truncate text-xl font-bold leading-none tracking-wide whitespace-nowrap text-[#18181b] sm:text-2xl">
+                GrandMaster
               </span>
-              <span className="hidden text-xs text-[#9e9a90] sm:block">
-                Barbería · {selectedBarber?.name || "Jhonatan Mier"}
+              <span className="hidden text-[11px] tracking-wider text-[#9a7414] sm:block">
+                CALIDAD · ESTILO · ELEGANCIA
               </span>
             </div>
           </div>
@@ -795,7 +794,7 @@ export default function ClientBookingPortal() {
               className={`rounded-lg px-2.5 py-1.5 text-xs font-medium whitespace-nowrap transition sm:px-3 sm:py-2 sm:text-sm ${
                 activeMode === "book"
                   ? "bg-[#d4af37] text-[#0a0a0b]"
-                  : "text-[#f5f2eb]/80 hover:bg-[#1a1a1f]"
+                  : "text-[#18181b]/80 hover:bg-[#e6e4dc]"
               }`}
             >
               Agendar cita
@@ -814,21 +813,21 @@ export default function ClientBookingPortal() {
               className={`rounded-lg px-2.5 py-1.5 text-xs font-medium whitespace-nowrap transition sm:px-3 sm:py-2 sm:text-sm ${
                 activeMode === "lookup"
                   ? "bg-[#d4af37] text-[#0a0a0b]"
-                  : "text-[#f5f2eb]/80 hover:bg-[#1a1a1f]"
+                  : "text-[#18181b]/80 hover:bg-[#e6e4dc]"
               }`}
             >
               Mi reserva
             </button>
             <Link
               href="/qr"
-              className="hidden items-center gap-1.5 rounded-lg border border-[#d4af37]/30 px-3 py-2 text-sm text-[#e8c868] transition hover:bg-[#1a1a1f] sm:inline-flex"
+              className="hidden items-center gap-1.5 rounded-lg border border-[#d4af37]/30 px-3 py-2 text-sm text-[#9a7414] transition hover:bg-[#e6e4dc] sm:inline-flex"
             >
               <QrCode className="h-4 w-4" />
               QR
             </Link>
             <Link
               href="/admin"
-              className="inline-flex items-center gap-1 rounded-lg border border-white/10 bg-[#131316] px-2.5 py-1.5 text-xs whitespace-nowrap text-[#f5f2eb]/90 transition hover:border-[#d4af37]/50 hover:text-[#e8c868] sm:gap-1.5 sm:px-3 sm:py-2 sm:text-sm"
+              className="inline-flex items-center gap-1 rounded-lg border border-stone-200 bg-white shadow-xs px-2.5 py-1.5 text-xs whitespace-nowrap text-[#18181b]/90 transition hover:border-[#d4af37]/50 hover:text-[#9a7414] sm:gap-1.5 sm:px-3 sm:py-2 sm:text-sm"
             >
               <ShieldCheck className="h-3.5 w-3.5 text-[#d4af37] sm:h-4 sm:w-4" />
               <span className="hidden sm:inline">Panel barbero</span>
@@ -843,19 +842,19 @@ export default function ClientBookingPortal() {
         {activeMode === "lookup" ? (
           <section className="mx-auto max-w-xl">
             <div className="mb-6">
-              <h1 className="font-display text-4xl font-semibold text-[#f5f2eb]">
+              <h1 className="font-display text-4xl font-semibold text-[#18181b]">
                 Consulta, reagenda o cancela tu cita
               </h1>
-              <p className="mt-2 text-sm text-[#9e9a90]">
-                Ingresa el código de tu reserva (por ejemplo, <span className="text-[#e8c868]">GM-1001</span>) para ver su estado, cambiar el horario o liberar el turno.
+              <p className="mt-2 text-sm text-[#64625a]">
+                Ingresa el código de tu reserva (por ejemplo, <span className="text-[#9a7414]">GM-1001</span>) para ver su estado, cambiar el horario o liberar el turno.
               </p>
             </div>
 
             <form
               onSubmit={handleLookupBooking}
-              className="rounded-xl border border-[#d4af37]/25 bg-[#131316] p-5"
+              className="rounded-xl border border-[#d4af37]/25 bg-white shadow-xs p-5"
             >
-              <label className="block text-sm font-medium text-[#f5f2eb]">
+              <label className="block text-sm font-medium text-[#18181b]">
                 Código de reserva
               </label>
               <div className="mt-2 flex gap-2">
@@ -864,7 +863,7 @@ export default function ClientBookingPortal() {
                   value={lookupCode}
                   onChange={(e) => setLookupCode(e.target.value.toUpperCase())}
                   placeholder="Ej. GM-1001"
-                  className="w-full rounded-lg border border-white/15 bg-[#0a0a0b] px-4 py-2.5 text-sm text-[#f5f2eb] uppercase outline-none focus:border-[#d4af37]"
+                  className="w-full rounded-lg border border-stone-300 bg-[#f6f5f2] px-4 py-2.5 text-sm text-[#18181b] uppercase outline-none focus:border-[#d4af37]"
                 />
                 <button
                   type="submit"
@@ -876,13 +875,13 @@ export default function ClientBookingPortal() {
                 </button>
               </div>
               {lookupError && (
-                <p className="mt-3 flex items-center gap-2 text-sm text-red-400">
+                <p className="mt-3 flex items-center gap-2 text-sm text-red-600">
                   <AlertCircle className="h-4 w-4 shrink-0" />
                   {lookupError}
                 </p>
               )}
               {cancelFeedback && (
-                <p className="mt-3 flex items-center gap-2 text-sm text-emerald-400">
+                <p className="mt-3 flex items-center gap-2 text-sm text-emerald-700">
                   <CheckCircle2 className="h-4 w-4 shrink-0" />
                   {cancelFeedback}
                 </p>
@@ -891,7 +890,7 @@ export default function ClientBookingPortal() {
 
             {myRecentAppointments.length > 1 && (
               <div className="mt-4 flex flex-wrap items-center gap-2">
-                <span className="text-xs text-[#9e9a90]">Tus reservas en este dispositivo:</span>
+                <span className="text-xs text-[#64625a]">Tus reservas en este dispositivo:</span>
                 {myRecentAppointments.map((a) => {
                   const selected = lookupResult?.booking_code === a.booking_code;
                   return (
@@ -906,7 +905,7 @@ export default function ClientBookingPortal() {
                       className={`rounded-full border px-3 py-1 text-xs font-medium transition ${
                         selected
                           ? "border-[#d4af37] bg-[#d4af37] text-[#0a0a0b]"
-                          : "border-white/15 bg-[#131316] text-[#f5f2eb] hover:border-[#d4af37]/50"
+                          : "border-stone-300 bg-white shadow-xs text-[#18181b] hover:border-[#d4af37]/50"
                       }`}
                     >
                       {a.booking_code} · {APPOINTMENT_STATUS_META[a.status].shortLabel}
@@ -917,14 +916,14 @@ export default function ClientBookingPortal() {
             )}
 
             {lookupResult && (
-              <div className="mt-6 rounded-xl border border-[#d4af37]/25 bg-[#131316] p-6">
-                <div className="flex flex-wrap items-start justify-between gap-3 border-b border-white/10 pb-4">
+              <div className="mt-6 rounded-xl border border-[#d4af37]/25 bg-white shadow-xs p-6">
+                <div className="flex flex-wrap items-start justify-between gap-3 border-b border-stone-200 pb-4">
                   <div>
-                    <p className="text-xs text-[#9e9a90]">Código {lookupResult.booking_code}</p>
-                    <h2 className="mt-1 text-xl font-semibold text-[#f5f2eb]">
+                    <p className="text-xs text-[#64625a]">Código {lookupResult.booking_code}</p>
+                    <h2 className="mt-1 text-xl font-semibold text-[#18181b]">
                       {lookupResult.service_name}
                     </h2>
-                    <p className="text-sm text-[#9e9a90]">
+                    <p className="text-sm text-[#64625a]">
                       Barbero: {lookupResult.barber_name}
                     </p>
                   </div>
@@ -939,37 +938,37 @@ export default function ClientBookingPortal() {
 
                 <dl className="mt-4 grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
                   <div>
-                    <dt className="text-[#9e9a90]">Cliente</dt>
-                    <dd className="font-medium text-[#f5f2eb]">{lookupResult.client_name}</dd>
+                    <dt className="text-[#64625a]">Cliente</dt>
+                    <dd className="font-medium text-[#18181b]">{lookupResult.client_name}</dd>
                   </div>
                   <div>
-                    <dt className="text-[#9e9a90]">Fecha y hora</dt>
-                    <dd className="tabular-nums font-medium text-[#e8c868]">
+                    <dt className="text-[#64625a]">Fecha y hora</dt>
+                    <dd className="tabular-nums font-medium text-[#9a7414]">
                       {formatDateTimeSpanish(lookupResult.start_datetime)}
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-[#9e9a90]">Valor</dt>
+                    <dt className="text-[#64625a]">Valor</dt>
                     <dd className="tabular-nums font-medium">
                       {formatCurrencyCOP(lookupResult.payment_amount)}
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-[#9e9a90]">Pago</dt>
+                    <dt className="text-[#64625a]">Pago</dt>
                     <dd className="font-medium">{lookupResult.payment_method}</dd>
                   </div>
                 </dl>
 
                 {lookupResult.reschedule_count > 0 && (
-                  <p className="mt-3 text-xs text-[#e8c868]">
+                  <p className="mt-3 text-xs text-[#9a7414]">
                     Esta cita ya utilizó su única reprogramación permitida.
                   </p>
                 )}
 
                 {lookupResult.status === "pending_review" && lookupResult.expires_at && (
-                  <div className="mt-4 rounded-lg border border-amber-500/35 bg-amber-500/10 p-3 text-xs text-amber-200">
+                  <div className="mt-4 rounded-lg border border-amber-500/35 bg-amber-500/10 p-3 text-xs text-amber-800">
                     <p className="font-semibold">Reserva pendiente sin comprobante adjunto</p>
-                    <p className="mt-0.5 text-amber-100/85">
+                    <p className="mt-0.5 text-amber-900/85">
                       Para evitar bloqueos sin confirmar, este horario se liberará automáticamente a las{" "}
                       <span className="font-semibold">
                         {new Date(lookupResult.expires_at).toLocaleTimeString("es-CO", {
@@ -983,20 +982,20 @@ export default function ClientBookingPortal() {
                 )}
 
                 {lookupResult.cancellation_reason && (
-                  <div className="mt-4 rounded-lg border border-purple-500/30 bg-purple-500/10 p-3 text-sm text-purple-200">
+                  <div className="mt-4 rounded-lg border border-purple-500/30 bg-purple-500/10 p-3 text-sm text-purple-800">
                     <p className="font-medium">Motivo registrado:</p>
-                    <p className="mt-0.5 text-purple-100/90">{lookupResult.cancellation_reason}</p>
+                    <p className="mt-0.5 text-purple-900/90">{lookupResult.cancellation_reason}</p>
                   </div>
                 )}
 
                 {(lookupResult.status === "confirmed" ||
                   lookupResult.status === "pending_review") && (
-                  <div className="mt-5 flex flex-wrap justify-end gap-2 border-t border-white/10 pt-4">
+                  <div className="mt-5 flex flex-wrap justify-end gap-2 border-t border-stone-200 pt-4">
                     {(lookupResult.reschedule_count ?? 0) < 1 && (
                       <button
                         type="button"
                         onClick={() => openRescheduleModal(lookupResult)}
-                        className="inline-flex items-center gap-1.5 rounded-lg border border-[#d4af37]/45 bg-[#d4af37]/12 px-4 py-2 text-sm font-medium text-[#e8c868] transition hover:bg-[#d4af37]/20"
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-[#d4af37]/45 bg-[#d4af37]/12 px-4 py-2 text-sm font-medium text-[#9a7414] transition hover:bg-[#d4af37]/20"
                       >
                         <RefreshCw className="h-4 w-4" />
                         Reagendar horario
@@ -1005,7 +1004,7 @@ export default function ClientBookingPortal() {
                     <button
                       type="button"
                       onClick={() => setShowCancelModal(true)}
-                      className="rounded-lg border border-red-500/40 bg-red-500/10 px-4 py-2 text-sm font-medium text-red-300 transition hover:bg-red-500/20"
+                      className="rounded-lg border border-red-500/40 bg-red-500/10 px-4 py-2 text-sm font-medium text-red-700 transition hover:bg-red-500/20"
                     >
                       Cancelar mi cita
                     </button>
@@ -1013,7 +1012,7 @@ export default function ClientBookingPortal() {
                 )}
 
                 {lookupResult.status === "cancelled_by_barber" && (
-                  <div className="mt-5 flex justify-end border-t border-white/10 pt-4">
+                  <div className="mt-5 flex justify-end border-t border-stone-200 pt-4">
                     <button
                       type="button"
                       onClick={() => {
@@ -1031,26 +1030,26 @@ export default function ClientBookingPortal() {
 
             {showCancelModal && lookupResult && (
               <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
-                <div className="w-full max-w-md rounded-xl border border-[#d4af37]/30 bg-[#131316] p-6 shadow-2xl">
+                <div className="w-full max-w-md rounded-xl border border-[#d4af37]/30 bg-white shadow-xs p-6 shadow-2xl">
                   <div className="flex items-start justify-between">
-                    <h3 className="font-display text-2xl font-semibold text-[#f5f2eb]">
+                    <h3 className="font-display text-2xl font-semibold text-[#18181b]">
                       Confirmar cancelación
                     </h3>
                     <button
                       type="button"
                       onClick={() => setShowCancelModal(false)}
-                      className="text-[#9e9a90] hover:text-white"
+                      className="text-[#64625a] hover:text-[#18181b]"
                     >
                       <X className="h-5 w-5" />
                     </button>
                   </div>
-                  <p className="mt-2 text-sm text-[#9e9a90]">
+                  <p className="mt-2 text-sm text-[#64625a]">
                     Ingresa tu número de WhatsApp para cancelar la cita{" "}
-                    <span className="font-medium text-[#e8c868]">{lookupResult.booking_code}</span>.
+                    <span className="font-medium text-[#9a7414]">{lookupResult.booking_code}</span>.
                   </p>
                   <div className="mt-4 space-y-3">
                     <div>
-                      <label className="block text-xs font-medium text-[#9e9a90]">
+                      <label className="block text-xs font-medium text-[#64625a]">
                         WhatsApp registrado (10 dígitos)
                       </label>
                       <input
@@ -1063,16 +1062,16 @@ export default function ClientBookingPortal() {
                           setCancelPhone(e.target.value.replace(/\D/g, "").slice(0, 10))
                         }
                         placeholder="Ej. 3114567890"
-                        className="mt-1 w-full rounded-lg border border-white/15 bg-[#0a0a0b] px-3 py-2 text-sm outline-none focus:border-[#d4af37]"
+                        className="mt-1 w-full rounded-lg border border-stone-300 bg-[#f6f5f2] px-3 py-2 text-sm outline-none focus:border-[#d4af37]"
                       />
                       {cancelPhone.length > 0 && !/^3\d{9}$/.test(cancelPhone) && (
-                        <p className="mt-1 text-[11px] text-amber-300">
+                        <p className="mt-1 text-[11px] text-amber-700">
                           Debe tener 10 dígitos y empezar por 3 ({cancelPhone.length}/10).
                         </p>
                       )}
                     </div>
                     <div>
-                      <label className="block text-xs font-medium text-[#9e9a90]">
+                      <label className="block text-xs font-medium text-[#64625a]">
                         Motivo (opcional)
                       </label>
                       <textarea
@@ -1080,7 +1079,7 @@ export default function ClientBookingPortal() {
                         value={cancelReason}
                         onChange={(e) => setCancelReason(e.target.value)}
                         placeholder="Ej. Cambio de planes"
-                        className="mt-1 w-full rounded-lg border border-white/15 bg-[#0a0a0b] px-3 py-2 text-sm outline-none focus:border-[#d4af37]"
+                        className="mt-1 w-full rounded-lg border border-stone-300 bg-[#f6f5f2] px-3 py-2 text-sm outline-none focus:border-[#d4af37]"
                       />
                     </div>
                   </div>
@@ -1088,7 +1087,7 @@ export default function ClientBookingPortal() {
                     <button
                       type="button"
                       onClick={() => setShowCancelModal(false)}
-                      className="rounded-lg border border-white/15 px-4 py-2 text-sm text-[#f5f2eb]/80 hover:bg-white/5"
+                      className="rounded-lg border border-stone-300 px-4 py-2 text-sm text-[#18181b]/80 hover:bg-stone-200/60"
                     >
                       Volver
                     </button>
@@ -1107,20 +1106,20 @@ export default function ClientBookingPortal() {
 
             {showRescheduleModal && lookupResult && (
               <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/80 p-4 backdrop-blur-sm">
-                <div className="my-6 w-full max-w-lg rounded-2xl border border-[#d4af37]/35 bg-[#131316] p-6 shadow-2xl">
-                  <div className="flex items-start justify-between border-b border-white/10 pb-3">
+                <div className="my-6 w-full max-w-lg rounded-2xl border border-[#d4af37]/35 bg-white shadow-xs p-6 shadow-2xl">
+                  <div className="flex items-start justify-between border-b border-stone-200 pb-3">
                     <div>
-                      <h3 className="font-display text-2xl font-semibold text-[#f5f2eb]">
+                      <h3 className="font-display text-2xl font-semibold text-[#18181b]">
                         Reagendar horario
                       </h3>
-                      <p className="text-xs text-[#9e9a90]">
+                      <p className="text-xs text-[#64625a]">
                         {lookupResult.booking_code} · Hasta 2 horas antes (máx. 1 cambio por cita, tu pago se mantiene)
                       </p>
                     </div>
                     <button
                       type="button"
                       onClick={() => setShowRescheduleModal(false)}
-                      className="text-[#9e9a90] hover:text-white"
+                      className="text-[#64625a] hover:text-[#18181b]"
                     >
                       <X className="h-5 w-5" />
                     </button>
@@ -1128,7 +1127,7 @@ export default function ClientBookingPortal() {
 
                   <div className="mt-4 space-y-4">
                     {rescheduleError && (
-                      <div className="flex items-start gap-2 rounded-lg border border-red-500/40 bg-red-500/10 p-3 text-xs text-red-300">
+                      <div className="flex items-start gap-2 rounded-lg border border-red-500/40 bg-red-500/10 p-3 text-xs text-red-700">
                         <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
                         <span>{rescheduleError}</span>
                       </div>
@@ -1136,7 +1135,7 @@ export default function ClientBookingPortal() {
 
                     <div>
                       <div className="flex items-center justify-between gap-2">
-                        <label className="text-xs font-medium text-[#9e9a90]">
+                        <label className="text-xs font-medium text-[#64625a]">
                           1. Elige la nueva fecha
                         </label>
                         <input
@@ -1153,7 +1152,7 @@ export default function ClientBookingPortal() {
                               nextDate
                             );
                           }}
-                          className="rounded-lg border border-white/15 bg-[#0a0a0b] px-2.5 py-1 text-xs text-[#f5f2eb] outline-none focus:border-[#d4af37]"
+                          className="rounded-lg border border-stone-300 bg-[#f6f5f2] px-2.5 py-1 text-xs text-[#18181b] outline-none focus:border-[#d4af37]"
                         />
                       </div>
                       <div className="mt-2 grid grid-cols-7 gap-1.5">
@@ -1175,7 +1174,7 @@ export default function ClientBookingPortal() {
                               className={`flex flex-col items-center rounded-lg border py-1.5 text-xs transition ${
                                 active
                                   ? "border-[#d4af37] bg-[#d4af37] font-semibold text-[#0a0a0b]"
-                                  : "border-white/10 bg-[#0a0a0b] text-[#f5f2eb] hover:border-[#d4af37]/40"
+                                  : "border-stone-200 bg-[#f6f5f2] text-[#18181b] hover:border-[#d4af37]/40"
                               }`}
                             >
                               <span className="text-[10px] opacity-80">
@@ -1189,13 +1188,13 @@ export default function ClientBookingPortal() {
                     </div>
 
                     <div>
-                      <label className="block text-xs font-medium text-[#9e9a90]">
+                      <label className="block text-xs font-medium text-[#64625a]">
                         2. Selecciona una nueva hora disponible ({formatDateSpanish(rescheduleDate)})
                       </label>
                       {rescheduleLoadingSlots ? (
-                        <p className="mt-2 text-xs text-[#9e9a90]">Consultando horarios...</p>
+                        <p className="mt-2 text-xs text-[#64625a]">Consultando horarios...</p>
                       ) : rescheduleSlots.filter((s) => s.available).length === 0 ? (
-                        <p className="mt-2 rounded-lg border border-white/10 bg-[#0a0a0b] p-3 text-xs text-[#9e9a90]">
+                        <p className="mt-2 rounded-lg border border-stone-200 bg-[#f6f5f2] p-3 text-xs text-[#64625a]">
                           No hay horarios libres para esta fecha. Prueba seleccionando otro día.
                         </p>
                       ) : (
@@ -1213,7 +1212,7 @@ export default function ClientBookingPortal() {
                                   className={`tabular-nums rounded-lg border px-2 py-2 text-xs font-medium transition ${
                                     picked
                                       ? "border-[#d4af37] bg-[#d4af37] font-semibold text-[#0a0a0b]"
-                                      : "border-white/10 bg-[#0a0a0b] text-[#f5f2eb] hover:border-[#d4af37]/50"
+                                      : "border-stone-200 bg-[#f6f5f2] text-[#18181b] hover:border-[#d4af37]/50"
                                   }`}
                                 >
                                   {formatTime12h(slot.start_time)}
@@ -1225,7 +1224,7 @@ export default function ClientBookingPortal() {
                     </div>
 
                     <div>
-                      <label className="block text-xs font-medium text-[#9e9a90]">
+                      <label className="block text-xs font-medium text-[#64625a]">
                         3. Confirma tu número de WhatsApp registrado (10 dígitos)
                       </label>
                       <input
@@ -1240,21 +1239,21 @@ export default function ClientBookingPortal() {
                           )
                         }
                         placeholder="Ej. 3114567890"
-                        className="mt-1 w-full rounded-lg border border-white/15 bg-[#0a0a0b] px-3 py-2 text-sm outline-none focus:border-[#d4af37]"
+                        className="mt-1 w-full rounded-lg border border-stone-300 bg-[#f6f5f2] px-3 py-2 text-sm outline-none focus:border-[#d4af37]"
                       />
                       {reschedulePhone.length > 0 && !/^3\d{9}$/.test(reschedulePhone) && (
-                        <p className="mt-1 text-[11px] text-amber-300">
+                        <p className="mt-1 text-[11px] text-amber-700">
                           Debe ser un celular colombiano de 10 dígitos que empiece por 3 ({reschedulePhone.length}/10).
                         </p>
                       )}
                     </div>
                   </div>
 
-                  <div className="mt-5 flex justify-end gap-2 border-t border-white/10 pt-4">
+                  <div className="mt-5 flex justify-end gap-2 border-t border-stone-200 pt-4">
                     <button
                       type="button"
                       onClick={() => setShowRescheduleModal(false)}
-                      className="rounded-lg border border-white/15 px-4 py-2 text-sm text-[#f5f2eb]/80 hover:bg-white/5"
+                      className="rounded-lg border border-stone-300 px-4 py-2 text-sm text-[#18181b]/80 hover:bg-stone-200/60"
                     >
                       Volver
                     </button>
@@ -1276,8 +1275,8 @@ export default function ClientBookingPortal() {
             )}
           </section>
         ) : confirmedAppt ? (
-          <section className="mx-auto max-w-xl rounded-2xl border border-[#d4af37]/40 bg-[#131316] p-8 text-center shadow-2xl">
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full border border-emerald-500/40 bg-emerald-500/15 text-emerald-400">
+          <section className="mx-auto max-w-xl rounded-2xl border border-[#d4af37]/40 bg-white shadow-xs p-8 text-center shadow-2xl">
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full border border-emerald-500/40 bg-emerald-500/15 text-emerald-700">
               <CheckCircle2 className="h-7 w-7" />
             </div>
             <div className="mt-3">
@@ -1289,27 +1288,27 @@ export default function ClientBookingPortal() {
                 Estado: {APPOINTMENT_STATUS_META[confirmedAppt.status].label}
               </span>
             </div>
-            <h1 className="font-display mt-3 text-4xl font-semibold text-[#f5f2eb]">
+            <h1 className="font-display mt-3 text-4xl font-semibold text-[#18181b]">
               {confirmedAppt.status === "confirmed"
-                ? "Cita confirmada en Grand Master"
-                : "Cita solicitada en Grand Master"}
+                ? "Cita confirmada en GrandMaster"
+                : "Cita solicitada en GrandMaster"}
             </h1>
-            <p className="mt-2 text-sm text-[#9e9a90]">
+            <p className="mt-2 text-sm text-[#64625a]">
               {confirmedAppt.status === "confirmed" ? (
                 <>
-                  Tu horario quedó <strong className="text-emerald-300">Confirmado</strong> en la agenda de Jhonatan Mier.
+                  Tu horario quedó <strong className="text-emerald-700">Confirmado</strong> en la agenda de Jhonatan Mier.
                 </>
               ) : (
                 <>
                   Tu horario quedó separado en estado{" "}
-                  <strong className="text-amber-300">Pendiente de revisión</strong> mientras Jhonatan Mier verifica tu pago.
+                  <strong className="text-amber-700">Pendiente de revisión</strong> mientras Jhonatan Mier verifica tu pago.
                 </>
               )}
             </p>
             {confirmedAppt.status === "pending_review" && confirmedAppt.expires_at && (
-              <div className="mt-4 rounded-xl border border-amber-500/35 bg-amber-500/10 p-3 text-left text-xs text-amber-200">
+              <div className="mt-4 rounded-xl border border-amber-500/35 bg-amber-500/10 p-3 text-left text-xs text-amber-800">
                 <p className="font-semibold">Importante · Reserva sin comprobante adjunto</p>
-                <p className="mt-0.5 text-amber-100/85">
+                <p className="mt-0.5 text-amber-900/85">
                   Si no se verifica el pago antes de las{" "}
                   <span className="font-semibold">
                     {new Date(confirmedAppt.expires_at).toLocaleTimeString("es-CO", {
@@ -1322,37 +1321,37 @@ export default function ClientBookingPortal() {
               </div>
             )}
 
-            <div className="mt-6 rounded-xl border border-[#d4af37]/30 bg-[#0a0a0b] p-5 text-left">
-              <div className="flex items-center justify-between border-b border-white/10 pb-3">
-                <span className="text-xs text-[#9e9a90]">Código de reserva</span>
-                <span className="tabular-nums rounded bg-[#d4af37]/15 px-2.5 py-1 text-sm font-bold tracking-wider text-[#e8c868]">
+            <div className="mt-6 rounded-xl border border-[#d4af37]/30 bg-[#f6f5f2] p-5 text-left">
+              <div className="flex items-center justify-between border-b border-stone-200 pb-3">
+                <span className="text-xs text-[#64625a]">Código de reserva</span>
+                <span className="tabular-nums rounded bg-[#d4af37]/15 px-2.5 py-1 text-sm font-bold tracking-wider text-[#9a7414]">
                   {confirmedAppt.booking_code}
                 </span>
               </div>
               <dl className="mt-3 space-y-2 text-sm">
                 <div className="flex justify-between">
-                  <dt className="text-[#9e9a90]">Servicio</dt>
+                  <dt className="text-[#64625a]">Servicio</dt>
                   <dd className="font-medium">{confirmedAppt.service_name}</dd>
                 </div>
                 <div className="flex justify-between">
-                  <dt className="text-[#9e9a90]">Barbero</dt>
+                  <dt className="text-[#64625a]">Barbero</dt>
                   <dd className="font-medium">{confirmedAppt.barber_name}</dd>
                 </div>
                 <div className="flex justify-between">
-                  <dt className="text-[#9e9a90]">Fecha y hora</dt>
-                  <dd className="tabular-nums font-medium text-[#e8c868]">
+                  <dt className="text-[#64625a]">Fecha y hora</dt>
+                  <dd className="tabular-nums font-medium text-[#9a7414]">
                     {formatDateTimeSpanish(confirmedAppt.start_datetime)}
                   </dd>
                 </div>
                 <div className="flex justify-between">
-                  <dt className="text-[#9e9a90]">Total</dt>
+                  <dt className="text-[#64625a]">Total</dt>
                   <dd className="tabular-nums font-medium">
                     {formatCurrencyCOP(confirmedAppt.payment_amount)}
                   </dd>
                 </div>
                 <div className="flex justify-between">
-                  <dt className="text-[#9e9a90]">Comprobante</dt>
-                  <dd className="font-medium text-emerald-400">
+                  <dt className="text-[#64625a]">Comprobante</dt>
+                  <dd className="font-medium text-emerald-700">
                     {confirmedAppt.payment_receipt_url ? "Adjuntado" : confirmedAppt.payment_method}
                   </dd>
                 </div>
@@ -1389,7 +1388,7 @@ export default function ClientBookingPortal() {
                   setConfirmedAppt(null);
                   setActiveMode("lookup");
                 }}
-                className="rounded-lg border border-[#d4af37]/35 px-5 py-2.5 text-sm font-medium text-[#e8c868] transition hover:bg-[#1a1a1f]"
+                className="rounded-lg border border-[#d4af37]/35 px-5 py-2.5 text-sm font-medium text-[#9a7414] transition hover:bg-[#e6e4dc]"
               >
                 Ver estado de mi reserva
               </button>
@@ -1399,20 +1398,35 @@ export default function ClientBookingPortal() {
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
             {/* Left Booking Flow */}
             <div className="space-y-6 lg:col-span-8">
-              <div>
-                <h1 className="font-display text-4xl font-semibold leading-tight text-[#f5f2eb] sm:text-5xl">
-                  Grand Master Barbería
-                </h1>
-                <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-[#9e9a90]">
-                  <span className="inline-flex items-center gap-1.5 text-[#e8c868]">
-                    <UserIcon className="h-4 w-4" />
-                    Atendido por {selectedBarber?.name || "Jhonatan Mier"} (Propietario)
-                  </span>
-                  <span>
-                    {workingHours.length > 0
-                      ? formatWorkingHoursSummary(workingHours)
-                      : "Lun – Dom · 8:00 a. m. a 7:00 p. m."}
-                  </span>
+              <div className="rounded-2xl border border-[#d4af37]/30 bg-white p-5 shadow-sm sm:p-6">
+                <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center">
+                  <div className="relative h-20 w-28 shrink-0 overflow-hidden rounded-xl border border-[#d4af37]/40 bg-[#141417] shadow-md sm:h-24 sm:w-36">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src="/grandmaster-logo.jpg"
+                      alt="GrandMaster · Calidad · Estilo · Elegancia"
+                      className="h-full w-full object-cover"
+                    />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-[11px] font-semibold tracking-[0.22em] text-[#9a7414] uppercase">
+                      Calidad · Estilo · Elegancia
+                    </p>
+                    <h1 className="font-display mt-0.5 text-4xl font-bold leading-tight text-[#18181b] sm:text-5xl">
+                      GrandMaster
+                    </h1>
+                    <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-[#64625a]">
+                      <span className="inline-flex items-center gap-1.5 font-medium text-[#9a7414]">
+                        <UserIcon className="h-4 w-4" />
+                        Atendido por {selectedBarber?.name || "Jhonatan Mier"} (Propietario)
+                      </span>
+                      <span>
+                        {workingHours.length > 0
+                          ? formatWorkingHoursSummary(workingHours)
+                          : "Lun – Dom · 8:00 a. m. a 7:00 p. m."}
+                      </span>
+                    </div>
+                  </div>
                 </div>
 
                 {/* Interactive Mobile-Friendly 3-Step Progress Bar */}
@@ -1453,24 +1467,24 @@ export default function ClientBookingPortal() {
                       className={`rounded-xl border p-2.5 text-left transition ${
                         item.done
                           ? "border-emerald-500/40 bg-emerald-500/10"
-                          : "border-white/10 bg-[#131316]"
+                          : "border-stone-200 bg-white shadow-xs"
                       }`}
                     >
                       <div className="flex items-center justify-between text-[11px] font-semibold">
-                        <span className={item.done ? "text-emerald-300" : "text-[#e8c868]"}>
+                        <span className={item.done ? "text-emerald-700" : "text-[#9a7414]"}>
                           {item.step}
                         </span>
-                        {item.done && <Check className="h-3.5 w-3.5 text-emerald-400" />}
+                        {item.done && <Check className="h-3.5 w-3.5 text-emerald-700" />}
                       </div>
-                      <p className="mt-0.5 truncate text-[11px] text-[#9e9a90]">{item.sub}</p>
+                      <p className="mt-0.5 truncate text-[11px] text-[#64625a]">{item.sub}</p>
                     </button>
                   ))}
                 </div>
               </div>
 
               {errorMsg && (
-                <div className="flex items-start gap-3 rounded-xl border border-red-500/40 bg-red-500/10 p-4 text-sm text-red-200">
-                  <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-red-400" />
+                <div className="flex items-start gap-3 rounded-xl border border-red-500/40 bg-red-500/10 p-4 text-sm text-red-800">
+                  <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-red-600" />
                   <span>{errorMsg}</span>
                 </div>
               )}
@@ -1478,13 +1492,13 @@ export default function ClientBookingPortal() {
               {/* Step 1: Service */}
               <section
                 id="step-service"
-                className="rounded-xl border border-[#d4af37]/20 bg-[#131316] p-5 sm:p-6"
+                className="rounded-xl border border-[#d4af37]/20 bg-white shadow-xs p-5 sm:p-6"
               >
                 <div className="mb-4 flex items-center justify-between">
-                  <h2 className="font-display text-2xl font-semibold text-[#f5f2eb]">
+                  <h2 className="font-display text-2xl font-semibold text-[#18181b]">
                     1. Elige tu corte o servicio
                   </h2>
-                  <span className="text-xs text-[#9e9a90]">Precios en COP</span>
+                  <span className="text-xs text-[#64625a]">Precios en COP</span>
                 </div>
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   {services.map((service) => {
@@ -1497,19 +1511,19 @@ export default function ClientBookingPortal() {
                         className={`rounded-xl border p-4 text-left transition ${
                           active
                             ? "border-[#d4af37] bg-[#d4af37]/10 shadow-[0_0_0_1px_rgba(212,175,55,0.4)]"
-                            : "border-white/10 bg-[#0f0f12] hover:border-[#d4af37]/40"
+                            : "border-stone-200 bg-[#f1f0ec] hover:border-[#d4af37]/40"
                         }`}
                       >
                         <div className="flex items-start justify-between gap-2">
-                          <span className="font-semibold text-[#f5f2eb]">{service.name}</span>
-                          <span className="tabular-nums shrink-0 font-semibold text-[#e8c868]">
+                          <span className="font-semibold text-[#18181b]">{service.name}</span>
+                          <span className="tabular-nums shrink-0 font-semibold text-[#9a7414]">
                             {formatCurrencyCOP(service.price)}
                           </span>
                         </div>
-                        <p className="mt-1.5 text-xs leading-relaxed text-[#9e9a90]">
+                        <p className="mt-1.5 text-xs leading-relaxed text-[#64625a]">
                           {service.description}
                         </p>
-                        <div className="mt-3 inline-flex items-center gap-1.5 text-xs text-[#f5f2eb]/75">
+                        <div className="mt-3 inline-flex items-center gap-1.5 text-xs text-[#18181b]/75">
                           <Clock className="h-3.5 w-3.5 text-[#d4af37]" />
                           {service.duration_minutes} minutos
                         </div>
@@ -1522,13 +1536,13 @@ export default function ClientBookingPortal() {
               {/* Step 2: Date & Available Time Slots */}
               <section
                 id="step-slot"
-                className="rounded-xl border border-[#d4af37]/20 bg-[#131316] p-5 sm:p-6"
+                className="rounded-xl border border-[#d4af37]/20 bg-white shadow-xs p-5 sm:p-6"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h2 className="font-display text-2xl font-semibold text-[#f5f2eb]">
+                  <h2 className="font-display text-2xl font-semibold text-[#18181b]">
                     2. Fecha y horario disponible
                   </h2>
-                  <label className="inline-flex items-center gap-2 text-xs text-[#e8c868]">
+                  <label className="inline-flex items-center gap-2 text-xs text-[#9a7414]">
                     <Calendar className="h-3.5 w-3.5" />
                     <span>Otra fecha:</span>
                     <input
@@ -1538,12 +1552,12 @@ export default function ClientBookingPortal() {
                       onChange={(e) => {
                         if (e.target.value) setSelectedDate(e.target.value);
                       }}
-                      className="rounded border border-[#d4af37]/35 bg-[#0a0a0b] px-2 py-1 text-xs text-[#f5f2eb] outline-none focus:border-[#d4af37]"
+                      className="rounded border border-[#d4af37]/35 bg-[#f6f5f2] px-2 py-1 text-xs text-[#18181b] outline-none focus:border-[#d4af37]"
                     />
                   </label>
                 </div>
 
-                <p className="mt-1 text-xs text-[#9e9a90]">
+                <p className="mt-1 text-xs text-[#64625a]">
                   {formatDateSpanish(selectedDate)}
                   {availability && availability.isWorkingDay && !availability.isFullDayBlocked
                     ? ` · ${availableCount} disponibles${bookedCount > 0 ? ` · ${bookedCount} ocupados` : ""}${blockedCount > 0 ? ` · ${blockedCount} bloqueados` : ""}`
@@ -1573,10 +1587,10 @@ export default function ClientBookingPortal() {
                           active
                             ? "border-[#d4af37] bg-[#d4af37] text-[#0a0a0b]"
                             : isFullBlocked
-                              ? "blocked-stripe text-rose-200 hover:brightness-110"
+                              ? "blocked-stripe text-rose-800 hover:brightness-110"
                               : isClosed
-                                ? "border-white/5 bg-[#0f0f12] text-[#9e9a90]/50 hover:border-white/15"
-                                : "border-white/10 bg-[#0f0f12] text-[#f5f2eb] hover:border-[#d4af37]/45"
+                                ? "border-stone-200/80 bg-[#f1f0ec] text-[#64625a]/60 hover:border-stone-300"
+                                : "border-stone-200 bg-[#f1f0ec] text-[#18181b] hover:border-[#d4af37]/45"
                         }`}
                       >
                         <span className="text-[11px] font-medium">{DAY_SHORT_ES[wd]}</span>
@@ -1593,7 +1607,7 @@ export default function ClientBookingPortal() {
                         ) : summary ? (
                           <span
                             className={`mt-0.5 inline-flex items-center gap-0.5 text-[10px] ${
-                              active ? "text-[#0a0a0b]/80" : hasPartialBlock ? "text-rose-300" : "text-[#9e9a90]"
+                              active ? "text-[#0a0a0b]/80" : hasPartialBlock ? "text-rose-700" : "text-[#64625a]"
                             }`}
                           >
                             {hasPartialBlock && <Lock className="h-2.5 w-2.5" />}
@@ -1610,12 +1624,12 @@ export default function ClientBookingPortal() {
                   !availability.isFullDayBlocked &&
                   availability.blocks &&
                   availability.blocks.length > 0 && (
-                    <div className="mt-3 rounded-lg border border-rose-500/35 bg-rose-500/10 px-3.5 py-2.5 text-xs text-rose-200">
+                    <div className="mt-3 rounded-lg border border-rose-500/35 bg-rose-500/10 px-3.5 py-2.5 text-xs text-rose-800">
                       <p className="flex items-center gap-1.5 font-semibold">
-                        <Lock className="h-3.5 w-3.5 shrink-0 text-rose-400" />
+                        <Lock className="h-3.5 w-3.5 shrink-0 text-rose-600" />
                         Horarios bloqueados este día:
                       </p>
-                      <ul className="mt-1 space-y-0.5 text-rose-100/85">
+                      <ul className="mt-1 space-y-0.5 text-rose-900/85">
                         {availability.blocks.map((blk) => (
                           <li key={`${blk.block_id}-${blk.start_datetime}`} className="tabular-nums">
                             {formatTime12h(blk.start_datetime.slice(11, 16))} –{" "}
@@ -1631,23 +1645,23 @@ export default function ClientBookingPortal() {
                   {loadingSlots ? (
                     <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-4 md:grid-cols-5">
                       {Array.from({ length: 10 }).map((_, i) => (
-                        <div key={i} className="h-12 animate-pulse rounded-lg bg-white/5" />
+                        <div key={i} className="h-12 animate-pulse rounded-lg bg-stone-200/60" />
                       ))}
                     </div>
                   ) : !availability || !availability.isWorkingDay ? (
-                    <div className="rounded-xl border border-white/10 bg-[#0f0f12] p-6 text-center">
-                      <p className="font-medium text-[#f5f2eb]">Día no laboral</p>
-                      <p className="mt-1 text-sm text-[#9e9a90]">
+                    <div className="rounded-xl border border-stone-200 bg-[#f1f0ec] p-6 text-center">
+                      <p className="font-medium text-[#18181b]">Día no laboral</p>
+                      <p className="mt-1 text-sm text-[#64625a]">
                         No hay atención programada para esta fecha. Selecciona otro día.
                       </p>
                     </div>
                   ) : availability.isFullDayBlocked ? (
                     <div className="rounded-xl border border-rose-500/40 bg-rose-500/10 p-6 text-center">
-                      <Lock className="mx-auto h-6 w-6 text-rose-400" />
-                      <p className="mt-2 font-semibold text-rose-200">
+                      <Lock className="mx-auto h-6 w-6 text-rose-600" />
+                      <p className="mt-2 font-semibold text-rose-800">
                         Día bloqueado por el barbero
                       </p>
-                      <p className="mt-1 text-sm text-rose-200/80">
+                      <p className="mt-1 text-sm text-rose-800/85">
                         {availability.fullDayBlockReason
                           ? `Motivo: ${availability.fullDayBlockReason}. `
                           : ""}
@@ -1675,8 +1689,8 @@ export default function ClientBookingPortal() {
                                 }
                                 className={`flex flex-col items-center justify-center rounded-lg border px-2 py-2.5 text-xs ${
                                   slot.reason === "blocked"
-                                    ? "blocked-stripe cursor-not-allowed text-rose-200/80"
-                                    : "cursor-not-allowed border-white/5 bg-[#0e0e11] text-[#9e9a90]/45"
+                                    ? "blocked-stripe cursor-not-allowed text-rose-800/85"
+                                    : "cursor-not-allowed border-stone-200/80 bg-[#efeee8] text-[#64625a]/55"
                                 }`}
                               >
                                 <span className="tabular-nums font-medium line-through">
@@ -1706,7 +1720,7 @@ export default function ClientBookingPortal() {
                               className={`tabular-nums rounded-lg border px-2 py-3 text-xs font-semibold transition ${
                                 isSelected
                                   ? "border-[#d4af37] bg-[#d4af37] text-[#0a0a0b] shadow-lg"
-                                  : "border-[#d4af37]/30 bg-[#0f0f12] text-[#f5f2eb] hover:border-[#d4af37] hover:bg-[#d4af37]/15"
+                                  : "border-[#d4af37]/30 bg-[#f1f0ec] text-[#18181b] hover:border-[#d4af37] hover:bg-[#d4af37]/15"
                               }`}
                             >
                               {formatTime12h(slot.start_time)}
@@ -1715,9 +1729,9 @@ export default function ClientBookingPortal() {
                         })}
                       </div>
 
-                      <div className="mt-4 flex flex-wrap items-center gap-4 text-xs text-[#9e9a90]">
+                      <div className="mt-4 flex flex-wrap items-center gap-4 text-xs text-[#64625a]">
                         <span className="inline-flex items-center gap-1.5">
-                          <span className="h-2.5 w-2.5 rounded-sm border border-[#d4af37] bg-[#0f0f12]" />
+                          <span className="h-2.5 w-2.5 rounded-sm border border-[#d4af37] bg-[#f1f0ec]" />
                           Disponible
                         </span>
                         <span className="inline-flex items-center gap-1.5">
@@ -1729,7 +1743,7 @@ export default function ClientBookingPortal() {
                           Bloqueado
                         </span>
                         <span className="inline-flex items-center gap-1.5">
-                          <span className="h-2.5 w-2.5 rounded-sm bg-white/10" />
+                          <span className="h-2.5 w-2.5 rounded-sm bg-stone-300/70" />
                           Ocupado
                         </span>
                       </div>
@@ -1737,11 +1751,11 @@ export default function ClientBookingPortal() {
                   )}
 
                   {/* Daily Waitlist Signup when desired slot is taken */}
-                  <div className="mt-4 rounded-xl border border-[#d4af37]/25 bg-[#0f0f12] p-3.5 text-xs">
+                  <div className="mt-4 rounded-xl border border-[#d4af37]/25 bg-[#f1f0ec] p-3.5 text-xs">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex items-center gap-2">
                         <Bell className="h-4 w-4 shrink-0 text-[#d4af37]" />
-                        <span className="font-medium text-[#f5f2eb]">
+                        <span className="font-medium text-[#18181b]">
                           ¿No encontraste tu hora ideal este día?
                         </span>
                       </div>
@@ -1751,22 +1765,22 @@ export default function ClientBookingPortal() {
                           setShowWaitlistForm((prev) => !prev);
                           setWaitlistErrorMsg(null);
                         }}
-                        className="rounded-lg border border-[#d4af37]/40 bg-[#d4af37]/12 px-3 py-1.5 text-xs font-semibold text-[#e8c868] hover:bg-[#d4af37]/20"
+                        className="rounded-lg border border-[#d4af37]/40 bg-[#d4af37]/12 px-3 py-1.5 text-xs font-semibold text-[#9a7414] hover:bg-[#d4af37]/20"
                       >
                         {showWaitlistForm ? "Cerrar" : "Avísame si se libera un cupo"}
                       </button>
                     </div>
 
                     {waitlistSuccessMsg && (
-                      <p className="mt-2.5 flex items-center gap-1.5 text-emerald-400">
+                      <p className="mt-2.5 flex items-center gap-1.5 text-emerald-700">
                         <CheckCircle2 className="h-4 w-4 shrink-0" />
                         {waitlistSuccessMsg}
                       </p>
                     )}
 
                     {showWaitlistForm && (
-                      <form onSubmit={handleJoinWaitlist} className="mt-3 space-y-2.5 border-t border-white/10 pt-3">
-                        <p className="text-[11px] text-[#9e9a90]">
+                      <form onSubmit={handleJoinWaitlist} className="mt-3 space-y-2.5 border-t border-stone-200 pt-3">
+                        <p className="text-[11px] text-[#64625a]">
                           Si alguien reprograma o cancela el <strong>{formatDateSpanish(selectedDate)}</strong>, te enviaremos un mensaje automático por WhatsApp al instante.
                         </p>
                         <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
@@ -1776,7 +1790,7 @@ export default function ClientBookingPortal() {
                             value={waitlistName}
                             onChange={(e) => setWaitlistName(e.target.value)}
                             placeholder="Tu nombre *"
-                            className="rounded-lg border border-white/15 bg-[#0a0a0b] px-3 py-2 text-xs outline-none focus:border-[#d4af37]"
+                            className="rounded-lg border border-stone-300 bg-[#f6f5f2] px-3 py-2 text-xs outline-none focus:border-[#d4af37]"
                           />
                           <input
                             type="tel"
@@ -1789,18 +1803,18 @@ export default function ClientBookingPortal() {
                               setWaitlistPhone(e.target.value.replace(/\D/g, "").slice(0, 10))
                             }
                             placeholder="WhatsApp (10 dígitos) *"
-                            className="rounded-lg border border-white/15 bg-[#0a0a0b] px-3 py-2 text-xs outline-none focus:border-[#d4af37]"
+                            className="rounded-lg border border-stone-300 bg-[#f6f5f2] px-3 py-2 text-xs outline-none focus:border-[#d4af37]"
                           />
                           <input
                             type="text"
                             value={waitlistNote}
                             onChange={(e) => setWaitlistNote(e.target.value)}
                             placeholder="Hora ideal (ej. después de 6 p.m.)"
-                            className="rounded-lg border border-white/15 bg-[#0a0a0b] px-3 py-2 text-xs outline-none focus:border-[#d4af37]"
+                            className="rounded-lg border border-stone-300 bg-[#f6f5f2] px-3 py-2 text-xs outline-none focus:border-[#d4af37]"
                           />
                         </div>
                         {waitlistErrorMsg && (
-                          <p className="text-red-400">{waitlistErrorMsg}</p>
+                          <p className="text-red-600">{waitlistErrorMsg}</p>
                         )}
                         <div className="flex justify-end">
                           <button
@@ -1825,18 +1839,18 @@ export default function ClientBookingPortal() {
               <form
                 id="booking-form"
                 onSubmit={handleSubmitBooking}
-                className="rounded-xl border border-[#d4af37]/20 bg-[#131316] p-5 sm:p-6"
+                className="rounded-xl border border-[#d4af37]/20 bg-white shadow-xs p-5 sm:p-6"
               >
-                <h2 className="font-display text-2xl font-semibold text-[#f5f2eb]">
+                <h2 className="font-display text-2xl font-semibold text-[#18181b]">
                   3. Tus datos y pago del corte
                 </h2>
-                <p className="mt-1 text-xs text-[#9e9a90]">
+                <p className="mt-1 text-xs text-[#64625a]">
                   Solo necesitamos tu nombre, tu WhatsApp y tu comprobante de pago para separar tu silla.
                 </p>
 
                 <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div>
-                    <label className="block text-xs font-medium text-[#f5f2eb]/85">
+                    <label className="block text-xs font-medium text-[#18181b]/85">
                       Tu nombre *
                     </label>
                     <input
@@ -1845,11 +1859,11 @@ export default function ClientBookingPortal() {
                       value={clientName}
                       onChange={(e) => setClientName(e.target.value)}
                       placeholder="Ej. Juan Pablo Restrepo"
-                      className="mt-1.5 w-full rounded-lg border border-white/15 bg-[#0a0a0b] px-3.5 py-2.5 text-sm outline-none focus:border-[#d4af37]"
+                      className="mt-1.5 w-full rounded-lg border border-stone-300 bg-[#f6f5f2] px-3.5 py-2.5 text-sm outline-none focus:border-[#d4af37]"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-medium text-[#f5f2eb]/85">
+                    <label className="block text-xs font-medium text-[#18181b]/85">
                       WhatsApp (celular Colombia · 10 dígitos) *
                     </label>
                     <input
@@ -1864,19 +1878,19 @@ export default function ClientBookingPortal() {
                         setClientPhone(e.target.value.replace(/\D/g, "").slice(0, 10))
                       }
                       placeholder="Ej. 3114567890"
-                      className="mt-1.5 w-full rounded-lg border border-white/15 bg-[#0a0a0b] px-3.5 py-2.5 text-sm outline-none focus:border-[#d4af37]"
+                      className="mt-1.5 w-full rounded-lg border border-stone-300 bg-[#f6f5f2] px-3.5 py-2.5 text-sm outline-none focus:border-[#d4af37]"
                     />
                     {clientPhone.length > 0 && !isValidColombianPhone && (
-                      <p className="mt-1 text-[11px] text-amber-300">
+                      <p className="mt-1 text-[11px] text-amber-700">
                         Debe tener exactamente 10 dígitos y empezar por 3 ({clientPhone.length}/10).
                       </p>
                     )}
                   </div>
                 </div>
 
-                <div className="mt-5 space-y-3 border-t border-white/10 pt-5">
+                <div className="mt-5 space-y-3 border-t border-stone-200 pt-5">
                   <div className="flex flex-wrap items-center justify-between gap-1">
-                    <label className="block text-xs font-medium text-[#f5f2eb]/85">
+                    <label className="block text-xs font-medium text-[#18181b]/85">
                       Método de pago anticipado (obligatorio para asegurar tu cupo)
                     </label>
                   </div>
@@ -1890,8 +1904,8 @@ export default function ClientBookingPortal() {
                           onClick={() => setPaymentMethod(opt.id)}
                           className={`rounded-lg border px-3 py-2.5 text-xs font-medium transition ${
                             active
-                              ? "border-[#d4af37] bg-[#d4af37]/15 text-[#e8c868]"
-                              : "border-white/10 bg-[#0f0f12] text-[#9e9a90] hover:border-[#d4af37]/40 hover:text-white"
+                              ? "border-[#d4af37] bg-[#d4af37]/15 text-[#9a7414]"
+                              : "border-stone-200 bg-[#f1f0ec] text-[#64625a] hover:border-[#d4af37]/40 hover:text-[#18181b]"
                           }`}
                         >
                           {opt.label}
@@ -1900,17 +1914,17 @@ export default function ClientBookingPortal() {
                     })}
                   </div>
 
-                  <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#d4af37]/25 bg-[#0a0a0b] p-4">
+                  <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#d4af37]/25 bg-[#f6f5f2] p-4">
                     <div>
-                      <p className="text-xs text-[#9e9a90]">
+                      <p className="text-xs text-[#64625a]">
                         {selectedPaymentOption.requiresReceipt
                           ? `Transfiere ${selectedService ? formatCurrencyCOP(selectedService.price) : ""} a ${selectedPaymentOption.label}:`
                           : selectedPaymentOption.label}
                       </p>
-                      <p className="tabular-nums mt-0.5 text-base font-semibold text-[#e8c868]">
+                      <p className="tabular-nums mt-0.5 text-base font-semibold text-[#9a7414]">
                         {selectedPaymentOption.account}
                       </p>
-                      <p className="text-xs text-[#9e9a90]">
+                      <p className="text-xs text-[#64625a]">
                         Titular: {selectedPaymentOption.holder}
                       </p>
                     </div>
@@ -1918,10 +1932,10 @@ export default function ClientBookingPortal() {
                       <button
                         type="button"
                         onClick={handleCopyAccount}
-                        className="inline-flex items-center gap-1.5 rounded-lg border border-[#d4af37]/35 px-3 py-2 text-xs font-medium text-[#e8c868] hover:bg-[#1a1a1f]"
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-[#d4af37]/35 px-3 py-2 text-xs font-medium text-[#9a7414] hover:bg-[#e6e4dc]"
                       >
                         {copiedAccount ? (
-                          <Check className="h-3.5 w-3.5 text-emerald-400" />
+                          <Check className="h-3.5 w-3.5 text-emerald-700" />
                         ) : (
                           <Copy className="h-3.5 w-3.5" />
                         )}
@@ -1932,9 +1946,9 @@ export default function ClientBookingPortal() {
 
                   {selectedPaymentOption.requiresReceipt ? (
                     <div>
-                      <label className="block text-xs font-medium text-[#f5f2eb]/85">
+                      <label className="block text-xs font-medium text-[#18181b]/85">
                         Adjuntar comprobante de pago *{" "}
-                        <span className="text-[#e8c868]">
+                        <span className="text-[#9a7414]">
                           (Obligatorio para {selectedPaymentOption.label} · JPG, PNG o PDF, máx. 5 MB)
                         </span>
                       </label>
@@ -1943,7 +1957,7 @@ export default function ClientBookingPortal() {
                         <div className="mt-2 flex items-center justify-between gap-3 rounded-xl border border-emerald-500/40 bg-emerald-500/10 p-3">
                           <div className="flex items-center gap-3 overflow-hidden">
                             {isPdfReceipt ? (
-                              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-[#0a0a0b] text-emerald-300">
+                              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-[#f6f5f2] text-emerald-700">
                                 <FileText className="h-6 w-6" />
                               </div>
                             ) : (
@@ -1951,18 +1965,18 @@ export default function ClientBookingPortal() {
                               <img
                                 src={receiptUrl}
                                 alt="Comprobante adjunto"
-                                className="h-12 w-12 shrink-0 rounded-lg border border-white/15 object-cover"
+                                className="h-12 w-12 shrink-0 rounded-lg border border-stone-300 object-cover"
                               />
                             )}
                             <div className="min-w-0">
-                              <p className="truncate text-xs font-semibold text-emerald-200">
+                              <p className="truncate text-xs font-semibold text-emerald-800">
                                 {receiptName || "Comprobante adjuntado"}
                               </p>
                               <a
                                 href={receiptUrl}
                                 target="_blank"
                                 rel="noreferrer"
-                                className="text-[11px] text-[#e8c868] underline"
+                                className="text-[11px] text-[#9a7414] underline"
                               >
                                 Ver archivo
                               </a>
@@ -1974,21 +1988,21 @@ export default function ClientBookingPortal() {
                               setReceiptUrl(null);
                               setReceiptName(null);
                             }}
-                            className="rounded-lg border border-white/15 p-1.5 text-[#9e9a90] hover:text-white"
+                            className="rounded-lg border border-stone-300 p-1.5 text-[#64625a] hover:text-[#18181b]"
                             aria-label="Quitar comprobante"
                           >
                             <X className="h-4 w-4" />
                           </button>
                         </div>
                       ) : (
-                        <label className="mt-2 flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-[#d4af37]/50 bg-[#0f0f12] px-4 py-5 text-center transition hover:border-[#d4af37] hover:bg-[#1a1a1f]">
+                        <label className="mt-2 flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-[#d4af37]/50 bg-[#f1f0ec] px-4 py-5 text-center transition hover:border-[#d4af37] hover:bg-[#e6e4dc]">
                           <Upload className="h-5 w-5 text-[#d4af37]" />
-                          <span className="mt-2 text-xs font-medium text-[#f5f2eb]">
+                          <span className="mt-2 text-xs font-medium text-[#18181b]">
                             {uploadingReceipt
                               ? "Subiendo comprobante..."
                               : "Toca aquí para subir tu captura o comprobante (obligatorio)"}
                           </span>
-                          <span className="mt-0.5 text-[11px] text-[#9e9a90]">
+                          <span className="mt-0.5 text-[11px] text-[#64625a]">
                             JPG, PNG, WEBP o PDF
                           </span>
                           <input
@@ -2001,13 +2015,13 @@ export default function ClientBookingPortal() {
                           />
                         </label>
                       )}
-                      <p className="mt-2 rounded-lg border border-white/10 bg-[#0a0a0b]/80 px-3 py-2 text-[11px] text-[#9e9a90]">
-                        <strong className="text-[#e8c868]">¿Solo manejas efectivo?</strong>{" "}
+                      <p className="mt-2 rounded-lg border border-stone-200 bg-[#f6f5f2]/90 px-3 py-2 text-[11px] text-[#64625a]">
+                        <strong className="text-[#9a7414]">¿Solo manejas efectivo?</strong>{" "}
                         Puedes consignar en cualquier corresponsal Nequi / Bancolombia y subir foto del recibo, o acercarte a la barbería para pagar por anticipado y separar tu turno.
                       </p>
                     </div>
                   ) : (
-                    <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3 text-xs text-emerald-200">
+                    <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3 text-xs text-emerald-800">
                       Pagas directamente en la barbería al llegar a tu cita. No necesitas adjuntar comprobante.
                     </div>
                   )}
@@ -2015,7 +2029,7 @@ export default function ClientBookingPortal() {
 
                 <div className="mt-6 lg:hidden">
                   {missingRequiredReceipt && (
-                    <p className="mb-2 text-center text-xs text-amber-300">
+                    <p className="mb-2 text-center text-xs text-amber-700">
                       Sube el comprobante de {selectedPaymentOption.label} para habilitar el botón de reserva.
                     </p>
                   )}
@@ -2038,64 +2052,64 @@ export default function ClientBookingPortal() {
 
             {/* Right Sticky Summary */}
             <aside className="lg:col-span-4">
-              <div className="sticky top-24 rounded-xl border border-[#d4af37]/30 bg-[#131316] p-6">
-                <h3 className="font-display text-2xl font-semibold text-[#f5f2eb]">
+              <div className="sticky top-24 rounded-xl border border-[#d4af37]/30 bg-white shadow-xs p-6">
+                <h3 className="font-display text-2xl font-semibold text-[#18181b]">
                   Resumen de reserva
                 </h3>
-                <dl className="mt-4 space-y-3 border-b border-white/10 pb-4 text-sm">
+                <dl className="mt-4 space-y-3 border-b border-stone-200 pb-4 text-sm">
                   <div className="flex justify-between gap-2">
-                    <dt className="text-[#9e9a90]">Barbería</dt>
-                    <dd className="text-right font-medium text-[#e8c868]">Grand Master</dd>
+                    <dt className="text-[#64625a]">Barbería</dt>
+                    <dd className="text-right font-medium text-[#9a7414]">GrandMaster</dd>
                   </div>
                   <div className="flex justify-between gap-2">
-                    <dt className="text-[#9e9a90]">Barbero</dt>
+                    <dt className="text-[#64625a]">Barbero</dt>
                     <dd className="text-right font-medium">
                       {selectedBarber ? selectedBarber.name : "Jhonatan Mier"}
                     </dd>
                   </div>
                   <div className="flex justify-between gap-2">
-                    <dt className="text-[#9e9a90]">Servicio</dt>
+                    <dt className="text-[#64625a]">Servicio</dt>
                     <dd className="text-right font-medium">
                       {selectedService ? selectedService.name : "Sin elegir"}
                     </dd>
                   </div>
                   <div className="flex justify-between gap-2">
-                    <dt className="text-[#9e9a90]">Fecha</dt>
+                    <dt className="text-[#64625a]">Fecha</dt>
                     <dd className="text-right font-medium">
                       {formatDateSpanish(selectedDate)}
                     </dd>
                   </div>
                   <div className="flex justify-between gap-2">
-                    <dt className="text-[#9e9a90]">Hora</dt>
-                    <dd className="tabular-nums text-right font-semibold text-[#e8c868]">
+                    <dt className="text-[#64625a]">Hora</dt>
+                    <dd className="tabular-nums text-right font-semibold text-[#9a7414]">
                       {selectedSlot
                         ? `${formatTime12h(selectedSlot.start_time)} – ${formatTime12h(selectedSlot.end_time)}`
                         : "Selecciona un horario"}
                     </dd>
                   </div>
                   <div className="flex justify-between gap-2">
-                    <dt className="text-[#9e9a90]">Comprobante</dt>
+                    <dt className="text-[#64625a]">Comprobante</dt>
                     <dd className="text-right text-xs font-medium">
                       {!selectedPaymentOption.requiresReceipt ? (
-                        <span className="text-emerald-400">Pago en barbería</span>
+                        <span className="text-emerald-700">Pago en barbería</span>
                       ) : receiptUrl ? (
-                        <span className="text-emerald-400">Adjunto listo ✓</span>
+                        <span className="text-emerald-700">Adjunto listo ✓</span>
                       ) : (
-                        <span className="text-amber-300">Falta subir comprobante *</span>
+                        <span className="text-amber-700">Falta subir comprobante *</span>
                       )}
                     </dd>
                   </div>
                 </dl>
 
                 <div className="mt-4 flex items-baseline justify-between">
-                  <span className="text-sm text-[#9e9a90]">Total</span>
-                  <span className="tabular-nums font-display text-3xl font-semibold text-[#e8c868]">
+                  <span className="text-sm text-[#64625a]">Total</span>
+                  <span className="tabular-nums font-display text-3xl font-semibold text-[#9a7414]">
                     {selectedService ? formatCurrencyCOP(selectedService.price) : "$0 COP"}
                   </span>
                 </div>
 
                 {missingRequiredReceipt && (
-                  <p className="mt-4 hidden rounded-lg border border-amber-500/35 bg-amber-500/10 p-2.5 text-center text-xs text-amber-200 lg:block">
+                  <p className="mt-4 hidden rounded-lg border border-amber-500/35 bg-amber-500/10 p-2.5 text-center text-xs text-amber-800 lg:block">
                     Sube el comprobante de <strong>{selectedPaymentOption.label}</strong> para habilitar la reserva.
                   </p>
                 )}
@@ -2118,16 +2132,16 @@ export default function ClientBookingPortal() {
             </aside>
 
             {/* Floating Mobile Action Bar */}
-            <div className="fixed inset-x-0 bottom-0 z-30 border-t border-[#d4af37]/30 bg-[#0a0a0b]/95 px-4 py-3 backdrop-blur-md lg:hidden">
+            <div className="fixed inset-x-0 bottom-0 z-30 border-t border-[#d4af37]/30 bg-white/95 px-4 py-3 backdrop-blur-md lg:hidden">
               <div className="mx-auto flex max-w-xl items-center justify-between gap-3">
                 <div className="min-w-0">
-                  <p className="truncate text-xs font-semibold text-[#f5f2eb]">
+                  <p className="truncate text-xs font-semibold text-[#18181b]">
                     {selectedService ? selectedService.name : "Elige un servicio"}
                     {selectedSlot
                       ? ` · ${formatTime12h(selectedSlot.start_time)}`
                       : " · Sin hora"}
                   </p>
-                  <p className="tabular-nums text-sm font-bold text-[#e8c868]">
+                  <p className="tabular-nums text-sm font-bold text-[#9a7414]">
                     {selectedService ? formatCurrencyCOP(selectedService.price) : "$0 COP"}
                   </p>
                 </div>
