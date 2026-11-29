@@ -253,7 +253,10 @@ export default function ClientBookingPortal() {
         }
       }
       setSelectedBarberId((prev) => prev ?? data.barbers?.[0]?.id ?? null);
-      setSelectedServiceId((prev) => prev ?? data.services?.[0]?.id ?? null);
+      setSelectedServiceId((prev) => {
+        if (prev && (data.services || []).some((s) => s.id === prev)) return prev;
+        return data.services?.[0]?.id ?? null;
+      });
     } catch {
       setErrorMsg("No pudimos cargar los servicios. Recarga la página.");
     }
