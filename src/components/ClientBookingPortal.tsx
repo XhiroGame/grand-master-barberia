@@ -178,6 +178,7 @@ export default function ClientBookingPortal() {
   const [waitlistSubmitting, setWaitlistSubmitting] = useState(false);
   const [waitlistSuccessMsg, setWaitlistSuccessMsg] = useState<string | null>(null);
   const [waitlistErrorMsg, setWaitlistErrorMsg] = useState<string | null>(null);
+  const [showPunctualityModal, setShowPunctualityModal] = useState(false);
 
   const quickDates = useMemo(() => {
     const today = formatDateYMD(new Date());
@@ -501,7 +502,7 @@ export default function ClientBookingPortal() {
     setTimeout(() => setCopiedAccount(false), 1800);
   }
 
-  async function handleSubmitBooking(e: React.FormEvent) {
+  function handleSubmitBooking(e: React.FormEvent) {
     e.preventDefault();
     if (!selectedBarberId || !selectedServiceId || !selectedSlot) {
       setErrorMsg("Selecciona servicio, fecha y horario antes de reservar.");
@@ -515,10 +516,16 @@ export default function ClientBookingPortal() {
     }
     if (selectedPaymentOption.requiresReceipt && !receiptUrl) {
       setErrorMsg(
-        `Debes subir el comprobante de pago de ${selectedPaymentOption.label} para poder agendar (o elige "Pagar en barbería").`
+        `Debes subir el comprobante de pago de ${selectedPaymentOption.label} para poder agendar.`
       );
       return;
     }
+    setErrorMsg(null);
+    setShowPunctualityModal(true);
+  }
+
+  async function executeConfirmedBooking() {
+    if (!selectedBarberId || !selectedServiceId || !selectedSlot) return;
     setSubmitting(true);
     setErrorMsg(null);
 
@@ -538,6 +545,7 @@ export default function ClientBookingPortal() {
         }),
       });
       const data = (await res.json()) as { appointment?: Appointment; error?: string };
+      setShowPunctualityModal(false);
       if (!res.ok || !data.appointment) {
         setErrorMsg(data.error || "No se pudo completar la reserva.");
         await loadAvailability(false);
@@ -557,6 +565,7 @@ export default function ClientBookingPortal() {
         await refreshTrackedBookings();
       }
     } catch {
+      setShowPunctualityModal(false);
       setErrorMsg("Error de red al guardar tu cita. Intenta de nuevo.");
     } finally {
       setSubmitting(false);
@@ -2239,6 +2248,96 @@ export default function ClientBookingPortal() {
           </div>
         )}
       </main>
+
+      {/* Punctuality Confirmation Modal (5-Minute Rule) */}
+      {showPunctualityModal && selectedSlot && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-xs"
+          onClick={() => {
+            if (!submitting) setShowPunctualityModal(false);
+          }}
+        >
+          <div
+            className="w-full max-w-md rounded-2xl border-2 border-[#d4af37] bg-white p-6 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-amber-500/45 bg-amber-500/15 text-amber-700">
+                  <Clock className="h-6 w-6" />
+                </div>
+                <div>
+                  <span className="inline-block rounded-full bg-amber-500/15 px-2.5 py-0.5 text-[11px] font-bold tracking-wide text-amber-800 uppercase">
+                    Aviso importante
+                  </span>
+                  <h3 className="font-display mt-0.5 text-2xl font-bold text-[#18181b]">
+                    Política de puntualidad
+                  </h3>
+                </div>
+              </div>
+              <button
+                type="button"
+                disabled={submitting}
+                onClick={() => setShowPunctualityModal(false)}
+                className="rounded-lg p-1 text-[#64625a] hover:bg-[#f1f0ec] hover:text-[#18181b]"
+                aria-label="Cerrar"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            <div className="mt-4 rounded-xl border border-amber-500/45 bg-amber-500/10 p-4 text-sm text-amber-950">
+              <p className="font-semibold">
+                ⏱️ El barbero solamente esperará 5 minutos
+              </p>
+              <p className="mt-1.5 text-xs leading-relaxed text-amber-900">
+                Para respetar el tiempo de todos los clientes, el barbero esperará máximo{" "}
+                <strong className="underline">5 minutos</strong> a partir de la hora agendada.{" "}
+                <strong>Si no llegas dentro de esos 5 minutos, pierdes el turno.</strong>
+              </p>
+            </div>
+
+            <div className="mt-4 rounded-xl border border-stone-200 bg-[#f6f5f2] p-3.5 text-xs">
+              <div className="flex justify-between gap-2">
+                <span className="text-[#64625a]">Cliente:</span>
+                <span className="font-semibold text-[#18181b]">{clientName}</span>
+              </div>
+              <div className="mt-1.5 flex justify-between gap-2">
+                <span className="text-[#64625a]">Servicio:</span>
+                <span className="font-semibold text-[#18181b]">
+                  {selectedService?.name} ({selectedService ? formatCurrencyCOP(selectedService.price) : ""})
+                </span>
+              </div>
+              <div className="mt-1.5 flex justify-between gap-2">
+                <span className="text-[#64625a]">Fecha y hora:</span>
+                <span className="tabular-nums font-bold text-[#9a7414]">
+                  {formatDateSpanish(selectedDate)} · {formatTime12h(selectedSlot.start_time)}
+                </span>
+              </div>
+            </div>
+
+            <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+              <button
+                type="button"
+                disabled={submitting}
+                onClick={() => setShowPunctualityModal(false)}
+                className="rounded-xl border border-stone-300 bg-[#f6f5f2] px-4 py-2.5 text-xs font-semibold text-[#64625a] transition hover:bg-[#e6e4dc] hover:text-[#18181b]"
+              >
+                Volver / Cambiar hora
+              </button>
+              <button
+                type="button"
+                disabled={submitting}
+                onClick={executeConfirmedBooking}
+                className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#d4af37] px-5 py-2.5 text-xs font-bold text-[#0a0a0b] shadow-md transition hover:bg-[#e8c868] disabled:opacity-50"
+              >
+                <CheckCircle2 className="h-4 w-4" />
+                {submitting ? "Confirmando cita..." : "Entendido, confirmar mi cita"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
