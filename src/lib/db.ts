@@ -111,7 +111,7 @@ function ensureMigrations(db: DatabaseSync): void {
     ["wa_auto_send_confirm", `ALTER TABLE barber_settings ADD COLUMN wa_auto_send_confirm INTEGER NOT NULL DEFAULT 1;`],
     ["wa_auto_send_cancel", `ALTER TABLE barber_settings ADD COLUMN wa_auto_send_cancel INTEGER NOT NULL DEFAULT 1;`],
     ["wa_auto_send_reminder", `ALTER TABLE barber_settings ADD COLUMN wa_auto_send_reminder INTEGER NOT NULL DEFAULT 1;`],
-    ["reminder_hours_before", `ALTER TABLE barber_settings ADD COLUMN reminder_hours_before INTEGER NOT NULL DEFAULT 2;`],
+    ["reminder_hours_before", `ALTER TABLE barber_settings ADD COLUMN reminder_hours_before REAL NOT NULL DEFAULT 1.5;`],
     ["client_notice_enabled", `ALTER TABLE barber_settings ADD COLUMN client_notice_enabled INTEGER NOT NULL DEFAULT 0;`],
     ["client_notice_title", `ALTER TABLE barber_settings ADD COLUMN client_notice_title TEXT NOT NULL DEFAULT 'Avisos importantes · GrandMaster';`],
     ["client_notice_body", `ALTER TABLE barber_settings ADD COLUMN client_notice_body TEXT NOT NULL DEFAULT '';`],
@@ -130,12 +130,19 @@ function ensureMigrations(db: DatabaseSync): void {
   const settingsNow = new Date().toISOString();
   const insertSettings = db.prepare(`
     INSERT OR IGNORE INTO barber_settings (
-      barber_id, auto_confirm_bookings, auto_expire_unpaid_minutes, reschedule_min_hours, updated_at
-    ) VALUES (?, 0, 15, 2, ?)
+      barber_id, auto_confirm_bookings, auto_expire_unpaid_minutes, reschedule_min_hours, reminder_hours_before, updated_at
+    ) VALUES (?, 0, 15, 1, 1.5, ?)
   `);
   for (const u of activeUsers) {
     insertSettings.run(u.id, settingsNow);
   }
+  // Update legacy default (2h reschedule / 2h reminder) to 1h reschedule / 1.5h reminder when untouched
+  db.prepare(
+    `UPDATE barber_settings
+     SET reschedule_min_hours = 1,
+         reminder_hours_before = 1.5
+     WHERE reschedule_min_hours = 2 AND reminder_hours_before = 2`
+  ).run();
 
   // Ensure every barber_settings row has a unique non-empty vip_pass_code
   const emptyVipRows = db
@@ -442,11 +449,11 @@ export function ensureSeedData(db: DatabaseSync): void {
       insertWh.run(ownerId, day, "08:00", defaultEndTime, isWorking, now);
     }
 
-    // 3.1 Configuración de automatización por defecto (revisión manual de pagos activa)
+    // 3.1 Configuración de automatización por defecto (revisión manual de pagos activa, 1h mín. para reagendar, aviso 1.5h antes)
     db.prepare(`
       INSERT OR IGNORE INTO barber_settings (
-        barber_id, auto_confirm_bookings, auto_expire_unpaid_minutes, reschedule_min_hours, updated_at
-      ) VALUES (?, 0, 15, 2, ?)
+        barber_id, auto_confirm_bookings, auto_expire_unpaid_minutes, reschedule_min_hours, reminder_hours_before, updated_at
+      ) VALUES (?, 0, 15, 1, 1.5, ?)
     `).run(ownerId, now);
 
     const insertBlock = db.prepare(`

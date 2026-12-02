@@ -900,8 +900,8 @@ export default function ClientBookingPortal() {
           <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
             <GrandMasterCrest size="sm" />
             <div className="min-w-0">
-              <span className="font-display block truncate text-xl font-bold leading-none tracking-wide whitespace-nowrap text-[#18181b] sm:text-2xl">
-                GrandMaster
+              <span className="font-display block truncate text-xl font-black tracking-wider leading-none whitespace-nowrap text-[#09090b] sm:text-2xl">
+                GRANDMASTER
               </span>
               <span className="hidden text-[11px] tracking-wider text-[#9a7414] sm:block">
                 CALIDAD · ESTILO · ELEGANCIA
@@ -1707,8 +1707,8 @@ export default function ClientBookingPortal() {
                     <p className="text-[11px] font-semibold tracking-[0.22em] text-[#9a7414] uppercase">
                       Calidad · Estilo · Elegancia
                     </p>
-                    <h1 className="font-display mt-0.5 text-4xl font-bold leading-tight text-[#18181b] sm:text-5xl">
-                      GrandMaster
+                    <h1 className="font-display mt-0.5 text-4xl font-black tracking-wider leading-tight text-[#09090b] sm:text-5xl">
+                      GRANDMASTER
                     </h1>
                     <div className="mt-2 flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-sm text-[#64625a]">
                       <span className="inline-flex items-center gap-1.5 font-medium text-[#9a7414]">

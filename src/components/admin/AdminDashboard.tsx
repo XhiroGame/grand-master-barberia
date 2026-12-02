@@ -547,8 +547,8 @@ export default function AdminDashboard() {
                 className="h-full w-full object-cover"
               />
             </div>
-            <h1 className="font-display mt-4 text-3xl font-bold text-[#18181b]">
-              GrandMaster · Admin
+            <h1 className="font-display mt-4 text-3xl font-black tracking-wider text-[#09090b]">
+              GRANDMASTER · Admin
             </h1>
             <p className="mt-0.5 text-[11px] font-semibold tracking-[0.18em] text-[#9a7414] uppercase">
               Calidad · Estilo · Elegancia
@@ -658,8 +658,8 @@ export default function AdminDashboard() {
           <div className="flex items-center gap-3">
             <GrandMasterCrest size="sm" />
             <div>
-              <h1 className="font-display text-2xl font-bold leading-none text-[#18181b]">
-                GrandMaster · Panel Administrativo
+              <h1 className="font-display text-2xl font-black tracking-wider leading-none text-[#09090b]">
+                GRANDMASTER · Panel Administrativo
               </h1>
               <p className="text-xs text-[#64625a]">
                 Propietario: <span className="font-medium text-[#9a7414]">{user.name}</span>
@@ -1152,8 +1152,8 @@ export default function AdminDashboard() {
                         className="mt-1.5 w-full rounded-lg border border-stone-300 bg-[#f6f5f2] px-3 py-2 text-xs outline-none focus:border-[#d4af37]"
                       >
                         <option value={0}>Sin límite (en cualquier momento)</option>
-                        <option value={1}>Hasta 1 hora antes</option>
-                        <option value={2}>Hasta 2 horas antes (recomendado)</option>
+                        <option value={1}>Hasta 1 hora antes (recomendado)</option>
+                        <option value={2}>Hasta 2 horas antes</option>
                         <option value={4}>Hasta 4 horas antes</option>
                       </select>
                       <p className="mt-1 text-[11px] text-[#64625a]">

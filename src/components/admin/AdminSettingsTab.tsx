@@ -581,7 +581,8 @@ export default function AdminSettingsTab({
                   className="mt-2 w-full rounded border border-stone-300 bg-[#f6f5f2] px-2 py-1 text-[11px] outline-none focus:border-[#d4af37]"
                 >
                   <option value={1}>1 hora antes</option>
-                  <option value={2}>2 horas antes (recomendado)</option>
+                  <option value={1.5}>1 hora y 30 minutos antes (recomendado)</option>
+                  <option value={2}>2 horas antes</option>
                   <option value={4}>4 horas antes</option>
                   <option value={12}>12 horas antes</option>
                   <option value={24}>24 horas antes</option>

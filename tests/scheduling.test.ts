@@ -606,7 +606,8 @@ describe("Módulo de Disponibilidad, Bloqueos y Cancelación de Citas", () => {
     const defaults = getBarberSettings(adminUser.id);
     expect(defaults.auto_confirm_bookings).toBe(0);
     expect(defaults.auto_expire_unpaid_minutes).toBe(15);
-    expect(defaults.reschedule_min_hours).toBe(2);
+    expect(defaults.reschedule_min_hours).toBe(1);
+    expect(defaults.reminder_hours_before).toBe(1.5);
 
     // 1. Transferencia sin comprobante -> debe tener expires_at
     const unpaid = createAppointment({
@@ -726,15 +727,15 @@ describe("Módulo de Disponibilidad, Bloqueos y Cancelación de Citas", () => {
       })
     ).toThrow(/bloqueado/i);
 
-    // No puede reagendar si faltan menos de 2 horas para la cita original (10:00 vs 11:00)
+    // No puede reagendar si falta menos de 1 hora para la cita original (10:15 vs 11:00)
     expect(() =>
       rescheduleAppointmentByClient({
         bookingCode: appt.booking_code,
         clientPhone: "3129998877",
         newStartDatetime: `${TUE}T10:00`,
-        nowLocal: `${MON}T10:00`,
+        nowLocal: `${MON}T10:15`,
       })
-    ).toThrow(/2 hora/i);
+    ).toThrow(/1 hora/i);
 
     // Reagendamiento válido a martes 10:00 -> conserva estado confirmed, pago verified y comprobante
     const moved = rescheduleAppointmentByClient({
@@ -987,12 +988,12 @@ describe("Módulo de Disponibilidad, Bloqueos y Cancelación de Citas", () => {
     expect(cashByAdmin.payment_status).toBe("verified");
     expect(cashByAdmin.expires_at).toBeNull();
 
-    // 2. Máximo 1 reprogramación por cita
+    // 2. Máximo 1 reprogramación por cita (y no se puede si queda menos de 1h)
     const movedOnce = rescheduleAppointmentByClient({
       bookingCode: cashByAdmin.booking_code,
       clientPhone: "3108887766",
       newStartDatetime: `${TUE}T09:00`,
-      nowLocal: `${MON}T06:00`, // > 2h antes de las 08:30
+      nowLocal: `${MON}T06:00`, // > 1h antes de las 08:30
     });
     expect(movedOnce.reschedule_count).toBe(1);
     expect(movedOnce.start_datetime).toBe(`${TUE}T09:00`);

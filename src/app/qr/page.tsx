@@ -86,8 +86,8 @@ export default function QrPage() {
               className="h-full w-full object-cover"
             />
           </div>
-          <h1 className="font-display mt-4 text-4xl font-bold text-[#18181b]">
-            GrandMaster
+          <h1 className="font-display mt-4 text-4xl font-black tracking-wider text-[#09090b]">
+            GRANDMASTER
           </h1>
           <p className="mt-0.5 text-[11px] font-semibold tracking-[0.2em] text-[#9a7414] uppercase">
             Calidad · Estilo · Elegancia

@@ -227,7 +227,7 @@ export function getBarberSettings(barberId: number): BarberSettings {
       barber_id: barberId,
       auto_confirm_bookings: Number(row.auto_confirm_bookings ?? 0),
       auto_expire_unpaid_minutes: Number(row.auto_expire_unpaid_minutes ?? 15),
-      reschedule_min_hours: Number(row.reschedule_min_hours ?? 2),
+      reschedule_min_hours: Number(row.reschedule_min_hours ?? 1),
       owner_whatsapp: row.owner_whatsapp ?? "3001234567",
       nequi_account: row.nequi_account ?? "300 123 4567",
       bancolombia_account: row.bancolombia_account ?? "Ahorros · 000-123456-78",
@@ -237,7 +237,7 @@ export function getBarberSettings(barberId: number): BarberSettings {
       wa_auto_send_confirm: Number(row.wa_auto_send_confirm ?? 1),
       wa_auto_send_cancel: Number(row.wa_auto_send_cancel ?? 1),
       wa_auto_send_reminder: Number(row.wa_auto_send_reminder ?? 1),
-      reminder_hours_before: Number(row.reminder_hours_before ?? 2),
+      reminder_hours_before: Number(row.reminder_hours_before ?? 1.5),
       client_notice_enabled: Number(row.client_notice_enabled ?? 0),
       client_notice_title: row.client_notice_title ?? "Avisos importantes · GrandMaster",
       client_notice_body: row.client_notice_body ?? "",
@@ -254,14 +254,14 @@ export function getBarberSettings(barberId: number): BarberSettings {
       owner_whatsapp, nequi_account, bancolombia_account, daviplata_account, account_holder_name,
       wa_notify_owner_new_booking, wa_auto_send_confirm, wa_auto_send_cancel, wa_auto_send_reminder,
       reminder_hours_before, client_notice_enabled, client_notice_title, client_notice_body, vip_pass_code, updated_at
-    ) VALUES (?, 0, 15, 2, '3001234567', '300 123 4567', 'Ahorros · 000-123456-78', '', 'Jhonatan Mier', 1, 1, 1, 1, 2, 0, 'Avisos importantes · GrandMaster', '', ?, ?)`
+    ) VALUES (?, 0, 15, 1, '3001234567', '300 123 4567', 'Ahorros · 000-123456-78', '', 'Jhonatan Mier', 1, 1, 1, 1, 1.5, 0, 'Avisos importantes · GRANDMASTER', '', ?, ?)`
   ).run(barberId, initialVip, now);
 
   return {
     barber_id: barberId,
     auto_confirm_bookings: 0,
     auto_expire_unpaid_minutes: 15,
-    reschedule_min_hours: 2,
+    reschedule_min_hours: 1,
     owner_whatsapp: "3001234567",
     nequi_account: "300 123 4567",
     bancolombia_account: "Ahorros · 000-123456-78",
@@ -271,7 +271,7 @@ export function getBarberSettings(barberId: number): BarberSettings {
     wa_auto_send_confirm: 1,
     wa_auto_send_cancel: 1,
     wa_auto_send_reminder: 1,
-    reminder_hours_before: 2,
+    reminder_hours_before: 1.5,
     client_notice_enabled: 0,
     client_notice_title: "Avisos importantes · GrandMaster",
     client_notice_body: "",
@@ -540,10 +540,7 @@ export function findUpcomingAppointmentsForReminder(
 ): Appointment[] {
   const db = getDb();
   const nowStr = nowLocal ?? formatLocalDateTime(new Date());
-  const nowMs = new Date(`${nowStr}:00`).getTime();
-  const maxDate = new Date(nowMs + hoursBefore * 60 * 60_000);
-  const pad = (n: number) => String(n).padStart(2, "0");
-  const maxStr = `${maxDate.getFullYear()}-${pad(maxDate.getMonth() + 1)}-${pad(maxDate.getDate())}T${pad(maxDate.getHours())}:${pad(maxDate.getMinutes())}`;
+  const maxStr = addMinutesToLocalDateTime(nowStr, Math.round(hoursBefore * 60));
 
   return db
     .prepare(

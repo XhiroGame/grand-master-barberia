@@ -417,16 +417,16 @@ export function buildClientRejectedMessage(
 
 export function buildClientReminderMessage(appt: Appointment, bookingUrl: string): string {
   return [
-    `Recordatorio de cita · GrandMaster Barbería`,
+    `Recordatorio de cita · GRANDMASTER Barbería`,
     ``,
-    `Hola, ${appt.client_name}. Te recordamos tu cita próxima:`,
+    `Hola, ${appt.client_name}. Te recordamos tu cita próxima (en aprox. 1 hora y media):`,
     `Servicio: ${appt.service_name || "Corte"}`,
     `Fecha y hora: ${formatDateTimeSpanish(appt.start_datetime)}`,
     `Código: ${appt.booking_code}`,
     ``,
-    `⏱️ *Advertencia de puntualidad:* El barbero solamente esperará *5 minutos* después de la hora agendada; si no llegas a tiempo, pierdes el turno.`,
+    `Por favor confirma si podrás asistir. Si necesitas reprogramar tu turno, hazlo *ahora* antes de que falte menos de 1 hora para tu cita (luego de ese tiempo ya no se permite reprogramar): ${bookingUrl}`,
     ``,
-    `Si necesitas cambiar la hora (con mínimo 2h de anticipación), puedes hacerlo aquí: ${bookingUrl}`,
+    `⏱️ *Advertencia de puntualidad:* El barbero solamente esperará *5 minutos* después de la hora agendada; si no llegas a tiempo, pierdes el turno.`,
   ].join("\n");
 }
 
