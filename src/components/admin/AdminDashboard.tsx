@@ -115,6 +115,9 @@ export default function AdminDashboard() {
 
   // Full appointments list
   const [allAppointments, setAllAppointments] = useState<Appointment[]>([]);
+  const [appointmentsScope, setAppointmentsScope] = useState<
+    "upcoming" | "today" | "pending" | "all"
+  >("upcoming");
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState<string>("");
 
@@ -617,9 +620,42 @@ export default function AdminDashboard() {
     (a) => a.status === "cancelled_by_barber"
   ).length;
 
+  const todayLocalYMD = formatDateYMD(new Date());
+  const nowLocalStr = formatLocalDateTime(new Date());
+
+  const todayApptsCount = allAppointments.filter(
+    (a) =>
+      a.start_datetime.slice(0, 10) === todayLocalYMD &&
+      (a.status === "confirmed" || a.status === "pending_review")
+  ).length;
+  const upcomingApptsCount = allAppointments.filter(
+    (a) =>
+      a.start_datetime.slice(0, 10) >= todayLocalYMD &&
+      (a.status === "confirmed" || a.status === "pending_review")
+  ).length;
+
   const filteredAppointments = allAppointments
     .filter((a) => {
-      if (statusFilter !== "all" && a.status !== statusFilter) return false;
+      if (appointmentsScope === "pending") {
+        if (a.status !== "pending_review") return false;
+      } else if (appointmentsScope === "today") {
+        if (
+          a.start_datetime.slice(0, 10) !== todayLocalYMD ||
+          (a.status !== "confirmed" && a.status !== "pending_review")
+        ) {
+          return false;
+        }
+      } else if (appointmentsScope === "upcoming") {
+        if (
+          a.start_datetime.slice(0, 10) < todayLocalYMD ||
+          (a.status !== "confirmed" && a.status !== "pending_review")
+        ) {
+          return false;
+        }
+      } else if (statusFilter !== "all" && a.status !== statusFilter) {
+        return false;
+      }
+
       if (searchQuery.trim().length > 0) {
         const q = searchQuery.trim().toLowerCase();
         const hit =
@@ -631,11 +667,23 @@ export default function AdminDashboard() {
       return true;
     })
     .sort((a, b) => {
-      // Stable order by appointment datetime and ID so confirming never moves or hides the row
-      const cmp = b.start_datetime.localeCompare(a.start_datetime);
+      // Chronological (soonest first) for active views; newest first for full history
+      const cmp =
+        appointmentsScope === "all"
+          ? b.start_datetime.localeCompare(a.start_datetime)
+          : a.start_datetime.localeCompare(b.start_datetime);
       if (cmp !== 0) return cmp;
-      return b.id - a.id;
+      return appointmentsScope === "all" ? b.id - a.id : a.id - b.id;
     });
+
+  const nextUpcomingApptId =
+    allAppointments
+      .filter(
+        (a) =>
+          (a.status === "confirmed" || a.status === "pending_review") &&
+          a.end_datetime >= nowLocalStr
+      )
+      .sort((a, b) => a.start_datetime.localeCompare(b.start_datetime))[0]?.id ?? null;
 
   const weekEnd = addDaysYMD(weekStart, 6);
   const pendingOrOutsideWeek = allAppointments
@@ -1219,7 +1267,7 @@ export default function AdminDashboard() {
                   Gestión de citas y pagos
                 </h2>
                 <p className="text-xs text-[#64625a]">
-                  Aprueba pagos pendientes, cancela citas con registro histórico y notifica por WhatsApp. Ningún registro histórico se elimina.
+                  Toca cualquier cita para ver detalles, aprobar pagos en 1 toque o escribir por WhatsApp.
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-2">
@@ -1237,14 +1285,60 @@ export default function AdminDashboard() {
                     type="text"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Buscar cliente, teléfono o código..."
+                    placeholder="Buscar cliente, WhatsApp o código..."
                     className="w-full rounded-lg border border-stone-300 bg-[#f6f5f2] py-2 pr-3 pl-9 text-xs outline-none focus:border-[#d4af37] sm:w-64"
                   />
                 </div>
+              </div>
+            </div>
+
+            {/* Interactive 1-Tap View Switcher (Mobile & Desktop) */}
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap gap-1.5">
+                {[
+                  {
+                    id: "upcoming" as const,
+                    label: `Activas (${upcomingApptsCount})`,
+                  },
+                  {
+                    id: "today" as const,
+                    label: `Hoy (${todayApptsCount})`,
+                  },
+                  {
+                    id: "pending" as const,
+                    label: `Por confirmar (${pendingCount})`,
+                    highlight: pendingCount > 0,
+                  },
+                  {
+                    id: "all" as const,
+                    label: `Historial / Todas (${allAppointments.length})`,
+                  },
+                ].map((tab) => {
+                  const active = appointmentsScope === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      onClick={() => setAppointmentsScope(tab.id)}
+                      className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition ${
+                        active
+                          ? "border-[#d4af37] bg-[#d4af37] text-[#0a0a0b] shadow-xs"
+                          : tab.highlight
+                            ? "border-amber-500/50 bg-amber-500/12 text-amber-800 hover:bg-amber-500/20"
+                            : "border-stone-300 bg-[#f6f5f2] text-[#64625a] hover:border-[#d4af37]/50 hover:text-[#18181b]"
+                      }`}
+                    >
+                      {tab.label}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {appointmentsScope === "all" && (
                 <select
                   value={statusFilter}
                   onChange={(e) => setStatusFilter(e.target.value)}
-                  className="hidden rounded-lg border border-stone-300 bg-[#f6f5f2] px-3 py-2 text-xs outline-none focus:border-[#d4af37] sm:block"
+                  className="rounded-lg border border-stone-300 bg-[#f6f5f2] px-3 py-1.5 text-xs outline-none focus:border-[#d4af37]"
                 >
                   <option value="all">Todos los estados</option>
                   <option value="confirmed">Confirmadas</option>
@@ -1253,30 +1347,7 @@ export default function AdminDashboard() {
                   <option value="cancelled_by_client">Canceladas por cliente</option>
                   <option value="cancelled_by_barber">Canceladas por barbero</option>
                 </select>
-              </div>
-            </div>
-
-            {/* Mobile Quick Status Filter Pills */}
-            <div className="mt-3 flex gap-1.5 overflow-x-auto pb-1 sm:hidden">
-              {[
-                { id: "all", label: `Todas (${allAppointments.length})` },
-                { id: "pending_review", label: `Pendientes (${pendingCount})` },
-                { id: "confirmed", label: `Confirmadas (${confirmedCount})` },
-                { id: "cancelled_by_barber", label: "Canceladas barbero" },
-                { id: "cancelled_by_client", label: "Canceladas cliente" },
-              ].map((pill) => (
-                <button
-                  key={pill.id}
-                  type="button"
-                  onClick={() => setStatusFilter(pill.id)}
-                  className={`shrink-0 rounded-full border px-3 py-1.5 text-xs font-medium transition ${statusFilter === pill.id
-                    ? "border-[#d4af37] bg-[#d4af37] text-[#0a0a0b]"
-                    : "border-stone-300 bg-[#f6f5f2] text-[#64625a]"
-                    }`}
-                >
-                  {pill.label}
-                </button>
-              ))}
+              )}
             </div>
 
             {waitlistEntries.length > 0 && (
@@ -1361,72 +1432,103 @@ export default function AdminDashboard() {
               </div>
             )}
 
-            {/* Mobile Touch Cards for Appointments (Phone-Friendly) */}
-            <div className="mt-4 space-y-3 md:hidden">
+            {/* Interactive Appointment Cards Grid (Mobile & Desktop) */}
+            <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
               {filteredAppointments.map((appt) => {
                 const meta = APPOINTMENT_STATUS_META[appt.status];
                 const canCancel =
                   appt.status === "confirmed" || appt.status === "pending_review";
+                const isNextUp = appt.id === nextUpcomingApptId;
+                const isToday = appt.start_datetime.slice(0, 10) === todayLocalYMD;
+
                 return (
                   <div
                     key={appt.id}
-                    className="rounded-xl border border-stone-200 bg-[#f1f0ec] p-4"
+                    className={`flex flex-col justify-between rounded-xl border bg-[#f6f5f2] p-4 transition hover:border-[#d4af37]/60 ${
+                      isNextUp
+                        ? "border-[#d4af37] ring-1 ring-[#d4af37]/35"
+                        : "border-stone-200"
+                    }`}
+                    style={{ borderLeftWidth: "5px", borderLeftColor: meta.dotColor }}
                   >
-                    <div className="flex items-start justify-between gap-2">
-                      <div>
-                        <span className="tabular-nums text-xs font-bold text-[#9a7414]">
-                          {appt.booking_code}
+                    <div>
+                      {/* Card Top: Time + Status */}
+                      <div className="flex items-start justify-between gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setSelectedAppt(appt)}
+                          className="text-left"
+                        >
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <span className="tabular-nums rounded bg-[#d4af37]/15 px-2 py-0.5 text-[11px] font-bold text-[#9a7414]">
+                              {appt.booking_code}
+                            </span>
+                            {isNextUp && (
+                              <span className="rounded-full bg-[#18181b] px-2 py-0.5 text-[10px] font-semibold text-[#e8c868]">
+                                Próxima cita
+                              </span>
+                            )}
+                            {isToday && !isNextUp && (
+                              <span className="rounded-full bg-[#d4af37]/20 px-2 py-0.5 text-[10px] font-semibold text-[#9a7414]">
+                                Hoy
+                              </span>
+                            )}
+                          </div>
+                          <h3 className="mt-1.5 text-base font-bold text-[#18181b] hover:text-[#9a7414]">
+                            {appt.client_name}
+                          </h3>
+                          <p className="tabular-nums text-xs text-[#64625a]">
+                            {appt.service_name} · {appt.client_phone}
+                          </p>
+                        </button>
+                        <span
+                          className={`shrink-0 rounded-full px-2.5 py-1 text-[10px] font-semibold ${meta.badgeClass}`}
+                        >
+                          {meta.shortLabel}
                         </span>
-                        <h3 className="text-base font-semibold text-[#18181b]">
-                          {appt.client_name}
-                        </h3>
-                        <p className="text-xs text-[#64625a]">{appt.service_name}</p>
                       </div>
-                      <span
-                        className={`rounded-full px-2.5 py-1 text-[11px] font-medium ${meta.badgeClass}`}
-                      >
-                        {meta.label}
-                      </span>
+
+                      {/* Time & Payment Summary Strip */}
+                      <div className="mt-3 grid grid-cols-2 gap-2 rounded-lg border border-stone-200/80 bg-white p-2.5 text-xs">
+                        <div>
+                          <span className="block text-[10px] text-[#64625a]">Fecha y hora</span>
+                          <span className="tabular-nums font-semibold text-[#9a7414]">
+                            {formatDateTimeSpanish(appt.start_datetime)}
+                          </span>
+                        </div>
+                        <div>
+                          <span className="block text-[10px] text-[#64625a]">Pago</span>
+                          <span className="tabular-nums font-semibold text-[#18181b]">
+                            {formatCurrencyCOP(appt.payment_amount)}
+                          </span>
+                          <span className="block text-[11px] text-[#64625a]">
+                            {appt.payment_method}
+                          </span>
+                        </div>
+                      </div>
+
+                      {appt.payment_receipt_url && (
+                        <button
+                          type="button"
+                          onClick={() => setReceiptPreviewAppt(appt)}
+                          className="mt-2.5 inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-[#d4af37]/40 bg-white py-2 text-xs font-semibold text-[#9a7414] transition hover:bg-[#d4af37]/12"
+                        >
+                          <ExternalLink className="h-3.5 w-3.5" />
+                          Ver comprobante adjunto
+                        </button>
+                      )}
                     </div>
 
-                    <div className="mt-3 grid grid-cols-2 gap-2 rounded-lg border border-stone-200/80 bg-white shadow-xs p-2.5 text-xs">
-                      <div>
-                        <span className="block text-[10px] text-[#64625a]">Fecha y hora</span>
-                        <span className="tabular-nums font-semibold text-[#9a7414]">
-                          {formatDateTimeSpanish(appt.start_datetime)}
-                        </span>
-                      </div>
-                      <div>
-                        <span className="block text-[10px] text-[#64625a]">Pago</span>
-                        <span className="tabular-nums font-semibold text-[#18181b]">
-                          {formatCurrencyCOP(appt.payment_amount)}
-                        </span>
-                        <span className="block text-[11px] text-[#64625a]">
-                          {appt.payment_method}
-                        </span>
-                      </div>
-                    </div>
-
-                    {appt.payment_receipt_url && (
-                      <button
-                        type="button"
-                        onClick={() => setReceiptPreviewAppt(appt)}
-                        className="mt-2.5 inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-[#d4af37]/35 bg-[#d4af37]/10 py-2 text-xs font-medium text-[#9a7414] hover:bg-[#d4af37]/20"
-                      >
-                        <ExternalLink className="h-3.5 w-3.5" />
-                        Ver comprobante de pago adjunto
-                      </button>
-                    )}
-
-                    <div className="mt-3 flex flex-wrap gap-2">
+                    {/* 1-Tap Action Bar */}
+                    <div className="mt-3 flex flex-wrap gap-1.5 border-t border-stone-200/80 pt-3">
                       {appt.status === "pending_review" && (
                         <button
                           type="button"
                           onClick={() => handleQuickConfirmPayment(appt)}
-                          className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-2.5 text-xs font-semibold text-white active:scale-[0.99]"
+                          className="inline-flex flex-1 items-center justify-center gap-1 rounded-lg bg-emerald-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-emerald-500 active:scale-[0.99]"
                         >
-                          <CheckCircle2 className="h-4 w-4" />
-                          Confirmar pago
+                          <CheckCircle2 className="h-3.5 w-3.5" />
+                          Confirmar
                         </button>
                       )}
                       {(appt.status === "confirmed" ||
@@ -1434,160 +1536,48 @@ export default function AdminDashboard() {
                           <button
                             type="button"
                             onClick={() => handleQuickWhatsApp(appt)}
-                            className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-2.5 text-xs font-semibold text-white active:scale-[0.99]"
+                            className="inline-flex flex-1 items-center justify-center gap-1 rounded-lg bg-emerald-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-emerald-500 active:scale-[0.99]"
                           >
-                            <MessageCircle className="h-4 w-4" />
+                            <MessageCircle className="h-3.5 w-3.5" />
                             WhatsApp
                           </button>
                         )}
                       <a
                         href={`tel:${appt.client_phone}`}
-                        className="inline-flex items-center justify-center gap-1 rounded-lg border border-stone-300 bg-white shadow-xs px-3 py-2.5 text-xs text-[#18181b]"
+                        className="inline-flex items-center justify-center rounded-lg border border-stone-300 bg-white px-2.5 py-2 text-xs text-[#18181b] hover:border-[#d4af37]/50"
                         aria-label="Llamar al cliente"
+                        title="Llamar al cliente"
                       >
-                        <Phone className="h-3.5 w-3.5 text-[#d4af37]" />
+                        <Phone className="h-3.5 w-3.5 text-[#9a7414]" />
                       </a>
                       <button
                         type="button"
                         onClick={() => setSelectedAppt(appt)}
-                        className="inline-flex flex-1 items-center justify-center rounded-lg border border-stone-300 bg-white shadow-xs px-3 py-2.5 text-xs font-medium text-[#18181b]"
+                        className="inline-flex flex-1 items-center justify-center rounded-lg border border-stone-300 bg-white px-3 py-2 text-xs font-semibold text-[#18181b] transition hover:border-[#d4af37]/60 hover:text-[#9a7414]"
                       >
-                        {canCancel ? "Gestionar / Cancelar" : "Detalle"}
+                        {canCancel ? "Gestionar / Cancelar" : "Ver detalle"}
                       </button>
                     </div>
                   </div>
                 );
               })}
+
               {filteredAppointments.length === 0 && (
-                <div className="rounded-xl border border-stone-200 p-6 text-center text-xs text-[#64625a]">
-                  No hay citas que coincidan con este filtro.
+                <div className="col-span-full rounded-xl border border-dashed border-stone-300 bg-[#f6f5f2] p-8 text-center text-xs text-[#64625a]">
+                  <p className="font-medium text-[#18181b]">
+                    No hay citas en esta vista.
+                  </p>
+                  {appointmentsScope !== "all" && allAppointments.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => setAppointmentsScope("all")}
+                      className="mt-2 inline-flex items-center gap-1 rounded-lg border border-[#d4af37]/45 bg-white px-3 py-1.5 text-xs font-semibold text-[#9a7414] hover:bg-[#d4af37]/10"
+                    >
+                      Ver historial completo ({allAppointments.length})
+                    </button>
+                  )}
                 </div>
               )}
-            </div>
-
-            {/* Desktop Table for Appointments */}
-            <div className="mt-4 hidden overflow-x-auto md:block">
-              <table className="w-full min-w-[760px] text-left text-xs">
-                <thead>
-                  <tr className="border-b border-stone-200 text-[#64625a]">
-                    <th className="py-3 pr-3">Código</th>
-                    <th className="py-3 pr-3">Cliente</th>
-                    <th className="py-3 pr-3">Servicio</th>
-                    <th className="py-3 pr-3">Fecha y hora</th>
-                    <th className="py-3 pr-3">Pago</th>
-                    <th className="py-3 pr-3">Estado</th>
-                    <th className="py-3 text-right">Acciones</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-stone-200/80">
-                  {filteredAppointments.map((appt) => {
-                    const meta = APPOINTMENT_STATUS_META[appt.status];
-                    const canCancel =
-                      appt.status === "confirmed" || appt.status === "pending_review";
-                    return (
-                      <tr key={appt.id} className="hover:bg-stone-100/80">
-                        <td className="tabular-nums py-3 pr-3 font-semibold text-[#9a7414]">
-                          {appt.booking_code}
-                        </td>
-                        <td className="py-3 pr-3">
-                          <p className="font-medium text-[#18181b]">{appt.client_name}</p>
-                          <p className="tabular-nums text-[11px] text-[#64625a]">
-                            {appt.client_phone}
-                          </p>
-                        </td>
-                        <td className="py-3 pr-3">{appt.service_name}</td>
-                        <td className="tabular-nums py-3 pr-3 font-medium">
-                          {formatDateTimeSpanish(appt.start_datetime)}
-                        </td>
-                        <td className="py-3 pr-3">
-                          <p className="tabular-nums font-medium">
-                            {formatCurrencyCOP(appt.payment_amount)}
-                          </p>
-                          <p className="text-[11px] text-[#64625a]">
-                            {appt.payment_method}
-                            {appt.payment_receipt_url && (
-                              <>
-                                {" · "}
-                                <button
-                                  type="button"
-                                  onClick={() => setReceiptPreviewAppt(appt)}
-                                  className="font-medium text-[#9a7414] underline hover:text-[#18181b]"
-                                >
-                                  Ver comprobante
-                                </button>
-                              </>
-                            )}
-                          </p>
-                        </td>
-                        <td className="py-3 pr-3">
-                          <span
-                            className={`inline-block rounded-full px-2.5 py-0.5 text-[11px] font-medium ${meta.badgeClass}`}
-                          >
-                            {meta.label}
-                          </span>
-                          {(appt.status === "confirmed" || appt.status === "pending_review") &&
-                            expandBlocksForRange(
-                              blocks,
-                              appt.start_datetime.slice(0, 10),
-                              appt.start_datetime.slice(0, 10)
-                            ).some((occ) =>
-                              rangesOverlap(
-                                appt.start_datetime,
-                                appt.end_datetime,
-                                occ.start_datetime,
-                                occ.end_datetime
-                              )
-                            ) && (
-                              <span className="mt-1 inline-flex items-center gap-1 rounded-full border border-rose-400/45 bg-rose-500/15 px-2 py-0.5 text-[10px] font-medium text-rose-800">
-                                <Lock className="h-2.5 w-2.5" />
-                                En horario bloqueado
-                              </span>
-                            )}
-                        </td>
-                        <td className="py-3 text-right">
-                          <div className="inline-flex flex-wrap justify-end gap-1.5">
-                            {appt.status === "pending_review" && (
-                              <button
-                                type="button"
-                                onClick={() => handleQuickConfirmPayment(appt)}
-                                className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-2.5 py-1.5 text-[11px] font-semibold text-white hover:bg-emerald-500"
-                              >
-                                <CheckCircle2 className="h-3.5 w-3.5" />
-                                Confirmar
-                              </button>
-                            )}
-                            <button
-                              type="button"
-                              onClick={() => setSelectedAppt(appt)}
-                              className="rounded-lg border border-stone-300 px-2.5 py-1.5 text-[11px] font-medium text-[#18181b] hover:border-[#d4af37]/50 hover:text-[#9a7414]"
-                            >
-                              {canCancel ? "Gestionar / Cancelar cita" : "Ver detalle"}
-                            </button>
-                            {(appt.status === "cancelled_by_barber" ||
-                              appt.status === "confirmed") && (
-                                <button
-                                  type="button"
-                                  onClick={() => handleQuickWhatsApp(appt)}
-                                  className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-2.5 py-1.5 text-[11px] font-semibold text-white hover:bg-emerald-500"
-                                >
-                                  <MessageCircle className="h-3.5 w-3.5" />
-                                  WhatsApp
-                                </button>
-                              )}
-                          </div>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                  {filteredAppointments.length === 0 && (
-                    <tr>
-                      <td colSpan={7} className="py-8 text-center text-[#64625a]">
-                        No hay citas que coincidan con los filtros actuales.
-                      </td>
-                    </tr>
-                  )}
-                </tbody>
-              </table>
             </div>
           </section>
         )}
